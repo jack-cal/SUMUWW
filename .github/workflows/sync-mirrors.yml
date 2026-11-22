@@ -31,6 +31,10 @@ jobs:
             url: https://bitbucket.org/sumuww/sumuww.git
             host: bitbucket.org
             key: BITBUCKET_SYNC_TOKEN
+          - name: GitFlic
+            url: https://gitflic.ru/project/jack_cal/sumuww.git
+            host: gitflic.ru
+            key: GITFLIC_SYNC_TOKEN
     name: Sync ${{ matrix.name }}
     steps:
       - name: Read GitHub branches and tags
@@ -56,11 +60,16 @@ jobs:
           auth_dir=$(mktemp -d)
           trap 'rm -rf -- "$auth_dir"' EXIT
           export GIT_TERMINAL_PROMPT=0
-          if [[ "$MIRROR_HOST" == bitbucket.org ]]; then
+          if [[ "$MIRROR_HOST" == bitbucket.org || "$MIRROR_HOST" == gitflic.ru ]]; then
+            if [[ "$MIRROR_HOST" == gitflic.ru ]]; then
+              export MIRROR_USERNAME=jack_cal
+            else
+              export MIRROR_USERNAME=x-token-auth
+            fi
             cat > "$auth_dir/askpass" <<'ASKPASS'
           #!/usr/bin/env bash
           case "$1" in
-            *Username*) printf '%s\n' 'x-token-auth' ;;
+            *Username*) printf '%s\n' "$MIRROR_USERNAME" ;;
             *Password*) printf '%s\n' "$SYNC_CREDENTIAL" ;;
             *) exit 1 ;;
           esac
