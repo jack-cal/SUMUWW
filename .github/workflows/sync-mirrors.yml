@@ -1,0 +1,80 @@
+name: Sync repository mirrors
+
+on:
+  push:
+  delete:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-mirrors
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'jack-cal/SUMUWW'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GitLab
+            url: git@gitlab.com:sumuww/sumuww.git
+            host: gitlab.com
+            key: GITLAB_SYNC_SSH_KEY
+          - name: Bitbucket
+            url: https://bitbucket.org/sumuww/sumuww.git
+            host: bitbucket.org
+            key: BITBUCKET_SYNC_TOKEN
+    name: Sync ${{ matrix.name }}
+    steps:
+      - name: Read GitHub branches and tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --bare source.git
+          git -C source.git fetch --no-recurse-submodules \
+            https://github.com/jack-cal/SUMUWW.git \
+            'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+          git -C source.git show-ref --verify refs/heads/main
+
+      - name: Update mirror
+        shell: bash
+        env:
+          SYNC_CREDENTIAL: ${{ secrets[matrix.key] }}
+          MIRROR_URL: ${{ matrix.url }}
+          MIRROR_HOST: ${{ matrix.host }}
+        run: |
+          set -euo pipefail
+          test -n "$SYNC_CREDENTIAL" || { echo 'Missing mirror credential'; exit 1; }
+          umask 077
+          auth_dir=$(mktemp -d)
+          trap 'rm -rf -- "$auth_dir"' EXIT
+          export GIT_TERMINAL_PROMPT=0
+          if [[ "$MIRROR_HOST" == bitbucket.org ]]; then
+            cat > "$auth_dir/askpass" <<'ASKPASS'
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' 'x-token-auth' ;;
+            *Password*) printf '%s\n' "$SYNC_CREDENTIAL" ;;
+            *) exit 1 ;;
+          esac
+          ASKPASS
+            chmod 700 "$auth_dir/askpass"
+            export GIT_ASKPASS="$auth_dir/askpass"
+          else
+            printf '%s\n' "$SYNC_CREDENTIAL" > "$auth_dir/key"
+            printf '%s\n' 'gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf' > "$auth_dir/known_hosts"
+            export GIT_SSH_COMMAND="ssh -i $auth_dir/key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$auth_dir/known_hosts"
+          fi
+          git -C source.git push --atomic --prune "$MIRROR_URL" \
+            'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+          git -C source.git for-each-ref --format='%(objectname) %(refname)' refs/heads refs/tags | sort > "$auth_dir/expected"
+          git ls-remote --refs "$MIRROR_URL" 'refs/heads/*' 'refs/tags/*' | awk '{print $1 " " $2}' | sort > "$auth_dir/actual"
+          diff -u "$auth_dir/expected" "$auth_dir/actual"
+
