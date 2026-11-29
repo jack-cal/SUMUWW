@@ -6,12 +6,12 @@ from tkinter import ttk
 from .i18n import tr
 
 
-class BlockBrowser(tk.Toplevel):
+class _BlockBrowserContent:
     PAGE_SIZE = 50
 
-    def __init__(self, owner):
-        from .app import _label, _button, _heading, VerticalTreeview, LocalizedStringVar
-        super().__init__(owner.root)
+    def _build_content(self, owner):
+        from .app import _label, _button, _heading, LocalizedStringVar
+        from .table_view import ResponsiveTreeview
         self.owner = owner
         self.closed = False
         self.busy = False
@@ -27,12 +27,13 @@ class BlockBrowser(tk.Toplevel):
         self.detail_timer = None
         self.detail = None
         self.detail_busy = False
-        self.title(tr('All history') + ' · SUMUWW')
-        self.transient(owner.root)
-        self.geometry('1140x780')
-        self.minsize(780, 620)
-        self.protocol('WM_DELETE_WINDOW', self.close)
-        self.bind('<Escape>', lambda event: self.close())
+        if not self.embedded:
+            self.title(tr('All history') + ' · SUMUWW')
+            self.transient(owner.root)
+            self.geometry('1140x780')
+            self.minsize(780, 620)
+            self.protocol('WM_DELETE_WINDOW', self.close)
+            self.bind('<Escape>', lambda event: self.close())
         body = ttk.Frame(self, padding=14)
         body.pack(fill='both', expand=True)
         body.columnconfigure(0, weight=1)
@@ -48,7 +49,7 @@ class BlockBrowser(tk.Toplevel):
         self.entry.bind('<Return>',lambda event:self.find())
         self.search_button=_button(search,text=tr('Search'),command=self.find)
         self.search_button.pack(side='left')
-        self.table=VerticalTreeview(body,columns=('height','time','producer','transactions','proofs','hash'),show='headings',height=9,selectmode='browse')
+        self.table=ResponsiveTreeview(body,columns=('height','time','producer','transactions','proofs','hash'),show='headings',height=1,selectmode='browse')
         for key, caption, width in [('height','Block height',100),('time','Block time (local)',180),('producer','Producer',210),('transactions','Transaction',110),('proofs','Connection proofs',150),('hash','Block hash',510)]:
             _heading(self.table,key,text=tr(caption))
             self.table.column(key,width=width,minwidth=width,stretch=key=='hash')
@@ -58,10 +59,11 @@ class BlockBrowser(tk.Toplevel):
         horizontal=ttk.Scrollbar(body,orient='horizontal',command=self.table.xview)
         horizontal.grid(row=3,column=0,sticky='ew')
         self.table.configure(yscrollcommand=vertical.set,xscrollcommand=horizontal.set)
+        self.table.enable_fit(dict(height=.7,time=1.5,producer=2,transactions=.8,proofs=.9,hash=2),horizontal)
         self.table.bind('<<TreeviewSelect>>', self.select_block)
         self.detail_state=LocalizedStringVar(self, value=tr('Select a block to view its transactions.'))
         _label(body,textvariable=self.detail_state,wraplength=1000).grid(row=4,column=0,sticky='ew',pady=6)
-        self.transactions=VerticalTreeview(body,columns=('amount','confirmations','id'),show='tree headings',height=7,selectmode='browse')
+        self.transactions=ResponsiveTreeview(body,columns=('amount','confirmations','id'),show='tree headings',height=1,selectmode='browse')
         for key, caption, width in [('#0','Transaction',180),('amount','Output total SMW',160),('confirmations','Confirm',100),('id','Transaction ID',600)]:
             _heading(self.transactions,key,text=tr(caption))
             self.transactions.column(key,width=width,minwidth=width,stretch=key=='id')
@@ -72,6 +74,7 @@ class BlockBrowser(tk.Toplevel):
         tx_horizontal=ttk.Scrollbar(body,orient='horizontal',command=self.transactions.xview)
         tx_horizontal.grid(row=6,column=0,sticky='ew')
         self.transactions.configure(yscrollcommand=tx_vertical.set,xscrollcommand=tx_horizontal.set)
+        self.transactions.enable_fit({'#0':1.3,'amount':1.1,'confirmations':.7,'id':3},tx_horizontal)
         tx_controls=ttk.Frame(body);tx_controls.grid(row=7,column=0,sticky='ew',pady=6)
         self.tx_previous=_button(tx_controls,text=tr('Previous'),command=lambda:self.load_transactions(self.detail['block_hash'],max(0,self.detail['offset']-self.PAGE_SIZE)))
         self.tx_previous.pack(side='left')
@@ -88,7 +91,45 @@ class BlockBrowser(tk.Toplevel):
         self.refresh.pack(side='left')
         _button(controls,text=tr('Connection proofs'),command=self.proof_jobs).pack(side='left',padx=8)
         _button(controls,text=tr('Close'),command=self.close).pack(side='right')
+        self.navigation_controls=controls
+        self.content_body=body
+        self._content_grid={w:dict(w.grid_info()) for w in body.winfo_children() if w.winfo_manager()=='grid'}
+        self._content_vertical=None
+        controls.bind('<Configure>',lambda _:self.reflow_controls())
         self.load(0)
+
+    def reflow_controls(self):
+        vertical=self.owner.translator.language=='mn-Mong'
+        if vertical!=self._content_vertical:
+            self._content_vertical=vertical
+            body=self.content_body
+            body.columnconfigure(1,weight=1 if vertical else 0)
+            if vertical:
+                for widget,original in self._content_grid.items():
+                    row=int(original['row'])
+                    if row in (0,1):widget.grid_configure(row=0,column=row,columnspan=1,pady=3,sticky='nw')
+                    elif row==4:widget.grid_configure(row=4,column=0,columnspan=1,pady=3)
+                    elif row==7:widget.grid_configure(row=4,column=1,columnspan=1,pady=3,sticky='ne')
+                    elif row in (8,9):widget.grid_configure(row=8,column=row-8,columnspan=1,pady=3,sticky='nw')
+                    elif row in (2,5):widget.grid_configure(column=2 if original['column']==1 else 0,columnspan=1 if original['column']==1 else 2)
+                body.configure(padding=8)
+            else:
+                for widget,original in self._content_grid.items():
+                    if widget.winfo_manager():widget.grid(**original)
+                body.configure(padding=14)
+        controls=self.navigation_controls
+        available=controls.winfo_width()
+        if available<=1:return
+        positions=[];row=column=used=0
+        for button in controls.winfo_children():
+            width=button.winfo_reqwidth()+8
+            if used and used+width>available:row+=1;column=used=0
+            positions.append((button,row,column));column+=1;used+=width
+        key=tuple((row,column) for _,row,column in positions)
+        if key==getattr(self,'_control_rows',None):return
+        self._control_rows=key
+        for button,_,_ in positions:button.pack_forget();button.grid_forget()
+        for button,row,column in positions:button.grid(row=row,column=column,sticky='w',padx=(0,8),pady=3)
 
     def controls(self):
         self.previous.configure(state='normal' if not self.busy and self.offset>0 else 'disabled')
@@ -150,7 +191,7 @@ class BlockBrowser(tk.Toplevel):
     def proof_jobs(self):
         from .app import _label, _button
         dialog=tk.Toplevel(self);dialog.title(tr('Connection proofs'));dialog.geometry('840x540')
-        dialog.transient(self)
+        dialog.transient(self.winfo_toplevel())
         text=tk.Text(dialog,wrap='word',padx=14,pady=14);text.pack(fill='both',expand=True)
         def stamp(value):return datetime.fromtimestamp(value).strftime('%Y-%m-%d %H:%M:%S') if value else '—'
         if self.selection_activation is not None and self.total-1<self.selection_activation:
@@ -245,7 +286,7 @@ class BlockBrowser(tk.Toplevel):
         self.busy=False;self.state.set(_error_message(error));self.controls()
 
     def refresh_language(self):
-        self.title(tr('All history')+' · SUMUWW')
+        if not self.embedded:self.title(tr('All history')+' · SUMUWW')
         for widget in self.owner._walk_widgets(self):
             message=getattr(widget,'_localized_text',None)
             if message is not None:widget.configure(text=message.render())
@@ -258,9 +299,28 @@ class BlockBrowser(tk.Toplevel):
         if self.detail is not None:self.render_transactions()
 
     def close(self):
+        if self.embedded and not self.owner._closing:
+            self.owner.appearance.show_page('overview')
+            return
         if self.closed:return
         self.closed=True
         if self.timer is not None:self.after_cancel(self.timer)
         if self.detail_timer is not None:self.after_cancel(self.detail_timer)
         if self.owner._blocks_dialog is self:self.owner._blocks_dialog=None
         self.destroy()
+
+
+class BlockBrowser(_BlockBrowserContent, tk.Toplevel):
+    embedded = False
+
+    def __init__(self, owner):
+        tk.Toplevel.__init__(self, owner.root)
+        self._build_content(owner)
+
+
+class BlockBrowserPage(_BlockBrowserContent, ttk.Frame):
+    embedded = True
+
+    def __init__(self, owner, parent):
+        ttk.Frame.__init__(self, parent)
+        self._build_content(owner)

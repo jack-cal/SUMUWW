@@ -52,5 +52,7 @@ class LocaleBrandTests(unittest.TestCase):
             self.assertEqual(round(180*scale),image.width())
         self.assertTrue(self.app.set_language('en'))
         font=tkfont.Font(root=self.root,font=self.app._style.lookup('TLabel','font'))
-        self.assertEqual(10,font.actual('size'))
-        self.assertEqual('#647086',self.app._style.lookup('Muted.TLabel','foreground'))
+        self.assertGreaterEqual(font.actual('size'),11)
+        from sumuww.appearance import PALETTES
+        self.assertEqual(PALETTES[self.app.appearance.mode]['muted'],
+                         self.app._style.lookup('Muted.TLabel','foreground'))

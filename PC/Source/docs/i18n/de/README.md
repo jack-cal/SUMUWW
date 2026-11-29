@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentation
 
+Das doppelte Mining-Menü wurde entfernt. Die angestrebte Blockzeit, DGW und Angaben zur Schwierigkeitsanpassung stehen jetzt im Mining-Bereich der Übersicht.
+
+
+
+Wählen Sie neben der Sprachauswahl den hellen oder dunklen Modus. Im hellen Modus liegt das Menü links, im dunklen oben. Die Auswahl bleibt beim nächsten Start erhalten.
+
+Beim Start werden der Blockdownload, die Anzahl empfangener Blöcke, die Datenmenge und die Anzahl neu geprüfter Blöcke angezeigt.
+
 Bei einem Eingang von 1 SMW hängt die Gebühr davon ab, ob Wechselgeld zurückgeht. Sind alle Ein- und Ausgänge vom Typ P2WPKH, kostet eine Zahlung von 0.99999890 SMW bei 1 yugeon/vB genau 110 yugeon. Es bleibt kein Wechselgeld. Bei 0.8 SMW aus demselben Eingang kommt ein Wechselgeldausgang hinzu. Die Gebühr beträgt dann 141 yugeon. Die Wallet gibt Wechselgeld zurück, wenn der Rest nach Abzug der Gebühr einen Mindestbetrag erreicht. Dieser berücksichtigt die Kosten, die beim späteren Ausgeben des Wechselgelds anfallen. Kleinere Restbeträge fließen in die vor der Bestätigung angezeigte Gebühr ein. Bei einem nativen SegWit-Eingang (P2WPKH) rechnet die Wallet mit bis zu 71 Byte für die Signatur einschließlich des Hash-Typs.
 
 SUMUWW PC 0.57.51 · Der Knoten prüft, speichert, verbreitet und liefert Kettendaten.

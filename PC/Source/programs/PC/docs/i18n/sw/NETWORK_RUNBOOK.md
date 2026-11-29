@@ -1,5 +1,13 @@
 # SUMUWW · Uendeshaji wa nodi
 
+Menyu ya uchimbaji iliyojirudia imeondolewa. Muda lengwa wa bloku, DGW na taarifa za marekebisho ya ugumu sasa zinaonekana katika sehemu ya uchimbaji kwenye muhtasari.
+
+
+
+Chagua hali angavu au nyeusi karibu na chaguo la lugha. Hali angavu ina menyu kushoto; hali nyeusi ina menyu juu. Chaguo lako linahifadhiwa kwa ufunguzi unaofuata.
+
+Skrini ya kuanza sasa inaonyesha upakuaji wa bloku, idadi ya bloku na kiasi cha data kilichopokelewa, na bloku mpya zilizohakikiwa.
+
 Kwa kawaida nodi hufungua miunganisho 10 ya kutoka. Mingi hupitisha bloku na miamala. Nodi inaweza kutumia muunganisho wa akiba uliothibitishwa kupitisha bloku na kufungua wa 11 kwa muda mfupi ili kutafuta nodi nyingine. Kikomo cha jumla ni miunganisho 125. Inaweza kupokea hadi miunganisho 117 ya kuingia, au 115 ikiwa kuna 10 ya kutoka. Programu ya kompyuta sasa inaonyesha jumla pekee ya nodi zilizounganishwa. Kila kifaa cha uchimbaji huunda bloku zake. Nodi ya kompyuta husambaza bloku zilizokamilika na hukataa maombi ya kazi za uchimbaji na majibu kutoka kwenye simu.
 
 Nodi inapoanzishwa tena, huendelea kutoka kwenye bloku ya mwisho iliyothibitisha kwenye kifaa na hukagua bloku mpya. Ikiwa rekodi ya uthibitishaji haipo au hailingani, nodi hukagua tena historia iliyohifadhiwa.

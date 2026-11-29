@@ -34,7 +34,7 @@ class HelpTests(unittest.TestCase):
     def dispatch(self, hidden=False, accepted=True, selected='tor'):
         service=SimpleNamespace(configure_privacy=Mock())
         owner=SimpleNamespace(root=None,_connection_snapshot={'privacy':{'mode':'direct'}},service=service,
-                              _dialog_action=lambda action:action(),_run_action=lambda action:action())
+                              _dialog_action=lambda action:action(),_run_action=lambda action,**kwargs:action())
         with patch('sumuww.app._PrivacyDialog',return_value=SimpleNamespace(result={'mode':selected,'port':9050})), \
              patch('sumuww.privacy_ui.load_hidden',return_value={selected:hidden}), \
              patch('sumuww.app._PrivacyHelpDialog',return_value=SimpleNamespace(result=accepted)) as help_dialog:

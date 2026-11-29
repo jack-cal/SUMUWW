@@ -1,3 +1,36 @@
+SUMUWW 0.57.72
+Fixed clipped text and table columns by adjusting page layouts, text sizes and wrapping to the window size.
+
+SUMUWW 0.57.71
+Enlarged and bolded small text, enlarged the SUMUWW name and centered the top menus. The mining device control now shows the selected CPU or GPU.
+
+SUMUWW 0.57.70
+Fixed payment fields being disabled during mining. Text now scales with the window, and the heading reads “Block download”.
+
+SUMUWW 0.57.69
+Removed the duplicate Mining menu. The target block time, DGW and difficulty adjustment information now appear in the Overview mining panel.
+
+SUMUWW 0.57.68
+Fixed title wrapping and restored the white and dark overview layouts, wallet actions and transfer controls. Connection settings open during mining; stop mining before applying changes.
+
+SUMUWW 0.57.67
+Node verification and mining shared execution time with screen drawing, causing interface delays. These tasks now run separately, and page and language changes reuse layouts and batch redraws.
+
+SUMUWW 0.57.66
+Repeated block scans and redundant text rendering slowed the interface. Block discovery now processes new records incrementally, text rendering is cached, and compact layouts align vertical Mongolian menus and reduce unnecessary scrolling.
+
+SUMUWW 0.57.65
+Menus now open separate pages. Redundant redraws that delayed scrolling and navigation are removed. The white and dark layouts follow the selected designs.
+
+SUMUWW 0.57.64
+Long translated labels and vertical-script menus no longer clip. Errors when applying IP protection or closing during block download are fixed.
+
+SUMUWW 0.57.63
+Choose White mode or Dark mode beside the language controls. White mode uses a left menu; Dark mode uses a top menu. The selection is saved for the next launch.
+
+SUMUWW 0.57.62
+The startup screen now shows block downloads, received block counts and data size, and newly verified blocks.
+
 SUMUWW 0.57.61 - source update
 P2WPKH payments now sign with low R and use the matching witness size for the fee estimate.
 

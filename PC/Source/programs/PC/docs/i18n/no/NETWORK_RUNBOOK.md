@@ -1,5 +1,13 @@
 # SUMUWW · Nodedrift
 
+Den doble menyen for utvinning er fjernet. Måltiden per blokk, DGW og informasjon om justering av vanskelighetsgraden vises nå i utvinningspanelet i oversikten.
+
+
+
+Velg lys eller mørk modus ved siden av språkvalget. I lys modus ligger menyen til venstre, i mørk modus øverst. Valget beholdes ved neste oppstart.
+
+Oppstartsskjermen viser nå blokknedlasting, antall mottatte blokker og datamengden, samt nye kontrollerte blokker.
+
 Noden åpner vanligvis 10 utgående forbindelser. De fleste videresender blokker og transaksjoner. En kontrollert reserveforbindelse kan videresende blokker, og noden kan åpne en ellevte forbindelse en kort stund for å finne andre noder. Grensen er 125 forbindelser totalt. Det er plass til opptil 117 innkommende forbindelser, eller 115 når 10 er utgående. Skrivebordsappen viser nå bare det totale antallet tilkoblede noder. Hver utvinner bygger sine egne blokker. PC-noden videresender ferdige blokker og avviser forespørsler om utvinningsoppgaver og løsninger fra telefoner.
 
 Etter omstart fortsetter noden fra den siste blokken den selv har verifisert, og sjekker nye blokker. Hvis den lagrede verifikasjonen mangler eller ikke stemmer, sjekker noden den lagrede historikken på nytt.

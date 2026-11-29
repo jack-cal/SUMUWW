@@ -1,5 +1,13 @@
 # SUMUWW · Operación del nodo
 
+Se eliminó el menú de minería duplicado. El tiempo objetivo por bloque, DGW y la información sobre el ajuste de dificultad aparecen ahora en el panel de minería del resumen.
+
+
+
+Elija el modo claro u oscuro junto al selector de idioma. El modo claro sitúa el menú a la izquierda y el oscuro en la parte superior. La selección se guarda para el próximo inicio.
+
+La pantalla de inicio muestra la descarga de bloques, la cantidad y el tamaño de los datos recibidos y los bloques nuevos verificados.
+
 El nodo suele abrir 10 conexiones salientes. La mayoría retransmite bloques y transacciones. Puede usar una conexión de respaldo verificada para los bloques y abrir brevemente una conexión más para descubrir otros nodos. El límite total es de 125. Admite hasta 117 conexiones entrantes, o 115 si hay 10 salientes. La aplicación de escritorio ahora muestra solo el número total de nodos conectados. Cada dispositivo minero construye sus propios bloques. El nodo de PC retransmite los bloques completos y rechaza las solicitudes de trabajo minero y las soluciones enviadas por el móvil.
 
 Al reiniciarse, el nodo retoma la verificación desde el último bloque que comprobó localmente y verifica los bloques nuevos. Si el registro de verificación guardado falta o es incoherente, vuelve a comprobar el historial almacenado.

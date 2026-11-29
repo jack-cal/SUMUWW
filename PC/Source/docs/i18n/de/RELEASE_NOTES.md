@@ -1,5 +1,27 @@
 # SUMUWW · Versionshinweise
 
+0.57.72 · Abgeschnittene Texte und Tabellenspalten wurden durch eine an die Fenstergröße angepasste Anordnung, Schriftgröße und Zeilenumbrüche behoben.
+
+0.57.71 · Kleine Schrift wurde vergrößert und fett gesetzt, der Name SUMUWW vergrößert und die oberen Menüs zentriert. Bei der Geräteauswahl wird nun die gewählte CPU oder GPU angezeigt.
+
+0.57.70 · Die Zahlungsfelder sind während des Minings wieder bedienbar. Die Schriftgröße passt sich dem Fenster an, und die Überschrift lautet jetzt „Block-Download“.
+
+0.57.69 · Das doppelte Mining-Menü wurde entfernt. Die angestrebte Blockzeit, DGW und Angaben zur Schwierigkeitsanpassung stehen jetzt im Mining-Bereich der Übersicht.
+
+0.57.68 · Titelumbrüche wurden korrigiert und die helle und dunkle Übersicht mit Wallet-Aktionen und Überweisungsfeldern wiederhergestellt. Die Verbindungseinstellungen lassen sich während des Minings öffnen; vor dem Anwenden von Änderungen muss das Mining beendet werden.
+
+0.57.67 · Knotenprüfung und Mining teilten sich die Ausführungszeit mit der Bildschirmdarstellung und verzögerten die Oberfläche. Die Aufgaben laufen jetzt getrennt; Seiten- und Sprachwechsel verwenden Layouts erneut und bündeln das Neuzeichnen.
+
+0.57.66 · Wiederholte Blockdurchläufe und Textdarstellungen verlangsamten die Oberfläche. Neue Datensätze werden nun schrittweise verarbeitet und gerenderte Texte zwischengespeichert. Kompakte Layouts richten vertikale mongolische Menüs aus und verringern unnötiges Scrollen.
+
+0.57.65 · Die Menüs öffnen nun separate Seiten. Überflüssiges Neuzeichnen, das Scrollen und Navigation verzögerte, wurde entfernt. Die hellen und dunklen Layouts entsprechen den ausgewählten Entwürfen.
+
+0.57.64 · Lange übersetzte Beschriftungen und Menüs mit vertikaler Schrift werden nicht mehr abgeschnitten. Fehler beim Anwenden des IP-Schutzes und beim Schließen während des Blockdownloads wurden behoben.
+
+0.57.63 · Wählen Sie neben der Sprachauswahl den hellen oder dunklen Modus. Im hellen Modus liegt das Menü links, im dunklen oben. Die Auswahl bleibt beim nächsten Start erhalten.
+
+0.57.62 · Beim Start werden der Blockdownload, die Anzahl empfangener Blöcke, die Datenmenge und die Anzahl neu geprüfter Blöcke angezeigt.
+
 Bei einem Eingang von 1 SMW hängt die Gebühr davon ab, ob Wechselgeld zurückgeht. Sind alle Ein- und Ausgänge vom Typ P2WPKH, kostet eine Zahlung von 0.99999890 SMW bei 1 yugeon/vB genau 110 yugeon. Es bleibt kein Wechselgeld. Bei 0.8 SMW aus demselben Eingang kommt ein Wechselgeldausgang hinzu. Die Gebühr beträgt dann 141 yugeon. Die Wallet gibt Wechselgeld zurück, wenn der Rest nach Abzug der Gebühr einen Mindestbetrag erreicht. Dieser berücksichtigt die Kosten, die beim späteren Ausgeben des Wechselgelds anfallen. Kleinere Restbeträge fließen in die vor der Bestätigung angezeigte Gebühr ein. Bei einem nativen SegWit-Eingang (P2WPKH) rechnet die Wallet mit bis zu 71 Byte für die Signatur einschließlich des Hash-Typs.
 
 0.57.61 · Wenn Sie bei laufender App die Sprache wechseln, ändert sich auch das Symbol in der Windows-Taskleiste.

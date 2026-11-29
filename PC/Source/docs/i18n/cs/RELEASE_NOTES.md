@@ -1,5 +1,27 @@
 # SUMUWW · Poznámky k vydání
 
+0.57.72 · Opraveno ořezávání textu a sloupců tabulek přizpůsobením rozložení stránek, velikosti písma a zalamování řádků velikosti okna.
+
+0.57.71 · Drobné písmo bylo zvětšeno a zvýrazněno tučně, název SUMUWW byl zvětšen a horní nabídky byly zarovnány na střed. Vedle výběru těžebního zařízení se nyní zobrazuje vybraný CPU nebo GPU.
+
+0.57.70 · Bylo opraveno blokování polí pro platbu během těžby. Velikost textu se nyní přizpůsobuje oknu a nadpis byl zkrácen na „Stahování bloků“.
+
+0.57.69 · Byla odstraněna duplicitní nabídka těžby. Cílový čas bloku, DGW a informace o úpravě obtížnosti se nyní zobrazují v panelu těžby na přehledu.
+
+0.57.68 · Opraveno zalamování nadpisů a obnoven světlý i tmavý přehled, akce peněženky a ovládání převodů. Nastavení připojení lze otevřít během těžby; před použitím změn těžbu zastavte.
+
+0.57.67 · Ověřování uzlu a těžba sdílely čas vykonávání s vykreslováním obrazovky, což zpomalovalo rozhraní. Nyní běží odděleně a změny stránek a jazyka znovu používají rozvržení a slučují překreslování.
+
+0.57.66 · Opakované procházení bloků a vykreslování textu zpomalovalo rozhraní. Nové záznamy se nyní zpracovávají postupně a vykreslený text se ukládá do mezipaměti. Kompaktní rozvržení zarovnává svislé mongolské nabídky a omezuje zbytečné posouvání.
+
+0.57.65 · Nabídky nyní otevírají samostatné stránky. Bylo odstraněno nadbytečné překreslování, které zpomalovalo posouvání a navigaci. Světlé a tmavé rozvržení vychází z vybraných návrhů.
+
+0.57.64 · Opraveno ořezávání dlouhých přeložených popisků a nabídek se svislým písmem. Opraveny také chyby při použití ochrany IP a zavírání během stahování bloků.
+
+0.57.63 · Vedle výběru jazyka zvolte světlý nebo tmavý režim. Světlý režim má nabídku vlevo, tmavý nahoře. Volba se zachová při příštím spuštění.
+
+0.57.62 · Úvodní obrazovka nyní zobrazuje stahování bloků, počet přijatých bloků a velikost dat i počet nově ověřených bloků.
+
 U jednoho vstupu v hodnotě 1 SMW závisí poplatek na tom, zda je potřeba vrátit drobné. Pokud jsou vstup i všechny výstupy typu P2WPKH, při sazbě 1 yugeon/vB stojí odeslání 0.99999890 SMW přesně 110 yugeon a nic nezbývá. Při odeslání 0.8 SMW ze stejného vstupu přibude výstup pro vrácení zbytku a poplatek činí 141 yugeon. Peněženka vrátí zbytek, pokud částka po odečtení poplatku dosáhne minima, které zohledňuje náklady na její pozdější utracení. Menší zbytek se započítá do poplatku zobrazeného před potvrzením. Při odhadu velikosti nativního vstupu SegWit (P2WPKH) peněženka počítá s nejvýše 71 bajty na podpis včetně typu hashe.
 
 0.57.61 · Když za běhu aplikace změníte jazyk, změní se také ikona na hlavním panelu Windows.

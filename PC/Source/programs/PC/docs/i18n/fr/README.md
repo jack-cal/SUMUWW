@@ -1,5 +1,13 @@
 # SUMUWW · Documentation
 
+Le menu Minage en double a été supprimé. Le temps cible par bloc, DGW et les informations sur l’ajustement de la difficulté figurent désormais dans le panneau de minage de la vue d’ensemble.
+
+
+
+Choisissez le mode clair ou sombre près du choix de langue. Le mode clair place le menu à gauche, le mode sombre en haut. Votre choix est conservé au prochain lancement.
+
+Au démarrage, l’écran affiche le téléchargement des blocs, leur nombre, le volume reçu et le nombre de nouveaux blocs vérifiés.
+
 SUMUWW PC 0.57.51 · Le nœud valide, conserve, relaie et expose les données de la chaîne.
 
 ## Format de signature

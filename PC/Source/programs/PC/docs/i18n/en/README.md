@@ -1,5 +1,13 @@
 # SUMUWW · Documentation
 
+Removed the duplicate Mining menu. The target block time, DGW and difficulty adjustment information now appear in the Overview mining panel.
+
+
+
+Choose White mode or Dark mode beside the language controls. White mode uses a left menu; Dark mode uses a top menu. The selection is saved for the next launch.
+
+The startup screen now shows block downloads, received block counts and data size, and newly verified blocks.
+
 SUMUWW PC 0.57.51 · The node validates, stores, relays and exposes chain data.
 
 ## Signing format

@@ -1,5 +1,13 @@
 # SUMUWW · Tài liệu
 
+Đã bỏ mục khai thác bị trùng lặp. Thời gian mục tiêu tạo khối, DGW và thông tin điều chỉnh độ khó nay được hiển thị trong phần khai thác trên trang tổng quan.
+
+
+
+Chọn chế độ sáng hoặc tối bên cạnh mục chọn ngôn ngữ. Chế độ sáng đặt menu bên trái, chế độ tối đặt menu ở phía trên. Lựa chọn được lưu cho lần mở tiếp theo.
+
+Màn hình khởi động hiển thị quá trình tải khối, số khối và dung lượng dữ liệu đã nhận, cùng số khối mới được xác minh.
+
 Với một đầu vào trị giá 1 SMW, phí phụ thuộc vào việc có cần trả lại tiền thừa hay không. Nếu đầu vào và các đầu ra đều là P2WPKH và mức phí là 1 yugeon/vB, gửi 0.99999890 SMW sẽ tốn 110 yugeon và không còn tiền thừa. Nếu gửi 0.8 SMW từ cùng đầu vào, giao dịch có thêm một đầu ra để trả tiền thừa và phí là 141 yugeon. Ví trả lại tiền thừa nếu số tiền còn lại sau khi trừ phí đạt mức tối thiểu. Mức này có tính đến chi phí sử dụng số tiền thừa về sau. Nếu thấp hơn mức đó, phần còn lại được cộng vào phí hiển thị trước khi bạn xác nhận. Với đầu vào ví dùng SegWit gốc (P2WPKH), phép ước tính dành tối đa 71 byte cho chữ ký, kể cả loại hàm băm.
 
 SUMUWW PC 0.57.51 · Nút xác thực, lưu trữ, truyền và cung cấp dữ liệu chuỗi.

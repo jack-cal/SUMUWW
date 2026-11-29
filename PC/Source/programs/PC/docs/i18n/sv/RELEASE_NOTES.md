@@ -1,5 +1,27 @@
 # SUMUWW · Versionsinformation
 
+0.57.72 · Avklippt text och tabellkolumner har åtgärdats genom att anpassa sidlayout, textstorlek och radbrytning till fönstrets storlek.
+
+0.57.71 · Liten text har förstorats och gjorts fet, namnet SUMUWW har förstorats och menyerna högst upp har centrerats. Vald CPU eller GPU visas nu bredvid knappen för miningutrustning.
+
+0.57.70 · Betalningsfälten är inte längre låsta under mining. Textstorleken anpassas nu efter fönstret, och rubriken har kortats till ”Nedladdning av block”.
+
+0.57.69 · Den dubblerade miningmenyn har tagits bort. Måltiden per block, DGW och information om justering av svårighetsgraden visas nu i översiktens miningpanel.
+
+0.57.68 · Radbrytningen i rubriker har rättats och den ljusa och mörka översikten, plånboksåtgärderna och överföringsfälten har återställts. Anslutningsinställningarna kan öppnas under brytning; stoppa brytningen innan ändringar tillämpas.
+
+0.57.67 · Nodverifiering och utvinning delade exekveringstid med skärmritningen och fördröjde gränssnittet. Uppgifterna körs nu separat; sid- och språkbyten återanvänder layouter och samlar omritningar.
+
+0.57.66 · Upprepade blockgenomgångar och textritningar gjorde gränssnittet långsamt. Nya poster behandlas nu stegvis och ritad text återanvänds. Den kompakta layouten justerar lodräta mongoliska menyer och minskar onödig rullning.
+
+0.57.65 · Menyerna öppnar nu separata sidor. Onödig omritning som fördröjde rullning och navigering har tagits bort. Den ljusa och mörka layouten följer de valda designerna.
+
+0.57.64 · Långa översatta texter och menyer med lodrät skrift klipps inte längre av. Fel vid aktivering av IP-skydd och stängning under blockhämtning har rättats.
+
+0.57.63 · Välj ljust eller mörkt läge bredvid språkvalet. I ljust läge finns menyn till vänster, i mörkt läge högst upp. Valet sparas till nästa start.
+
+0.57.62 · Startskärmen visar nu blocknedladdningen, antalet mottagna block och datamängden samt nya verifierade block.
+
 Med en ingång på 1 SMW beror avgiften på om du ska få växel tillbaka. Om ingången och alla utgångar är av typen P2WPKH och avgiftssatsen är 1 yugeon/vB kostar det 110 yugeon att skicka 0.99999890 SMW. Då blir det ingen växel. Skickar du 0.8 SMW från samma ingång tillkommer en utgång för växeln och avgiften blir 141 yugeon. Plånboken ger växel tillbaka om beloppet som återstår efter avgiften når en gräns som tar hänsyn till kostnaden för att använda växeln senare. Ett mindre restbelopp ingår i avgiften som visas före bekräftelsen. För en indata från en plånbok med inbyggt SegWit-stöd (P2WPKH) räknar uppskattningen med högst 71 byte för signaturen, inklusive hashtypen.
 
 0.57.61 · När du byter språk medan appen körs ändras också ikonen i aktivitetsfältet i Windows.

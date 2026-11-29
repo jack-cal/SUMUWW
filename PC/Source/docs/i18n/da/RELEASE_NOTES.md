@@ -1,5 +1,27 @@
 # SUMUWW · Versionsnoter
 
+0.57.72 · Afskåret tekst og tabelkolonner er rettet ved at tilpasse sidelayout, skriftstørrelse og linjeskift til vinduets størrelse.
+
+0.57.71 · Lille tekst er blevet større og fed, navnet SUMUWW er forstørret, og de øverste menuer er centreret. Den valgte CPU eller GPU vises nu ved siden af knappen til miningudstyr.
+
+0.57.70 · Betalingsfelterne er ikke længere låst under mining. Tekststørrelsen tilpasses nu vinduet, og overskriften er forkortet til “Download af blokke”.
+
+0.57.69 · Den dobbelte miningmenu er fjernet. Den ønskede bloktid, DGW og oplysninger om justering af sværhedsgraden vises nu i oversigtens miningpanel.
+
+0.57.68 · Titlers linjeskift er rettet, og det lyse og mørke oversigtslayout, tegnebogshandlinger og overførselsfelter er gendannet. Forbindelsesindstillinger kan åbnes under mining; stop mining, før ændringer anvendes.
+
+0.57.67 · Nodevalidering og mining delte køretid med skærmtegningen og forsinkede brugerfladen. Opgaverne kører nu hver for sig, og side- og sprogskift genbruger layout og samler gentegninger.
+
+0.57.66 · Gentagne blokgennemgange og teksttegninger gjorde brugerfladen langsom. Nye poster behandles nu løbende, og tegnet tekst genbruges. Et kompakt layout justerer de lodrette mongolske menuer og mindsker unødvendig rulning.
+
+0.57.65 · Menuerne åbner nu separate sider. Overflødig gentegning, der forsinkede rulning og navigation, er fjernet. Det lyse og mørke layout følger de valgte design.
+
+0.57.64 · Lange oversatte tekster og menuer med lodret skrift bliver ikke længere beskåret. Fejl ved anvendelse af IP-beskyttelse og lukning under download af blokke er rettet.
+
+0.57.63 · Vælg lys eller mørk tilstand ved siden af sprogvalget. I lys tilstand er menuen til venstre, i mørk tilstand øverst. Valget gemmes til næste start.
+
+0.57.62 · Opstartsskærmen viser nu blokdownload, antallet af modtagne blokke og datamængden samt nye kontrollerede blokke.
+
 Med ét input på 1 SMW afhænger gebyret af, om du skal have penge tilbage. Hvis input og output er af typen P2WPKH, koster det ved en sats på 1 yugeon/vB præcis 110 yugeon at sende 0.99999890 SMW. Der er ingen byttepenge. Sender du 0.8 SMW fra samme input, tilføjes et output til byttepengene, og gebyret bliver 141 yugeon. Tegnebogen sender byttepengene tilbage, hvis beløbet efter gebyret når en minimumsgrænse, der tager højde for, hvad det koster at bruge byttepengene senere. Et mindre restbeløb indgår i det gebyr, der vises før godkendelsen. For et input fra en tegnebog med native SegWit (P2WPKH) regner estimatet med op til 71 byte til signaturen, inklusive hash-typen.
 
 0.57.61 · Når du skifter sprog i appen, opdateres ikonet på proceslinjen i Windows også.

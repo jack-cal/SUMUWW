@@ -1,5 +1,13 @@
 # SUMUWW · Tài liệu
 
+Đã bỏ mục khai thác bị trùng lặp. Thời gian mục tiêu tạo khối, DGW và thông tin điều chỉnh độ khó nay được hiển thị trong phần khai thác trên trang tổng quan.
+
+
+
+Chọn chế độ sáng hoặc tối bên cạnh mục chọn ngôn ngữ. Chế độ sáng đặt menu bên trái, chế độ tối đặt menu ở phía trên. Lựa chọn được lưu cho lần mở tiếp theo.
+
+Màn hình khởi động hiển thị quá trình tải khối, số khối và dung lượng dữ liệu đã nhận, cùng số khối mới được xác minh.
+
 SUMUWW PC 0.57.51 · Nút xác thực, lưu trữ, truyền và cung cấp dữ liệu chuỗi.
 
 ## Định dạng chữ ký

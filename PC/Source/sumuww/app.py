@@ -23,6 +23,8 @@ from .vertical_text import (VerticalLabel, VerticalButton, VerticalCheckbutton,
 
 from .i18n import (LANGUAGES, LocalizedText, Translator, get_translator,
                    load_language, save_language, set_translator, tr)
+from .startup_download import StartupDownloadPanel
+from .desktop_paint import batched_paint
 
 
 def _font_family(language=None):
@@ -47,11 +49,15 @@ class LocalizedStringVar(tk.StringVar):
 
     def set(self, value):
         self._localized_message = value if isinstance(value, LocalizedText) else None
-        super().set(value.render() if isinstance(value, LocalizedText) else value)
+        rendered = value.render() if isinstance(value, LocalizedText) else value
+        if self.get() != str(rendered):
+            super().set(rendered)
 
     def refresh(self):
         if self._localized_message is not None:
-            super().set(self._localized_message.render())
+            rendered = self._localized_message.render()
+            if self.get() != rendered:
+                super().set(rendered)
 
 
 def _localized_widget(factory, *args, **options):
@@ -295,12 +301,18 @@ class _ConnectionDialog(simpledialog.Dialog):
 
     def buttonbox(self):
         box = ttk.Frame(self, padding=10)
-        _button(box, text=tr('Apply · Restart connections'), command=self.ok).pack(side='left', padx=5)
+        if self.connection.get('_mining_active'):
+            _label(box, text=tr('Stop mining before changing connection settings.'), wraplength=480).pack(fill='x', pady=(0, 8))
+        self.apply_button = _button(box, text=tr('Apply · Restart connections'), command=self.ok,
+                                   state='disabled' if self.connection.get('_mining_active') else 'normal')
+        self.apply_button.pack(side='left', padx=5)
         _button(box, text=tr('Cancel'), command=self.cancel, width=10).pack(side='left', padx=5)
         self.bind('<Escape>', self.cancel)
         box.pack()
 
     def validate(self):
+        if self.connection.get('_mining_active'):
+            return False
         if not self.auto_address.get() and not self.listen.get().strip():
             messagebox.showerror(tr('Connection settings'), tr('Enter a listening address. Example: 127.0.0.1:0'), parent=self)
             return False
@@ -482,13 +494,12 @@ def _error_message(error: BaseException) -> str:
         return tr('Check the data folder. Other wallet windows must use separate folders.')
     return tr('The operation could not finish. Check your entries and file paths, then try again.')
 
-class _HistoryDialog(tk.Toplevel):
+class _WalletHistoryContent:
     """Read public wallet history without interrupting node or mining work."""
 
     PAGE_SIZE = 50
 
-    def __init__(self, owner):
-        super().__init__(owner.root)
+    def _build_content(self, owner):
         self.owner = owner
         self._wallet_address = owner._wallet['address']
         self._closed = False
@@ -499,12 +510,13 @@ class _HistoryDialog(tk.Toplevel):
         self.total = 0
         self.height = 0
         self.transactions = []
-        self.title(tr('My history') + ' · SUMUWW')
-        self.transient(owner.root)
-        self.geometry('1080x520')
-        self.minsize(820, 380)
-        self.protocol('WM_DELETE_WINDOW', self.close)
-        self.bind('<Escape>', lambda event: self.close())
+        if not self.embedded:
+            self.title(tr('My history') + ' · SUMUWW')
+            self.transient(owner.root)
+            self.geometry('1080x520')
+            self.minsize(820, 380)
+            self.protocol('WM_DELETE_WINDOW', self.close)
+            self.bind('<Escape>', lambda event: self.close())
         body = ttk.Frame(self, padding=14)
         body.pack(fill='both', expand=True)
         body.columnconfigure(0, weight=1)
@@ -513,7 +525,8 @@ class _HistoryDialog(tk.Toplevel):
                wraplength=980).grid(row=0, column=0, columnspan=2, sticky='ew')
         _label(body, text=tr('Current chain · mining rewards, incoming payments and sends'),
                wraplength=980).grid(row=1, column=0, columnspan=2, sticky='ew', pady=(4, 10))
-        self.table = VerticalTreeview(body, columns=('kind', 'amount', 'confirmations', 'height', 'txid', 'subsidy', 'fees', 'reward'), displaycolumns=('kind','amount','subsidy','fees','reward','confirmations','height','txid'),
+        from .table_view import ResponsiveTreeview
+        self.table = ResponsiveTreeview(body, columns=('kind', 'amount', 'confirmations', 'height', 'txid', 'subsidy', 'fees', 'reward'), displaycolumns=('kind','amount','subsidy','fees','reward','confirmations','height','txid'),
                                   show='headings', height=13, selectmode='browse')
         for name, caption, width, anchor in (
                 ('kind', tr('Transaction'), 130, 'w'),
@@ -532,6 +545,8 @@ class _HistoryDialog(tk.Toplevel):
         horizontal = ttk.Scrollbar(body, orient='horizontal', command=self.table.xview)
         horizontal.grid(row=3, column=0, sticky='ew')
         self.table.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+        self.table.enable_fit(dict(kind=1.1, amount=1.2, subsidy=1.3, fees=1.3, reward=1.3,
+                                   confirmations=.8, height=.7, txid=1.5), horizontal)
         self.state_text = LocalizedStringVar(self)
         _label(body, textvariable=self.state_text, wraplength=980).grid(
             row=4, column=0, columnspan=2, sticky='ew', pady=(10, 8))
@@ -640,7 +655,7 @@ class _HistoryDialog(tk.Toplevel):
     def refresh_language(self):
         if self._closed:
             return
-        self.title(tr('My history') + ' · SUMUWW')
+        if not self.embedded:self.title(tr('My history') + ' · SUMUWW')
         for widget in self.owner._walk_widgets(self):
             message = getattr(widget, '_localized_text', None)
             if message is not None:
@@ -654,6 +669,12 @@ class _HistoryDialog(tk.Toplevel):
             self._render()
 
     def close(self):
+        if self.embedded and not self.owner._closing:
+            self.owner.appearance.show_page('overview')
+            return
+        self.dispose()
+
+    def dispose(self):
         if self._closed:
             return
         self._closed = True
@@ -667,6 +688,22 @@ class _HistoryDialog(tk.Toplevel):
         if self.owner._history_dialog is self:
             self.owner._history_dialog = None
         self.destroy()
+
+
+class _HistoryDialog(_WalletHistoryContent, tk.Toplevel):
+    embedded = False
+
+    def __init__(self, owner):
+        tk.Toplevel.__init__(self, owner.root)
+        self._build_content(owner)
+
+
+class WalletHistoryPage(_WalletHistoryContent, ttk.Frame):
+    embedded = True
+
+    def __init__(self, owner, parent):
+        ttk.Frame.__init__(self, parent)
+        self._build_content(owner)
 
 
 class SumuwwApp:
@@ -711,6 +748,7 @@ class SumuwwApp:
         self._stop_requested = False
         self._logo = None
         self._build()
+        self.root._sumuww_caption_lazy=True
         self.root.protocol('WM_DELETE_WINDOW', self._close)
         self.root.after(40, self._pump)
         self.root.after(10, self._start)
@@ -721,11 +759,11 @@ class SumuwwApp:
         self._layout_scale = max(1.0, round(self.root.winfo_fpixels('1i') / 96, 2))
         available_width = max(320, self.root.winfo_screenwidth() - 48)
         available_height = max(240, self.root.winfo_screenheight() - 80)
-        self.root.geometry(f'{min(round(1000 * self._layout_scale), available_width)}x'
+        self.root.geometry(f'{min(round(1320 * self._layout_scale), available_width)}x'
                            f'{min(round(900 * self._layout_scale), available_height)}')
-        self.root.minsize(min(round(940 * self._layout_scale), available_width),
+        self.root.minsize(min(round(1100 * self._layout_scale), available_width),
                           min(round(700 * self._layout_scale), available_height))
-        self._minimum_content_width = round(926 * self._layout_scale)
+        self._minimum_content_width = round(1000 * self._layout_scale)
         self.root.configure(background='#f3f5f9')
         style = ttk.Style(self.root)
         style.theme_use('clam')
@@ -747,26 +785,33 @@ class SumuwwApp:
         self._style = style
         self._configure_fonts()
         shell = ttk.Frame(self.root)
-        shell.pack(fill='both', expand=True)
-        shell.rowconfigure(0, weight=1)
+        self._shell = shell
+        shell.grid(row=0, column=1, sticky='nsew')
+        shell.rowconfigure(1, weight=1)
         shell.columnconfigure(0, weight=1)
         self._canvas = tk.Canvas(shell, background='#f3f5f9', highlightthickness=0)
         vertical = ttk.Scrollbar(shell, orient='vertical', command=self._canvas.yview)
-        vertical.grid(row=0, column=1, sticky='ns')
-        self._canvas.grid(row=0, column=0, sticky='nsew')
+        vertical.grid(row=1, column=1, sticky='ns')
+        self._vertical_scroll = vertical
+        self._canvas.grid(row=1, column=0, sticky='nsew')
+        self._canvas.configure(yscrollincrement=1)
+        self._reflow_job = None
+        self._scroll_job = None
+        self._wheel_pending = 0.0
         self._horizontal_scroll = ttk.Scrollbar(shell, orient='horizontal', command=self._canvas.xview)
-        self._horizontal_scroll.grid(row=1, column=0, sticky='ew')
+        self._horizontal_scroll.grid(row=2, column=0, sticky='ew')
         self._horizontal_scroll.grid_remove()
         self._canvas.configure(yscrollcommand=vertical.set, xscrollcommand=self._horizontal_scroll.set)
-        outer = ttk.Frame(self._canvas, padding=(22, 12, 22, 10))
+        outer = ttk.Frame(self._canvas, padding=(16, 8, 16, 6))
         self._outer = outer
         self._outer_window = self._canvas.create_window((0, 0), window=outer, anchor='nw')
-        outer.bind('<Configure>', lambda event: self._canvas.configure(scrollregion=self._canvas.bbox('all')))
+        outer.bind('<Configure>', lambda event: self._queue_reflow())
         self._canvas.bind('<Configure>', self._resize_content)
+        self._canvas.bind('<Map>',lambda event:self._queue_reflow())
         self._canvas.bind('<MouseWheel>', self._scroll_content)
         outer.columnconfigure(0, weight=1)
-        header = ttk.Frame(outer)
-        header.grid(row=0, column=0, sticky='ew', pady=(0, 6))
+        header = ttk.Frame(shell, padding=(12, 10, 12, 8))
+        header.grid(row=0, column=0, columnspan=2, sticky='ew')
         assets = Path(__file__).resolve().parent.parent / 'assets'
         try:
             # Release assets are antialiased at their display size; Tk keeps
@@ -774,18 +819,21 @@ class SumuwwApp:
             from .brand import artwork
             self._logo = tk.PhotoImage(master=self.root, file=str(artwork(self.translator.language, scale=self._layout_scale)))
             self._logo_label = _label(header, image=self._logo)
-            self._logo_label.pack(side='left', padx=(0, 15))
+            # Branding is displayed in the mode-specific navigation.
         except (OSError, tk.TclError):
             pass
         from .brand import apply_window_icon
         apply_window_icon(self.root, self.translator.language)
         titles = ttk.Frame(header)
         self._titles = titles
-        titles.pack(side='left')
-        _label(titles, text=tr('SUMUWW'), style='Title.TLabel').pack(anchor='w')
+        header.columnconfigure(0,weight=1)
+        titles.grid(row=0,column=0,sticky='new',padx=(0,16))
+        self.page_title = LocalizedStringVar(value=tr('Overview'))
+        self.page_title_label = _label(titles, textvariable=self.page_title, style='Title.TLabel',wraplength=0)
+        self.page_title_label.pack(fill='x')
         _label(titles, text=tr('Full node · Wallet · Mining'), style='Muted.TLabel', wraplength=340).pack(anchor='w', pady=(2, 0))
         header_right = ttk.Frame(header)
-        header_right.pack(side='right', anchor='n')
+        header_right.grid(row=0,column=1,sticky='ne')
         language_row = ttk.Frame(header_right)
         language_row.pack(anchor='e')
         _label(language_row, text=tr('Language'), style='Muted.TLabel').pack(side='left', padx=(0, 8))
@@ -795,9 +843,9 @@ class SumuwwApp:
         self.language_combo.pack(side='left')
         self.language_combo.bind('<<ComboboxSelected>>', self._language_selected)
         self.blocks_button = _button(language_row, text=tr('All blocks'), command=self._open_blocks)
-        self.blocks_button.pack(side='left', padx=(8, 0))
+        # The Blocks navigation opens the integrated block browser.
         self.docs_button = _localized_widget(VerticalMenubutton, language_row, text=tr('Documents'))
-        self.docs_button.pack(side='left', padx=(8, 0))
+        # The navigation Documents button opens this complete menu.
         self._docs_menu = tk.Menu(self.docs_button, tearoff=False)
         self._docs_menu_records = []
         self._docs_menu_images = {}
@@ -818,20 +866,42 @@ class SumuwwApp:
         update_row = ttk.Frame(header_right)
         update_row.pack(anchor='e', pady=(5, 0))
         _label(update_row, text='v'+__version__, style='Muted.TLabel').pack(side='left', padx=(0, 8))
+        self.theme_combo = ttk.Combobox(update_row, values=[tr('White mode'), tr('Dark mode')],
+                                        state='readonly', width=15)
+        self.theme_combo.pack(side='left', padx=(0, 8))
+        self.theme_combo.bind('<<ComboboxSelected>>', lambda _: self.set_appearance(
+            ('light', 'dark')[self.theme_combo.current()]))
         self.update_button = _button(update_row, text=tr('Check for updates'), command=self._check_updates)
         self.update_button.pack(side='left', padx=(0, 6))
-        _button(update_row, text='GitHub', command=self._open_github).pack(side='left')
-        _label(header_right, text=tr('Network: {0}', tr('SUMUWW') if self.network_name == 'dora' else self.network_name), style='Muted.TLabel').pack(anchor='e', pady=(5, 0))
+        # GitHub remains in the navigation utilities.
+        self.wallet_state = LocalizedStringVar(value=tr('Locked'))
         node_card = ttk.Frame(outer, style='Card.TFrame', padding=(14, 6))
         node_card.grid(row=1, column=0, sticky='ew', pady=(0, 6))
         self.node_text = LocalizedStringVar(value=tr('Starting the node…'))
         self.rules_text = LocalizedStringVar(value=tr('Reading block rules…'))
         self.sync_text = LocalizedStringVar(value=tr('Checking node connections and synchronization…'))
-        _label(node_card, textvariable=self.node_text, style='CardTitle.TLabel', wraplength=870).pack(fill='x')
-        _label(node_card, textvariable=self.rules_text, style='CardMuted.TLabel', wraplength=870).pack(fill='x', pady=(3, 0))
+        self._metrics = ttk.Frame(node_card, style='Card.TFrame')
+        self._metrics.pack(fill='x', pady=(2, 8))
+        self._metric_frames = []
+        self.height_text = LocalizedStringVar(value='—')
+        self.peer_count_text = LocalizedStringVar(value='—')
+        self.network_text = LocalizedStringVar(value=tr('SUMUWW') if self.network_name == 'dora' else self.network_name)
+        for caption, variable in (('Block height', self.height_text), ('Connected nodes', self.peer_count_text),
+                                  ('Network', self.network_text)):
+            frame = ttk.Frame(self._metrics, style='Card.TFrame', padding=(4, 4))
+            _label(frame, text=tr(caption), style='CardMuted.TLabel').pack(anchor='w')
+            _label(frame, textvariable=variable, style='Metric.TLabel').pack(anchor='w', pady=(3, 0))
+            self._metric_frames.append(frame)
+        self.endpoint_text = LocalizedStringVar(value='')
+        _label(node_card, textvariable=self.endpoint_text, style='CardMuted.TLabel', wraplength=870).pack(fill='x')
         _label(node_card, textvariable=self.sync_text, style='CardMuted.TLabel', wraplength=870).pack(fill='x', pady=(3, 0))
-        wallet_card = ttk.Frame(outer, style='Card.TFrame', padding=(14, 6))
-        wallet_card.grid(row=2, column=0, sticky='ew', pady=(0, 6))
+        self.startup_download = StartupDownloadPanel(outer, lambda key: str(tr(key)),
+                                                    frame_style='Card.TFrame', label_style='CardMuted.TLabel', dashboard=True)
+        self.startup_download.configure(padding=(14, 8))
+        wallet_group = ttk.Frame(outer, style='Card.TFrame')
+        wallet_group.columnconfigure(0, weight=1)
+        wallet_card = ttk.Frame(wallet_group, style='Card.TFrame', padding=(14, 6))
+        wallet_card.grid(row=0, column=0, sticky='ew', pady=(0, 6))
         wallet_card.columnconfigure(0, weight=1)
         wallet_top = ttk.Frame(wallet_card, style='Card.TFrame')
         wallet_top.grid(row=0, column=0, sticky='ew')
@@ -841,6 +911,7 @@ class SumuwwApp:
         controls = ttk.Frame(wallet_card, style='Card.TFrame')
         controls.grid(row=1, column=0, sticky='ew', pady=(7, 7))
         self._wallet_controls = controls
+        controls.bind('<Map>', lambda event:self._queue_reflow())
         self.create_button = _button(controls, text=tr('New wallet'), command=self._create_wallet, style='Accent.TButton')
         self.open_button = _button(controls, text=tr('Open wallet'), command=self._open_wallet)
         self.lock_button = _button(controls, text=tr('Lock'), command=self._lock_wallet)
@@ -863,18 +934,18 @@ class SumuwwApp:
         self.address_entry.grid(row=0, column=1, sticky='ew')
         self.copy_button = _button(address_row, text=tr('Copy address'), command=self._copy_address)
         self.copy_button.grid(row=0, column=2, padx=(8, 0))
-        balance_card = ttk.Frame(outer, style='Card.TFrame', padding=(14, 6))
-        balance_card.grid(row=3, column=0, sticky='ew', pady=(0, 6))
+        balance_card = ttk.Frame(wallet_group, style='Card.TFrame', padding=(14, 6))
+        balance_card.grid(row=1, column=0, sticky='ew', pady=(0, 6))
         self.balance_texts = {}
         for column, (key, caption) in enumerate((('total_smw', tr('Confirmed balance')), ('available_smw', tr('Available')), ('immature_smw', tr('Immature rewards')), ('pending_smw', tr('Pending change')))):
-            balance_card.columnconfigure(column, weight=1, uniform='balance')
+            balance_card.columnconfigure(column % 2, weight=1, uniform='balance')
             frame = ttk.Frame(balance_card, style='Card.TFrame')
-            frame.grid(row=0, column=column, sticky='ew', padx=(0 if column == 0 else 12, 0))
-            _label(frame, text=caption, style='CardMuted.TLabel', wraplength=205).pack(anchor='w')
+            frame.grid(row=column // 2, column=column % 2, sticky='ew', padx=(0 if column % 2 == 0 else 12, 0), pady=(0, 8))
+            _label(frame, text=caption, style='CardMuted.TLabel', wraplength=205).grid(row=0,column=0,sticky='w')
             variable = LocalizedStringVar(value='—')
             self.balance_texts[key] = variable
-            _label(frame, textvariable=variable, style='Balance.TLabel').pack(anchor='w', pady=(3, 0))
-        _label(balance_card, text=tr('SMW units · Available: mature balance excluding pending spends · Pending change: incoming (+), outgoing and fees (−)'), style='CardMuted.TLabel').grid(row=1, column=0, columnspan=4, sticky='w', pady=(6, 0))
+            _label(frame, textvariable=variable, style='Balance.TLabel').grid(row=1,column=0,sticky='w',pady=(3,0))
+        _label(balance_card, text=tr('SMW units · Available: mature balance excluding pending spends · Pending change: incoming (+), outgoing and fees (−)'), style='CardMuted.TLabel', wraplength=510).grid(row=2, column=0, columnspan=2, sticky='w', pady=(6, 0))
         send_card = ttk.Frame(outer, style='Card.TFrame', padding=(14, 6))
         send_card.grid(row=4, column=0, sticky='ew', pady=(0, 6))
         send_card.columnconfigure(0, weight=1)
@@ -903,13 +974,14 @@ class SumuwwApp:
         _label(send_card, textvariable=self.fee_mode_text, style='CardMuted.TLabel',
                wraplength=350).grid(row=3, column=2, columnspan=2, sticky='w', padx=(9, 0), pady=(5, 0))
         _label(send_card, text=tr('Transactions affect the confirmed balance after inclusion in a block.'), style='CardMuted.TLabel', wraplength=870).grid(row=4, column=0, columnspan=4, sticky='w', pady=(6, 0))
-        lower = ttk.Frame(outer)
-        lower.grid(row=5, column=0, sticky='ew', pady=(0, 6))
-        lower.columnconfigure(0, weight=1, uniform='tool')
-        lower.columnconfigure(1, weight=1, uniform='tool')
-        mining_card = ttk.Frame(lower, style='Card.TFrame', padding=(14, 6))
+        mining_card = ttk.Frame(outer, style='Card.TFrame', padding=(14, 6))
         mining_card.grid(row=0, column=0, sticky='nsew', padx=(0, 5))
-        _label(mining_card, text=tr('Mining'), style='CardTitle.TLabel').pack(anchor='w')
+        mining_heading = ttk.Frame(mining_card, style='Card.TFrame')
+        mining_heading.pack(fill='x')
+        _label(mining_heading, text=tr('Mining'), style='CardTitle.TLabel').pack(side='left')
+        self.mining_info_button = _button(mining_heading, text='ⓘ', width=2,
+                                          command=lambda:self.appearance.toggle_mining_help())
+        self.mining_info_button.pack(side='right')
         mining_controls = ttk.Frame(mining_card, style='Card.TFrame')
         mining_controls.pack(fill='x', pady=(6, 6))
         _label(mining_controls, text=tr('Blocks'), style='Card.TLabel').pack(side='left', padx=(0, 7))
@@ -922,14 +994,21 @@ class SumuwwApp:
         self.mine_start_button.pack(side='left', padx=(0, 6))
         self.mine_stop_button = _button(mining_actions, text=tr('Stop'), command=self._stop_mining)
         self.mine_stop_button.pack(side='left')
-        self.hardware_button = _button(mining_card, text=tr('Mining device'), command=self._configure_mining_hardware)
-        self.hardware_button.pack(anchor='w', pady=(2, 6))
+        self.hardware_row = ttk.Frame(mining_card, style='Card.TFrame')
+        self.hardware_row.pack(anchor='w', pady=(2, 6))
+        self.hardware_button = _button(self.hardware_row, text=tr('Mining device'), command=self._configure_mining_hardware)
+        self.hardware_button.pack(side='left')
+        self.hardware_text = LocalizedStringVar(value='—')
+        self.hardware_label = _label(self.hardware_row, textvariable=self.hardware_text, style='Card.TLabel')
+        self.hardware_label.pack(side='left', padx=(12, 0))
         self.mine_progress = ttk.Progressbar(mining_card, mode='determinate', maximum=1)
         self.mine_progress.pack(fill='x')
         self.mine_text = LocalizedStringVar(value=tr('Pending'))
-        _label(mining_card, textvariable=self.mine_text, style='CardMuted.TLabel').pack(anchor='w', pady=(4, 3))
+        _label(mining_card, textvariable=self.mine_text, style='CardMuted.TLabel', wraplength=405).pack(anchor='w', pady=(4, 3))
         _label(mining_card, text=tr('Your first mining reward becomes usable after 100 blocks of chain progress. Mining time varies with the work required.'), wraplength=405, style='CardMuted.TLabel').pack(anchor='w')
-        peers_card = ttk.Frame(lower, style='Card.TFrame', padding=(14, 6))
+        self.mining_rules_label = _label(mining_card, textvariable=self.rules_text, style='CardMuted.TLabel', wraplength=405)
+        self.mining_rules_label.pack(fill='x')
+        peers_card = ttk.Frame(outer, style='Card.TFrame', padding=(14, 6))
         peers_card.grid(row=0, column=1, sticky='nsew', padx=(5, 0))
         peer_heading = ttk.Frame(peers_card, style='Card.TFrame')
         peer_heading.pack(fill='x')
@@ -981,67 +1060,129 @@ class SumuwwApp:
         history_horizontal.grid(row=2, column=0, sticky='ew')
         self.transaction_table.configure(yscrollcommand=history_scrollbar.set, xscrollcommand=history_horizontal.set)
         self.footer_text = LocalizedStringVar(value=tr('Starting the node…'))
-        self.footer = _label(outer, textvariable=self.footer_text, wraplength=920)
-        self.footer.grid(row=7, column=0, sticky='ew')
+        self.footer = _label(shell, textvariable=self.footer_text, wraplength=1080, style='Muted.TLabel', padding=(24, 8))
+        self.footer.grid(row=3, column=0, columnspan=2, sticky='ew')
         self._mongolian_panels = dict(titles=titles, header_right=header_right, language_row=language_row, node=node_card,
             wallet=wallet_card, wallet_top=wallet_top, controls=controls, address=address_row,
             balance=balance_card, send=send_card, mining=mining_card, peers=peers_card,
             mining_controls=mining_controls, mining_actions=mining_actions, peer_heading=peer_heading,
             peer_row=peer_row, rpc_row=rpc_row)
         self._mongolian_geometry = {}
+        from .appearance import DesktopAppearance
+        self.appearance = DesktopAppearance(self, dict(header=header, node=node_card,
+            download=self.startup_download, wallet_group=wallet_group, mining=mining_card,
+            send=send_card, peers=peers_card, history=history_card, footer=self.footer), _button, _label)
         self._apply_mongolian_layout()
+        self.startup_download.display(self.startup_download.snapshot, failed=self.startup_download.failed)
         for widget in self._walk_widgets(outer):
             if isinstance(widget, (ttk.Frame, ttk.Label, ttk.Button)):
                 widget.bind('<MouseWheel>', self._scroll_content, add='+')
         self._sync_controls()
+
+    def set_appearance(self, mode):
+        return self.appearance.select(mode)
+
+    def _restore_mongolian_layout(self):
+        original = self._mongolian_geometry
+        if original:
+            for widget in original:
+                widget.pack_forget(); widget.grid_forget()
+            for widget, (manager, options) in original.items():
+                if manager:getattr(widget, manager)(**options)
+            for parent,ordered in self._mongolian_pack_order.items():
+                packed=[(widget,widget.pack_info()) for widget in ordered if widget.winfo_manager()=='pack']
+                for widget,_ in packed:widget.pack_forget()
+                for widget,options in packed:widget.pack(**options)
+            original.clear()
+            for panel, columns in self._mongolian_columns.items():
+                for column, options in columns.items(): panel.columnconfigure(column, **options)
+            self._mongolian_panels['wallet'].configure(padding=self._mongolian_wallet_padding)
+            self.transaction_table.configure(height=3)
+            for frame in self._mongolian_panels['balance'].winfo_children():
+                if isinstance(frame,ttk.Frame):frame.rowconfigure(0,minsize=0)
 
     def _apply_mongolian_layout(self):
         """Compact columns for this script; restore every other language's layout."""
         active = self.translator.language == 'mn-Mong'
         original = self._mongolian_geometry
         if not active:
-            if original:
-                for widget in original:
-                    widget.pack_forget(); widget.grid_forget()
-                for widget, (manager, options) in original.items():
-                    getattr(widget, manager)(**options)
-                original.clear()
-                for panel, columns in self._mongolian_columns.items():
-                    for column, options in columns.items(): panel.columnconfigure(column, **options)
-                self.transaction_table.configure(height=3)
-                for frame in self._mongolian_panels['balance'].winfo_children():
-                    if isinstance(frame,ttk.Frame):frame.rowconfigure(0,minsize=0)
+            self._restore_mongolian_layout()
             return
         if original:
             return
+        self._mongolian_pack_order={}
         def remember(widget):
             if widget not in original:
+                self._mongolian_pack_order.setdefault(widget.master,tuple(widget.master.pack_slaves()))
                 manager = widget.winfo_manager()
-                original[widget] = manager, getattr(widget, manager + '_info')()
+                original[widget] = manager, getattr(widget, manager + '_info')() if manager else {}
             widget.pack_forget(); widget.grid_forget()
         def pack_row(parent):
             children = parent.winfo_children()
             for widget in children: remember(widget)
             for widget in children: widget.pack(side='left', anchor='n', padx=(0, 12))
         p = self._mongolian_panels
-        self._mongolian_columns = {p[name]: {col:p[name].columnconfigure(col) for col in range(5)}
-                                   for name in ('wallet','send','mining','peers')}
-        pack_row(p['titles']); pack_row(p['header_right']); pack_row(p['node']); pack_row(p['wallet_top'])
+        for widget in self._walk_widgets(self._outer):
+            if hasattr(widget,'refresh_vertical') and not isinstance(widget.master,ttk.Treeview):
+                widget._vertical_compact=True;widget._vertical_inline=48;widget._vertical_pixel_size=14
+                widget.refresh_vertical()
+        self._mongolian_columns = {p[name]: {col:p[name].columnconfigure(col) for col in range(8)}
+                                   for name in ('wallet','send','mining','peers','balance')}
+        self._mongolian_wallet_padding=p['wallet'].cget('padding')
+        pack_row(p['titles']); pack_row(p['wallet_top']); pack_row(p['header_right']);pack_row(p['peer_heading'])
+        for title in p['titles'].pack_slaves():title.pack_configure(padx=(0,4))
+        for widget in self._walk_widgets(self.appearance.panels['header']):
+            if hasattr(widget,'refresh_vertical'):
+                widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+        # Preserve the same dashboard sections and align vertical captions
+        # beside their values, rather than stacking several tall text images.
+        for frame in self._metric_frames:
+            children=frame.winfo_children()
+            for widget in children:remember(widget)
+            for widget in children:
+                widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+            frame.configure(padding=(2,2))
+            children[2].grid(row=0,column=0,sticky='w',padx=(0,2))
+            children[1].grid(row=1,column=0,sticky='w',padx=0)
+            children[0].grid(row=0,column=1,rowspan=2,sticky='w',padx=0)
+        hero=self.appearance.panels['hero']
+        for widget in hero.winfo_children():remember(widget)
+        h=self.appearance
+        h.hero_title.grid(row=0,column=0,sticky='nw',padx=(0,10))
+        h.hero_amount.grid(row=0,column=1,sticky='w')
+        h.hero_description.grid(row=0,column=2,sticky='w',pady=5,padx=(8,0))
+        h.hero_actions.grid(row=1,column=0,columnspan=2,sticky='ew',pady=(6,0))
+        h.hero_more.grid(row=1,column=2,sticky='ew',padx=(8,0),pady=(6,0))
+        hero.columnconfigure(0,weight=0);hero.columnconfigure(1,weight=1);hero.columnconfigure(2,weight=0)
+        for widget in (h.hero_title,h.hero_description,h.hero_open,h.hero_receive,h.hero_wallet,h.hero_backup,h.hero_restore):
+            widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+        self.footer._vertical_pixel_size=12;self.footer._vertical_inline=48;self.footer.refresh_vertical()
         # Keep each caption beside its value; a vertical caption above a number
         # leaves a tall empty band across the entire four-column card.
+        balance_index=0
         for frame in p['balance'].winfo_children():
             if isinstance(frame,ttk.Frame):
+                remember(frame)
+                frame.grid(row=balance_index//2,column=balance_index%2,sticky='nsew',padx=(0,8),pady=0)
+                p['balance'].columnconfigure(balance_index%2,weight=1,uniform='balance')
+                balance_index+=1
                 for widget in frame.winfo_children():remember(widget)
                 for column,widget in enumerate(frame.winfo_children()):
-                    widget.grid(row=0,column=column,sticky='w',padx=(0,8),pady=(0,4))
+                    widget.grid(row=0,column=column,sticky='w',padx=(0,6),pady=0)
                 frame.rowconfigure(0,minsize=0)
         note = p['balance'].winfo_children()[-1]
         note._vertical_compact=True;note._vertical_inline=55;note.refresh_vertical()
-        remember(note); note.grid(row=1, column=0, columnspan=4, sticky='w', pady=(8,0))
+        note._vertical_max_width=320;note.refresh_vertical()
+        remember(note); note.grid(row=0, column=2, rowspan=2, columnspan=1, sticky='w', pady=0)
+        p['balance'].columnconfigure(2,weight=0,uniform='')
         for widget, row, col, span in ((p['wallet_top'],0,0,1),(p['address'],0,1,1),(p['controls'],1,0,2)):
             remember(widget); widget.grid(row=row,column=col,columnspan=span,sticky='nw' if widget is p['wallet_top'] else 'ew',padx=(0,12),pady=4)
         p['wallet'].columnconfigure(0,weight=0,minsize=0)
         p['wallet'].columnconfigure(1,weight=1)
+        p['wallet'].configure(padding=(14,2))
+        p['wallet_top'].grid_configure(row=0,column=0,rowspan=2,columnspan=1,pady=1)
+        p['controls'].grid_configure(row=0,column=1,rowspan=1,columnspan=1,pady=1)
+        p['address'].grid_configure(row=1,column=1,rowspan=1,columnspan=1,pady=1)
         # Put captions beside their numeric fields rather than creating tall empty rows.
         children = p['send'].winfo_children()
         for widget in children: remember(widget)
@@ -1051,46 +1192,90 @@ class SumuwwApp:
         for col, entry in enumerate((self.send_to_entry,self.amount_entry,self.fee_entry),1):
             entry.grid(row=1,column=col,sticky='ew',padx=6,pady=6)
         self.send_button.grid(row=0,column=4,rowspan=2,sticky='n',padx=6)
-        self.manual_fee_button.grid(row=2,column=1,sticky='nw',padx=6,pady=(8,0))
+        self.manual_fee_button.grid(row=2,column=0,sticky='nw',padx=6,pady=(8,0))
         labels[4].grid(row=2,column=2,columnspan=2,sticky='nw',padx=6,pady=(8,0))
         labels[5].grid(row=2,column=4,sticky='nw',padx=6,pady=(8,0))
+        self.fee_preset.grid(row=2,column=1,sticky='w',padx=6,pady=(8,0))
+        if self.appearance.page=='overview':
+            for widget in (self.manual_fee_button,labels[4],labels[5]):widget.grid_remove()
+            self.fee_entry.grid_remove()
+            self.fee_preset.grid(row=1,column=3,sticky='ew',padx=6,pady=6)
+            for widget in labels[:4]:
+                widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
         p['send'].columnconfigure(0,weight=0)
         p['send'].columnconfigure(1,weight=1)
+        if self.appearance.page=='wallet':
+            labels[0].grid(row=0,column=0,rowspan=1)
+            for index,(caption,entry) in enumerate(zip(labels[1:4],(self.send_to_entry,self.amount_entry,self.fee_entry))):
+                caption.grid(row=0,column=1+index*2,columnspan=1,padx=3,pady=0)
+                entry.grid(row=0,column=2+index*2,columnspan=1,padx=3,pady=0)
+            self.send_button.grid(row=0,column=7,rowspan=1,padx=3)
+            self.manual_fee_button.grid(row=1,column=0,columnspan=2,padx=3,pady=(3,0))
+            self.fee_preset.grid(row=1,column=2,padx=3,pady=(3,0))
+            labels[4].grid(row=1,column=3,columnspan=3,padx=3,pady=(3,0))
+            labels[5].grid(row=1,column=6,columnspan=2,padx=3,pady=(3,0))
+            for col in range(8):p['send'].columnconfigure(col,weight=1 if col in (2,4,6) else 0)
         # Status paragraphs share a row of columns instead of stacking full-width images.
         for name in ('mining','peers'):
             children=p[name].winfo_children()
             for widget in children: remember(widget)
             if name=='mining':
-                placements=[(0,0,1),(0,1,1),(1,1,1),(0,2,1),(2,1,2),(3,0,1),(3,1,2)]
+                placements=[(0,0,1),(0,1,3),(1,0,2),(1,2,2),(3,0,4),(2,0,2),(4,0,4),(2,2,2)]
+                controls=children[1]
+                for control in controls.winfo_children():remember(control)
+                for control in controls.winfo_children():control.pack(anchor='w',pady=(0,4))
             else:
                 placements=[(0,0,3),(1,0,3),(2,0,1),(2,1,1),(2,2,1),(3,0,3)]
             for widget,(row,col,span) in zip(children,placements):
-                widget.grid(row=row,column=col,columnspan=span,sticky='nw' if isinstance(widget,ttk.Label) else 'ew',padx=4,pady=5)
+                if name=='mining' and widget is children[6] and not self.appearance.mining_help_visible:continue
+                if isinstance(widget,ttk.Label):
+                    widget._vertical_compact=True;widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+                widget.grid(row=row,column=col,columnspan=span,sticky='nw' if isinstance(widget,ttk.Label) else 'ew',padx=4,pady=0 if name=='mining' else 2)
             for col in range(3): p[name].columnconfigure(col,weight=1)
+            if name=='mining':p[name].columnconfigure(3,weight=1)
+        for widget in self._walk_widgets(p['mining']):
+            if hasattr(widget,'refresh_vertical'):
+                widget._vertical_inline=40;widget._vertical_pixel_size=14;widget.refresh_vertical()
         self.transaction_table.configure(height=1)
 
     def _configure_fonts(self):
         family = _font_family(self.translator.language)
         arabic = self.translator.language == 'ar'
+        width = self.root.winfo_width()
+        height = self.root.winfo_height()
+        ratio = min((width if width > 1 else 1320) / (1320 * self._layout_scale),
+                    (height if height > 1 else 900) / (900 * self._layout_scale))
+        body = max(10 if self.translator.language in ('mn-Mong','ta','fil') else 11, max(14, min(22, round(15 * ratio))) - getattr(self, '_page_font_reduction', 0))
+        key=(family,arabic,body)
+        if key==getattr(self,'_font_key',None):return
+        self._font_key=key
+        self._body_font_size = body
+        self.root._sumuww_body_pixels = round(body * float(self.root.tk.call('tk', 'scaling')))
         for name in ('TkDefaultFont', 'TkTextFont', 'TkMenuFont'):
             try:
-                tkfont.nametofont(name, root=self.root).configure(family=family, size=13 if arabic else 10)
+                tkfont.nametofont(name, root=self.root).configure(family=family, size=body + (2 if arabic else 0))
             except tk.TclError:
                 pass
-        for name, size, bold in (('TLabel', 10, False), ('TButton', 10, False),
-                                 ('TEntry', 10, False), ('TCombobox', 10, False),
-                                 ('TMenubutton', 10, False), ('TCheckbutton', 10, False),
-                                 ('CardTitle.TLabel', 11, True), ('Muted.TLabel', 9, False),
-                                 ('CardMuted.TLabel', 9, False), ('Treeview', 9, False),
-                                 ('Treeview.Heading', 9, False), ('Title.TLabel', 18, True),
-                                 ('Balance.TLabel', 14, True)):
+        for name, size, bold in (('TLabel', body, True), ('TButton', body, True),
+                                 ('TEntry', body, False), ('TCombobox', body, False), ('TSpinbox', body, False),
+                                 ('TMenubutton', body, True), ('TCheckbutton', body, True),
+                                 ('CardTitle.TLabel', body+2, True), ('Muted.TLabel', body, True),
+                                 ('CardMuted.TLabel', body, True), ('Treeview', body, False),
+                                 ('Treeview.Heading', body, True), ('Title.TLabel', body+8, True),
+                                 ('Balance.TLabel', body+6, True), ('Metric.TLabel', body+8, True), ('DownloadMetric.TLabel', body+4, True), ('Hero.TLabel', body+16, True),
+                                 ('NavTitle.TLabel', body+7, True), ('Nav.TButton', body, True)):
             if arabic:
-                size += 3 if size < 14 else 2
+                size += 2
             font = (family, size, 'bold') if bold else (family, size)
             self._style.configure(name, font=font)
-        self._style.configure('Treeview', rowheight=round((32 if arabic else 23) * self._layout_scale))
-        self._style.configure('Muted.TLabel', foreground='#475569' if arabic else '#647086')
-        self._style.configure('CardMuted.TLabel', foreground='#475569' if arabic else '#647086')
+        self._style.configure('Treeview', rowheight=round(max(32 if arabic else 26, body * 2.3 + (5 if arabic else 0)) * self._layout_scale))
+        if hasattr(self, '_docs_menu'):
+            self._docs_menu.configure(font=(family, body + (2 if arabic else 0)))
+        if self.translator.language == 'mn-Mong':
+            for widget in self._walk_widgets(self.root):
+                if hasattr(widget, 'refresh_vertical') and widget.winfo_ismapped():
+                    widget._vertical_pixel_size=12 if body<=12 else 14
+                    widget.refresh_vertical()
 
     @staticmethod
     def _walk_widgets(parent):
@@ -1098,48 +1283,121 @@ class SumuwwApp:
             yield child
             yield from SumuwwApp._walk_widgets(child)
 
+    def _queue_reflow(self):
+        if not self._destroyed and self._reflow_job is None:
+            self._reflow_job = self.root.after_idle(self._reflow_wrapping)
+
     def _resize_content(self, event):
-        width = max(event.width, self._minimum_content_width)
-        self._canvas.itemconfigure(self._outer_window, width=width)
+        width = max(1, event.width)
+        if int(float(self._canvas.itemcget(self._outer_window, 'width'))) != width:
+            self._canvas.itemconfigure(self._outer_window, width=width)
         if width > event.width:
             self._horizontal_scroll.grid()
         else:
             self._horizontal_scroll.grid_remove()
-            self._canvas.xview_moveto(0)
-        self.root.after_idle(self._reflow_wrapping)
+            if self._canvas.xview()[0] != 0:
+                self._canvas.xview_moveto(0)
+        self._queue_reflow()
 
     def _reflow_wrapping(self):
-        if self._destroyed:
+        self._reflow_job = None
+        if self._destroyed or not self._canvas.winfo_ismapped():
             return
-        for widget in self._walk_widgets(self._outer):
+        appearance = getattr(self, 'appearance', None)
+        fit_key = (self.root.winfo_width(), self.root.winfo_height(), self.translator.language,
+                   appearance.mode if appearance else '', appearance.page if appearance else '',
+                   appearance.mining_help_visible if appearance else False)
+        if fit_key != getattr(self, '_page_fit_key', None):
+            self._page_fit_key = fit_key
+            self._page_font_reduction = 0
+            self._page_blocked_font = 99
+        self._configure_fonts()
+        if self.translator.language != 'mn-Mong':
+            available = max(100, self._titles.winfo_width()-8)
+            title_font = tkfont.Font(root=self.root, font=self._style.lookup('Title.TLabel', 'font'))
+            size = int(title_font.cget('size'))
+            measured = max(1, title_font.measure(self.page_title.get()))
+            fitted = max(12, min(size, int(size * available / measured)))
+            value = (title_font.cget('family'), fitted, 'bold')
+            if getattr(self, '_title_font', None) != value:
+                self.page_title_label.configure(font=value)
+                self._title_font = value
+        for widget in self._walk_widgets(self._shell):
             maximum = getattr(widget, '_base_wraplength', 0)
-            if maximum:
+            if maximum and widget.winfo_ismapped() and not getattr(widget,'_fit_payment_caption',False):
                 width = widget.master.winfo_width()
                 if width > 1:
-                    bound = maximum if widget.master == self._titles else min(maximum, max(120, width - 28))
-                    widget.configure(wraplength=bound)
+                    bound = min(maximum, max(120, width - (4 if widget.master == self._titles else 36)))
+                    if int(float(widget.cget('wraplength'))) != bound:
+                        widget.configure(wraplength=bound)
         if self.translator.language == 'mn-Mong':
             p = self._mongolian_panels
             bounded = [(w,max(140,(p['node'].winfo_width()-72)//3)) for w in p['node'].winfo_children()]
             mining=p['mining'].winfo_children();peers=p['peers'].winfo_children()
-            bounded += [(mining[5],75),(mining[6],max(220,p['mining'].winfo_width()-125)),
+            bounded += [(mining[5],max(130,(p['mining'].winfo_width()-36)//2)),(mining[6],max(220,p['mining'].winfo_width()-36)),
+                        (mining[7],max(130,(p['mining'].winfo_width()-36)//2)),
                         (peers[2],100),(peers[4],max(200,p['peers'].winfo_width()-165))]
             for widget,bound in bounded:
                 widget._vertical_max_width=bound
-                widget.refresh_vertical()
+                if hasattr(widget, 'refresh_vertical'):
+                    widget.refresh_vertical()
         control_width = self._wallet_controls.winfo_width()
-        if control_width > 1:
+        if control_width > 1 and self._wallet_controls.winfo_ismapped():
             if self.translator.language == 'mn-Mong':
-                columns = max(1, min(8, control_width // max(button.winfo_reqwidth() + 7 for button in self._wallet_buttons)))
+                positions=[];row=column=used=0
+                for button in self._wallet_buttons:
+                    width=button.winfo_reqwidth()+7
+                    if used and used+width>control_width:row+=1;column=used=0
+                    positions.append((row,column));column+=1;used+=width
             else:
-                columns = 5 if sum(button.winfo_reqwidth() + 7 for button in self._wallet_buttons) <= control_width else 3
-            for index, button in enumerate(self._wallet_buttons):
-                button.grid_configure(row=index // columns, column=index % columns)
-        self._canvas.configure(scrollregion=self._canvas.bbox('all'))
+                columns = max(1, min(4, control_width // max(button.winfo_reqwidth() + 10 for button in self._wallet_buttons)))
+                positions=[(index//columns,index%columns) for index in range(len(self._wallet_buttons))]
+            for button,position in zip(self._wallet_buttons,positions):
+                actual=button.grid_info()
+                if (actual.get('row'),actual.get('column')) != position:
+                    button.grid_configure(row=position[0], column=position[1])
+                    button._flow_position = position
+        if appearance:
+            appearance.reflow()
+        measure=(self._outer.winfo_reqheight(),self._canvas.winfo_height(),self._outer.winfo_width(),self._body_font_size)
+        if measure != getattr(self,'_page_measure',None):
+            self._page_measure=measure
+            self._queue_reflow()
+        else:
+            required,available,_,body=measure
+            if required>available+2 and body>(10 if self.translator.language in ('mn-Mong','ta','fil') else 11):
+                self._page_blocked_font=min(self._page_blocked_font,body)
+                self._page_font_reduction+=1
+                self._configure_fonts();self._queue_reflow()
+            elif (getattr(self,'_page_font_reduction',0)>0 and body+1<self._page_blocked_font
+                  and available-required>max(40,required/body*1.5)):
+                self._page_font_reduction-=1
+                self._configure_fonts();self._queue_reflow()
+        height = max(self._outer.winfo_reqheight(), self._canvas.winfo_height())
+        overflow=self._outer.winfo_reqheight()>self._canvas.winfo_height()+2
+        if overflow and not self._vertical_scroll.winfo_manager():self._vertical_scroll.grid()
+        elif not overflow and self._vertical_scroll.winfo_manager():self._vertical_scroll.grid_remove()
+        if int(float(self._canvas.itemcget(self._outer_window, 'height'))) != height:
+            self._canvas.itemconfigure(self._outer_window, height=height)
+        region=(0, 0, self._outer.winfo_width(), height)
+        if region != getattr(self, '_scroll_region', None):
+            self._scroll_region=region
+            self._canvas.configure(scrollregion=region)
 
     def _scroll_content(self, event):
-        self._canvas.yview_scroll(-int(event.delta / 120), 'units')
+        self._wheel_pending -= event.delta / 120 * 42
+        if self._scroll_job is None:
+            self._scroll_job = self.root.after(8, self._flush_scroll)
         return 'break'
+
+    def _flush_scroll(self):
+        self._scroll_job = None
+        if self._destroyed:
+            return
+        pixels = int(self._wheel_pending)
+        self._wheel_pending -= pixels
+        if pixels:
+            self._canvas.yview_scroll(pixels, 'units')
 
     def _language_selected(self, event=None):
         selection = self.language_choice.get()
@@ -1158,10 +1416,14 @@ class SumuwwApp:
             pass
         apply_window_icon(self.root, self.translator.language)
 
+    @batched_paint
     def set_language(self, language):
         if self._closing or self._busy or self._dialog_open:
             self.language_choice.set(dict(LANGUAGES)[self.translator.language])
             return False
+        if language==self.translator.language:return True
+        self.root._sumuww_caption_batch=True
+        self._restore_mongolian_layout()
         self.translator.set_language(language)
         set_translator(self.translator)
         self.language_choice.set(dict(LANGUAGES)[language])
@@ -1186,7 +1448,7 @@ class SumuwwApp:
                 except tk.TclError:
                     pass
         self.root._sumuww_local_vars = references
-        for widget in self._walk_widgets(self._outer):
+        for widget in self._walk_widgets(self._shell):
             message = getattr(widget, '_localized_text', None)
             if message is not None:
                 widget.configure(text=message.render())
@@ -1194,7 +1456,9 @@ class SumuwwApp:
                 if not widget.cget('image'):
                     rtl = language in ('ar', 'ur') and widget.cget('style') != 'Balance.TLabel'
                     widget.configure(anchor='e' if rtl else 'w', justify='right' if rtl else 'left')
-                    widget.configure(wraplength=getattr(widget, '_base_wraplength', 0))
+                    # Keep the current measured wrap width. Resetting every
+                    # label to its unconstrained width forces a second layout
+                    # and repaint before _reflow_wrapping restores the limit.
             for column, message in getattr(widget, '_localized_headings', {}).items():
                 widget.heading(column, text=message.render())
         for index, message in self._docs_menu_records:
@@ -1206,12 +1470,17 @@ class SumuwwApp:
                 self._docs_menu.entryconfigure(index, image=image, compound='none')
             else:
                 self._docs_menu_images.pop(index, None)
-        self._docs_menu.configure(font=(_font_family(), 13 if self.translator.language == 'ar' else 10))
+        self._docs_menu.configure(font=(_font_family(), self._body_font_size + (2 if self.translator.language == 'ar' else 0)))
         if self._history_dialog is not None:
             self._history_dialog.refresh_language()
         if self._blocks_dialog is not None:
             self._blocks_dialog.refresh_language()
+        self.appearance.refresh()
+        self.root._sumuww_caption_batch=False
+        for widget in self._walk_widgets(self.root):
+            if hasattr(widget,'refresh_vertical'):widget.refresh_vertical()
         self._apply_mongolian_layout()
+        self.startup_download.display(self.startup_download.snapshot, failed=self.startup_download.failed)
         if self._node_snapshot or self._wallet is not None:
             self._apply_status({'node': self._node_snapshot, 'wallet': self._wallet,
                                 'connection': self._connection_snapshot,
@@ -1222,7 +1491,7 @@ class SumuwwApp:
         elif not (self._mining or self._mine_inflight):
             self._message(tr('Language changed.'))
         self._sync_controls()
-        self.root.after_idle(self._reflow_wrapping)
+        self._queue_reflow()
         return True
 
     def _open_document(self, name):
@@ -1287,7 +1556,9 @@ class SumuwwApp:
         if self._destroyed:
             return
         self.footer_text.set(text)
-        self.footer.configure(foreground='#ad3434' if error else '#38516c')
+        self._footer_error = error
+        colors = self.appearance.colors
+        self.footer.configure(foreground=colors['error'] if error else colors['muted'])
 
     def _watch(self, future, success, failure=None):
         self._pending.append((future, success, failure))
@@ -1334,6 +1605,7 @@ class SumuwwApp:
         self._request_status()
 
     def _startup_failed(self, error):
+        self.startup_download.display(failed=True)
         self.node_text.set(tr('Node startup failed'))
         self.rules_text.set(tr('Use a separate data folder for each window.'))
         self._message(tr('Could not start the node. ') + _error_message(error), error=True)
@@ -1381,8 +1653,11 @@ class SumuwwApp:
             return
         node = status.get('node') or {}
         self._node_snapshot = node
+        self.startup_download.display(node.get('startup_download'))
         self._fee_snapshot = status.get("fees") or {}
-        self._hardware_mode = ((status.get("mining") or {}).get("hardware") or {}).get("mode", "cpu")
+        hardware = (status.get('mining') or {}).get('hardware')
+        if isinstance(hardware, dict):
+            self._set_hardware_display(hardware)
         listen = node.get('listen') or {}
         if isinstance(listen, dict):
             endpoint = f"{listen.get('host', '—')}:{listen.get('port', '—')}"
@@ -1397,6 +1672,9 @@ class SumuwwApp:
         if isinstance(peers, (list, tuple, dict)):
             peers = len(peers)
         self.node_text.set(tr('Block height {0}   ·   Connected nodes {1}   ·   Address {2}', node.get('height', '—'), peers, endpoint))
+        self.height_text.set(str(node.get('height', '—')))
+        self.peer_count_text.set(str(peers))
+        self.endpoint_text.set(str(endpoint))
         if self.network_name != 'dora':
             self.sync_text.set(tr('Test network · Offline mining is available.'))
         elif node.get('listener_active') is False:
@@ -1509,6 +1787,7 @@ class SumuwwApp:
         elif self._mining_allowed() and getattr(self.mine_text._localized_message, 'key', None) == 'Mining waiting · Node connections and synchronization are required.':
             self.mine_text.set(tr('Pending'))
         self._sync_controls()
+        self.appearance.update_status()
 
     def _mining_allowed(self):
         return self.network_name != 'dora' or self._node_snapshot.get('mining_ready') is True
@@ -1534,6 +1813,10 @@ class SumuwwApp:
     def _show_transactions(self):
         from .primitives import format_amount
         from .rewards import reward_columns
+        key = (self.translator.language, repr(self._transactions_snapshot))
+        if key == getattr(self, '_rendered_transactions_key', None):
+            return
+        self._rendered_transactions_key = key
         children = self.transaction_table.get_children()
         if children:
             self.transaction_table.delete(*children)
@@ -1548,30 +1831,37 @@ class SumuwwApp:
             confirmation_text = tr('Removed after parent replacement' if transaction.get('replacement_reason') == 'ancestor_replaced' else 'Replaced · not applied') if transaction.get('status') == 'replaced' else tr('Pending') if transaction.get('status') == 'pending' else tr('{0:,} conf.', transaction.get('confirmations', 0))
             self.transaction_table.insert('', 'end', values=(kind, amount_text, confirmation_text, transaction.get('txid', '')) + reward_columns(transaction))
 
+    @staticmethod
+    def _set_control_state(widget, state):
+        if str(widget.cget('state')) != state:
+            widget.configure(state=state)
+
     def _sync_controls(self):
         ready = self._started and (not (self._closing or self._busy or self._dialog_open or self._mining or self._mine_inflight))
-        self.language_combo.configure(state='readonly' if not (self._closing or self._busy or self._dialog_open) else 'disabled')
-        self.docs_button.configure(state='normal' if not (self._closing or self._dialog_open) else 'disabled')
-        self.rpc_button.configure(state='normal' if self._rpc_can_act() else 'disabled')
+        payment_ready = self._payment_can_act()
+        self._set_control_state(self.language_combo, 'readonly' if not (self._closing or self._busy or self._dialog_open) else 'disabled')
+        self._set_control_state(self.docs_button, 'normal' if not (self._closing or self._dialog_open) else 'disabled')
+        self._set_control_state(self.rpc_button, 'normal' if self._rpc_can_act() else 'disabled')
+        self._set_control_state(self.settings_button, 'normal' if self._rpc_can_act() else 'disabled')
         wallet = bool(self._wallet)
-        self.blocks_button.configure(state='normal' if self._started and not self._closing else 'disabled')
-        self.all_history_button.configure(state='normal' if self._started and not self._closing else 'disabled')
-        self.history_button.configure(state='normal' if self._started and wallet and not (self._closing or self._busy or self._dialog_open) else 'disabled')
+        self._set_control_state(self.blocks_button, 'normal' if self._started and not self._closing else 'disabled')
+        self._set_control_state(self.all_history_button, 'normal' if self._started and not self._closing else 'disabled')
+        self._set_control_state(self.history_button, 'normal' if self._started and wallet and not (self._closing or self._busy or self._dialog_open) else 'disabled')
         unlocked = wallet and bool(self._wallet.get('unlocked'))
         for button in (self.create_button, self.open_button, self.restore_button, self.peer_button,
-                       self.settings_button, self.seed_create_button, self.seed_recover_button):
-            button.configure(state='normal' if ready else 'disabled')
+                       self.seed_create_button, self.seed_recover_button):
+            self._set_control_state(button, 'normal' if ready else 'disabled')
         for button in (self.create_button, self.open_button, self.restore_button,
                        self.seed_create_button, self.seed_recover_button):
-            button.configure(state='normal' if ready and not unlocked else 'disabled')
-        self.seed_show_button.configure(state='normal' if ready and wallet and self._wallet.get('kind') == 'hd' else 'disabled')
-        self.lock_button.configure(state='normal' if ready and unlocked else 'disabled')
-        self.send_button.configure(state='normal' if ready and unlocked else 'disabled')
+            self._set_control_state(button, 'normal' if ready and not unlocked else 'disabled')
+        self._set_control_state(self.seed_show_button, 'normal' if ready and wallet and self._wallet.get('kind') == 'hd' else 'disabled')
+        self._set_control_state(self.lock_button, 'normal' if ready and unlocked else 'disabled')
+        self._set_control_state(self.send_button, 'normal' if payment_ready and unlocked else 'disabled')
         for entry in (self.send_to_entry, self.amount_entry):
-            entry.configure(state='normal' if ready else 'disabled')
-        self.manual_fee_button.configure(state='normal' if ready else 'disabled')
-        self.fee_preset.configure(state='readonly' if ready and not self.manual_fee.get() else 'disabled')
-        self.fee_entry.configure(state=('normal' if self.manual_fee.get() else 'readonly') if ready else 'disabled')
+            self._set_control_state(entry, 'normal' if payment_ready else 'disabled')
+        self._set_control_state(self.manual_fee_button, 'normal' if payment_ready else 'disabled')
+        self._set_control_state(self.fee_preset, 'readonly' if payment_ready and not self.manual_fee.get() else 'disabled')
+        self._set_control_state(self.fee_entry, ('normal' if self.manual_fee.get() else 'readonly') if payment_ready else 'disabled')
         self.fee_mode_text.set(tr('Manual · use the entered fee') if self.manual_fee.get()
                                else tr('Automatic · exact fee shown at confirmation'))
         preview = getattr(self, '_fee_snapshot', {})
@@ -1580,13 +1870,22 @@ class SumuwwApp:
             self.send_fee.set(preview['rates'][mode])
             self.fee_mode_text.set(tr('Local queue: {0} vB · {1} yugeon/vB · target: {2} blocks',
                 preview['pending_vsize'], preview['rates'][mode], preview['target_blocks'][mode]))
-        self.mine_start_button.configure(state='normal' if ready and wallet and self._mining_allowed() else 'disabled')
-        self.backup_button.configure(state='normal' if ready and wallet else 'disabled')
-        self.copy_button.configure(state='normal' if wallet and (not self._closing) else 'disabled')
-        self.mine_stop_button.configure(state='normal' if self._mining and (not self._closing) else 'disabled')
-        self.mine_count_entry.configure(state='normal' if ready else 'disabled')
+        self._set_control_state(self.mine_start_button, 'normal' if ready and wallet and self._mining_allowed() else 'disabled')
+        self._set_control_state(self.backup_button, 'normal' if ready and wallet else 'disabled')
+        self._set_control_state(self.copy_button, 'normal' if wallet and (not self._closing) else 'disabled')
+        self._set_control_state(self.mine_stop_button, 'normal' if self._mining and (not self._closing) else 'disabled')
+        self._set_control_state(self.mine_count_entry, 'normal' if ready else 'disabled')
         if hasattr(self, 'hardware_button'):
-            self.hardware_button.configure(state='normal' if ready else 'disabled')
+            self._set_control_state(self.hardware_button, 'normal' if ready else 'disabled')
+        if hasattr(self, 'appearance'):
+            self.appearance.sync_controls()
+
+    def _set_hardware_display(self, settings):
+        mode = settings.get('mode') if isinstance(settings, dict) else None
+        if mode in ('cpu', 'gpu'):
+            self._hardware_mode = mode
+            if self.hardware_text.get() != mode.upper():
+                self.hardware_text.set(mode.upper())
 
     def _configure_mining_hardware(self):
         def action():
@@ -1607,7 +1906,7 @@ class SumuwwApp:
                 mode = selected.get()
                 dialog.destroy()
                 self._run_action(self.service.configure_mining_hardware, mode,
-                                 message=tr('Mining device settings saved.'))
+                                 message=tr('Mining device settings saved.'), callback=self._set_hardware_display)
             controls = ttk.Frame(dialog)
             controls.pack(padx=18,pady=15)
             _button(controls,text=tr('Apply'),command=apply).pack(side='left',padx=5)
@@ -1628,6 +1927,9 @@ class SumuwwApp:
     def _can_act(self):
         return self._started and (not (self._closing or self._busy or self._dialog_open or self._mining or self._mine_inflight))
 
+    def _payment_can_act(self):
+        return self._started and not (self._closing or self._busy or self._dialog_open)
+
     def _password(self, *, creating=False):
         dialog = _PasswordDialog(self.root, creating=creating)
         password = dialog.result
@@ -1644,8 +1946,8 @@ class SumuwwApp:
             path = filedialog.askopenfilename(**options)
         return Path(path) if path else None
 
-    def _dialog_action(self, function):
-        if not self._can_act():
+    def _dialog_action(self, function, *, allow_mining=False):
+        if not (self._rpc_can_act() if allow_mining else self._can_act()):
             return
         self._dialog_open = True
         self._sync_controls()
@@ -1832,7 +2134,7 @@ class SumuwwApp:
             self._message(tr('Receive address copied.'))
 
     def _send(self):
-        if not self._can_act() or not self._wallet or (not self._wallet.get('unlocked')):
+        if not self._payment_can_act() or not self._wallet or (not self._wallet.get('unlocked')):
             return
         address = self.send_address.get().strip()
         amount = self.send_amount.get().strip()
@@ -1920,12 +2222,12 @@ class SumuwwApp:
 
         def action():
             connection = self._connection_snapshot or {'listen': getattr(self.service, 'listen', None) or '127.0.0.1:0', 'peers': [], 'allow_internet': bool(getattr(self.service, 'allow_internet', False)), 'allow_lan': bool(getattr(self.service, 'allow_lan', False))}
-            dialog = _ConnectionDialog(self.root, connection)
+            dialog = _ConnectionDialog(self.root, dict(connection, _mining_active=self._mining or self._mine_inflight))
             options = dialog.result
             if options is None:
                 return
             self._run_action(lambda: self.service.configure_network(options['listen'], options['peers'], allow_internet=options['allow_internet'], allow_lan=options['allow_lan'], advertise=options['advertise'], auto_address=options['auto_address']), message=tr('Connection settings saved and connections restarted. Check the actual connection count.'))
-        self._dialog_action(action)
+        self._dialog_action(action, allow_mining=True)
 
     def _configure_privacy(self):
         def action():
@@ -1937,7 +2239,8 @@ class SumuwwApp:
                 if not load_hidden().get(selected, False):
                     if not _PrivacyHelpDialog(self.root, selected).result:
                         return
-                self._run_action(lambda: self.service.configure_privacy(**dialog.result))
+                self._run_action(lambda: self.service.configure_privacy(**dialog.result),
+                                 message=tr('Connection settings saved and connections restarted. Check the actual connection count.'))
         self._dialog_action(action)
 
     def _rpc_can_act(self):
@@ -2131,11 +2434,16 @@ class SumuwwApp:
         if error is not None:
             messagebox.showerror(tr('Check shutdown'), tr('A problem occurred while stopping the node.\n') + _error_message(error), parent=self.root)
         self._destroyed = True
+        self._closing = True
+        if hasattr(self, 'appearance'):
+            self.appearance.close()
         try:
             timers = self.root.tk.splitlist(self.root.tk.call('after', 'info'))
             for timer in timers:
                 try:
-                    self.root.after_cancel(timer)
+                    # ttk animations also schedule Tcl scripts, not Python commands.
+                    # Let widget destruction dispose of registered Python callbacks.
+                    self.root.tk.call('after', 'cancel', timer)
                 except tk.TclError:
                     pass
         except tk.TclError:
@@ -2144,6 +2452,9 @@ class SumuwwApp:
         # This does not run timers or process new user input during shutdown.
         self.root.update_idletasks()
         self.root.destroy()
+        if hasattr(self, 'appearance'):
+            self.appearance.app = None
+            self.appearance.panels.clear()
 
 class _FailedStartupService:
     """Keep the window closable when constructing the real service fails."""
@@ -2165,7 +2476,7 @@ class _FailedStartupService:
     stop = cancel_mining
 
 def main(argv=None):
-    from .app_service import AppService
+    from .desktop_service import DesktopService
     from .network_settings import default_directory
     from .profiles import NETWORK_NAMES
     set_translator(Translator(load_language()))
@@ -2185,7 +2496,7 @@ def main(argv=None):
         root._sumuww_full_node_taskbar = True
     try:
         directory = options.directory if options.directory is not None else default_directory()
-        service = AppService(directory, network=options.network, listen=options.listen, allow_lan=options.allow_lan, allow_internet=options.allow_internet, peers=options.peer, bootstrap=options.network == 'dora', advertise=options.advertise)
+        service = DesktopService(directory, network=options.network, listen=options.listen, allow_lan=options.allow_lan, allow_internet=options.allow_internet, peers=options.peer, bootstrap=options.network == 'dora', advertise=options.advertise)
     except Exception as error:
         service = _FailedStartupService(options.directory or Path.cwd(), options.network, error)
     SumuwwApp(root, service)

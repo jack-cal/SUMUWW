@@ -1,5 +1,13 @@
 # SUMUWW · Node-Betrieb
 
+Das doppelte Mining-Menü wurde entfernt. Die angestrebte Blockzeit, DGW und Angaben zur Schwierigkeitsanpassung stehen jetzt im Mining-Bereich der Übersicht.
+
+
+
+Wählen Sie neben der Sprachauswahl den hellen oder dunklen Modus. Im hellen Modus liegt das Menü links, im dunklen oben. Die Auswahl bleibt beim nächsten Start erhalten.
+
+Beim Start werden der Blockdownload, die Anzahl empfangener Blöcke, die Datenmenge und die Anzahl neu geprüfter Blöcke angezeigt.
+
 Der Knoten baut normalerweise 10 ausgehende Verbindungen auf. Die meisten leiten Blöcke und Transaktionen weiter. Eine geprüfte Ersatzverbindung kann Blöcke weiterleiten. Zur Suche nach weiteren Knoten kann kurzzeitig eine elfte Verbindung hinzukommen. Insgesamt sind 125 Verbindungen möglich. Bei 10 ausgehenden Verbindungen sind bis zu 115 eingehende möglich, sonst höchstens 117. Die Desktop-App zeigt jetzt nur die Gesamtzahl der verbundenen Knoten an. Jedes Mining-Gerät erstellt seine eigenen Blöcke. Der PC-Knoten leitet fertige Blöcke weiter und lehnt Anfragen des Smartphones nach Mining-Aufträgen sowie eingereichte Lösungen ab.
 
 Nach dem Neustart setzt der Knoten beim letzten lokal geprüften Block an und prüft neue Blöcke. Fehlt der gespeicherte Prüfnachweis oder ist er widersprüchlich, prüft der Knoten den gespeicherten Verlauf erneut.

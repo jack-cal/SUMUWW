@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentasjon
 
+Den doble menyen for utvinning er fjernet. Måltiden per blokk, DGW og informasjon om justering av vanskelighetsgraden vises nå i utvinningspanelet i oversikten.
+
+
+
+Velg lys eller mørk modus ved siden av språkvalget. I lys modus ligger menyen til venstre, i mørk modus øverst. Valget beholdes ved neste oppstart.
+
+Oppstartsskjermen viser nå blokknedlasting, antall mottatte blokker og datamengden, samt nye kontrollerte blokker.
+
 SUMUWW PC 0.57.51 · Noden validerer, lagrer, videresender og gjør kjededata tilgjengelige.
 
 ## Signaturformat

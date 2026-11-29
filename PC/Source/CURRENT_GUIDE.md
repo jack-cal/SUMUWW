@@ -1,3 +1,7 @@
+Choose White mode or Dark mode beside the language controls. White mode uses a left menu; Dark mode uses a top menu. The selection is saved for the next launch.
+
+The startup screen now shows block downloads, received block counts and data size, and newly verified blocks.
+
 SUMUWW 0.57.48 — update before block 9,600. See UPGRADE_9600.md and the local 34-language upgrade9600 guide.
 
 # SUMUWW PC 0.57.61

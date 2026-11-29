@@ -1,5 +1,27 @@
 # SUMUWW · Ghi chú phiên bản
 
+0.57.72 · Đã sửa lỗi chữ và nội dung bảng bị cắt bằng cách điều chỉnh bố cục trang, cỡ chữ và cách xuống dòng theo kích thước cửa sổ.
+
+0.57.71 · Đã tăng cỡ và độ đậm của chữ nhỏ, phóng to tên SUMUWW và căn giữa các mục menu phía trên. CPU hoặc GPU đã chọn nay được hiển thị cạnh nút thiết bị khai thác.
+
+0.57.70 · Đã sửa lỗi không thể nhập thông tin chuyển tiền khi đang khai thác. Cỡ chữ nay thay đổi theo kích thước cửa sổ và tiêu đề được rút gọn thành “Tải khối”.
+
+0.57.69 · Đã bỏ mục khai thác bị trùng lặp. Thời gian mục tiêu tạo khối, DGW và thông tin điều chỉnh độ khó nay được hiển thị trong phần khai thác trên trang tổng quan.
+
+0.57.68 · Đã sửa ngắt dòng tiêu đề và khôi phục bố cục tổng quan sáng, tối, các thao tác ví và điều khiển chuyển tiền. Có thể mở cài đặt kết nối khi đang đào; hãy dừng đào trước khi áp dụng thay đổi.
+
+0.57.67 · Việc xác minh nút và khai thác dùng chung thời gian thực thi với việc vẽ màn hình, khiến giao diện bị chậm. Các tác vụ này nay chạy riêng; khi đổi trang hoặc ngôn ngữ, bố cục được tái sử dụng và các lần vẽ lại được gộp chung.
+
+0.57.66 · Việc quét lại các khối và vẽ lại chữ khiến giao diện chậm. Giờ đây các bản ghi mới được xử lý lần lượt và chữ đã vẽ được tái sử dụng. Bố cục gọn căn chỉnh menu tiếng Mông Cổ theo chiều dọc và giảm cuộn không cần thiết.
+
+0.57.65 · Các mục menu giờ mở những trang riêng. Đã loại bỏ việc vẽ lại thừa gây chậm khi cuộn và chuyển trang. Bố cục sáng và tối được điều chỉnh theo các thiết kế đã chọn.
+
+0.57.64 · Đã sửa lỗi cắt mất nhãn dịch dài và menu chữ dọc. Đồng thời sửa lỗi khi áp dụng bảo vệ IP hoặc đóng ứng dụng trong lúc tải khối.
+
+0.57.63 · Chọn chế độ sáng hoặc tối bên cạnh mục chọn ngôn ngữ. Chế độ sáng đặt menu bên trái, chế độ tối đặt menu ở phía trên. Lựa chọn được lưu cho lần mở tiếp theo.
+
+0.57.62 · Màn hình khởi động hiển thị quá trình tải khối, số khối và dung lượng dữ liệu đã nhận, cùng số khối mới được xác minh.
+
 Với một đầu vào trị giá 1 SMW, phí phụ thuộc vào việc có cần trả lại tiền thừa hay không. Nếu đầu vào và các đầu ra đều là P2WPKH và mức phí là 1 yugeon/vB, gửi 0.99999890 SMW sẽ tốn 110 yugeon và không còn tiền thừa. Nếu gửi 0.8 SMW từ cùng đầu vào, giao dịch có thêm một đầu ra để trả tiền thừa và phí là 141 yugeon. Ví trả lại tiền thừa nếu số tiền còn lại sau khi trừ phí đạt mức tối thiểu. Mức này có tính đến chi phí sử dụng số tiền thừa về sau. Nếu thấp hơn mức đó, phần còn lại được cộng vào phí hiển thị trước khi bạn xác nhận. Với đầu vào ví dùng SegWit gốc (P2WPKH), phép ước tính dành tối đa 71 byte cho chữ ký, kể cả loại hàm băm.
 
 0.57.61 · Khi đổi ngôn ngữ trong lúc ứng dụng đang chạy, biểu tượng trên thanh tác vụ Windows cũng thay đổi.

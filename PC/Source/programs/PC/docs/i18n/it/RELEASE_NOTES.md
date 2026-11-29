@@ -1,5 +1,27 @@
 # SUMUWW · Note di versione
 
+0.57.72 · Corretto il taglio di testi e colonne delle tabelle adattando disposizione, dimensione dei caratteri e ritorni a capo alla finestra.
+
+0.57.71 · Il testo piccolo è stato ingrandito e reso grassetto, il nome SUMUWW è stato ingrandito e i menu superiori sono stati centrati. Accanto al dispositivo di mining viene ora mostrata la CPU o GPU selezionata.
+
+0.57.70 · È stato corretto il blocco dei campi di invio durante il mining. Il testo si adatta alle dimensioni della finestra e il titolo è ora “Download dei blocchi”.
+
+0.57.69 · È stato rimosso il menu di mining duplicato. Il tempo previsto per blocco, DGW e le informazioni sulla regolazione della difficoltà sono ora nel pannello di mining della panoramica.
+
+0.57.68 · Corretti gli a capo dei titoli e ripristinati i layout chiaro e scuro della panoramica, le azioni del portafoglio e i controlli di trasferimento. Le impostazioni di connessione si aprono durante il mining; interrompilo prima di applicare le modifiche.
+
+0.57.67 · La verifica del nodo e il mining condividevano il tempo di esecuzione con il disegno della schermata, rallentando l’interfaccia. Ora vengono eseguiti separatamente; i cambi di pagina e lingua riutilizzano i layout e raggruppano i ridisegni.
+
+0.57.66 · Le scansioni ripetute dei blocchi e il ridisegno del testo rallentavano l’interfaccia. I nuovi record vengono ora elaborati progressivamente e il testo renderizzato viene memorizzato nella cache. Il layout compatto allinea i menu mongoli verticali e riduce lo scorrimento superfluo.
+
+0.57.65 · I menu aprono ora pagine separate. Sono stati eliminati i ridisegni ridondanti che rallentavano lo scorrimento e la navigazione. Le interfacce chiara e scura seguono i progetti selezionati.
+
+0.57.64 · Le etichette tradotte lunghe e i menu con scrittura verticale non vengono più tagliati. Corretti gli errori durante l’applicazione della protezione IP o la chiusura durante il download dei blocchi.
+
+0.57.63 · Scegli la modalità chiara o scura accanto alla selezione della lingua. La modalità chiara mostra il menu a sinistra, quella scura in alto. La scelta viene mantenuta al prossimo avvio.
+
+0.57.62 · La schermata iniziale mostra il download dei blocchi, il numero di blocchi e il volume di dati ricevuti, oltre ai nuovi blocchi verificati.
+
 Con un input di 1 SMW, la commissione dipende dalla presenza del resto. Se gli input e gli output sono P2WPKH e la tariffa è di 1 yugeon/vB, inviare 0.99999890 SMW costa 110 yugeon e non lascia resto. Inviare 0.8 SMW dallo stesso input aggiunge un output per il resto e porta la commissione a 141 yugeon. Il portafoglio restituisce il resto se l’importo rimasto dopo la commissione raggiunge una soglia che tiene conto del costo per spenderlo in seguito. Sotto questa soglia, il resto viene incluso nella commissione mostrata prima della conferma. Per un input del portafoglio in SegWit nativo (P2WPKH), la stima prevede fino a 71 byte per la firma, incluso il tipo di hash.
 
 0.57.61 · Cambiando lingua mentre l’app è aperta, cambia anche l’icona nella barra delle applicazioni di Windows.

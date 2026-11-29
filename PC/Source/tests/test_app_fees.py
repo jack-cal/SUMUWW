@@ -66,6 +66,31 @@ class PaymentQuoteTests(unittest.TestCase):
         with self.assertRaisesRegex(Exception, 'no longer valid'):
             self.submit(quote)
 
+    def test_payment_submits_while_mining_worker_remains_active(self):
+        from threading import Event
+        started, release = Event(), Event()
+        def mining_worker(*args):
+            started.set()
+            if not release.wait(10):
+                raise AssertionError('Payment blocked the active miner')
+            return None
+        with patch.object(self.service._mining_session, 'run', side_effect=mining_worker):
+            mining = self.service.mine_one()
+            try:
+                self.assertTrue(started.wait(5))
+                quote = self.prepare()
+                result = self.submit(quote)
+                self.assertEqual(quote['fee_smw'], result['fee_smw'])
+                self.assertFalse(mining.done())
+                self.assertFalse(self.service._mining_cancel.is_set())
+                with Chain(self.database, network=REGTEST) as chain:
+                    transaction, = chain.mempool_transactions()
+                    self.assertEqual(result['txid'], hash_to_display(transaction.txid()))
+            finally:
+                self.service.cancel_mining().result(timeout=5)
+                release.set()
+                mining.result(timeout=5)
+
     def test_explicit_zero_fee_and_legacy_send_are_preserved(self):
         quote = self.prepare('0')
         self.assertEqual(('0.00000000', '1.00000000', 'manual'),
@@ -243,6 +268,16 @@ class PaymentQuoteUiTests(unittest.TestCase):
         self.assertFalse(self.app._busy)
         self.assertEqual('1', self.app.send_amount.get())
         self.assertEqual(BOB.address, self.app.send_address.get())
+
+    def test_confirmation_and_submit_while_mining_preserve_mining(self):
+        self.app._mining = self.app._mine_inflight = True
+        self.test_automatic_default_confirms_exact_total_then_submits_same_quote()
+        self.assertTrue(self.app._mining and self.app._mine_inflight)
+
+    def test_cancel_while_mining_preserves_inputs_and_mining(self):
+        self.app._mining = self.app._mine_inflight = True
+        self.test_manual_rate_cancel_and_language_switch_preserve_inputs()
+        self.assertTrue(self.app._mining and self.app._mine_inflight)
 
     def test_capped_quote_is_explicit_in_confirmation(self):
         self.app._send()

@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentasjon
 
+Den doble menyen for utvinning er fjernet. Måltiden per blokk, DGW og informasjon om justering av vanskelighetsgraden vises nå i utvinningspanelet i oversikten.
+
+
+
+Velg lys eller mørk modus ved siden av språkvalget. I lys modus ligger menyen til venstre, i mørk modus øverst. Valget beholdes ved neste oppstart.
+
+Oppstartsskjermen viser nå blokknedlasting, antall mottatte blokker og datamengden, samt nye kontrollerte blokker.
+
 Med én inngang på 1 SMW avhenger gebyret av om du skal ha veksel tilbake. Hvis inngangen og alle utgangene er av typen P2WPKH og satsen er 1 yugeon/vB, koster det 110 yugeon å sende 0.99999890 SMW, og det blir ingen veksel. Sender du 0.8 SMW fra samme inngang, kommer det en ekstra utgang for vekselen, og gebyret blir 141 yugeon. Lommeboken gir veksel tilbake hvis beløpet som gjenstår etter gebyret, når en nedre grense som tar hensyn til hva det koster å bruke vekselen senere. Et mindre restbeløp inngår i gebyret som vises før du bekrefter. For en lommebokinngang med native SegWit (P2WPKH) regner estimatet med opptil 71 byte til signaturen, inkludert hashtypen.
 
 SUMUWW PC 0.57.51 · Noden validerer, lagrer, videresender og gjør kjededata tilgjengelige.

@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentasyon
 
+Inalis ang dobleng menu para sa pagmimina. Makikita na ngayon sa panel ng pagmimina sa pangkalahatang-ideya ang target na oras bawat bloke, DGW, at impormasyon sa pagsasaayos ng hirap.
+
+
+
+Piliin ang maliwanag o madilim na mode sa tabi ng pagpili ng wika. Nasa kaliwa ang menu sa maliwanag na mode at nasa itaas sa madilim na mode. Mananatili ang napili sa susunod na pagbukas.
+
+Ipinapakita na sa panimulang screen ang pag-download ng mga block, ang bilang ng natanggap na block at laki ng datos, at ang mga bagong block na napatunayan.
+
 Kapag gumamit ka ng isang input na nagkakahalaga ng 1 SMW, nakadepende ang bayad sa kung may isusukli. Kung P2WPKH ang input at lahat ng output at 1 yugeon/vB ang singil, 110 yugeon ang bayad sa pagpapadala ng 0.99999890 SMW at walang sukli. Kung 0.8 SMW ang ipapadala mula sa parehong input, madaragdagan ng isang output para sa sukli at magiging 141 yugeon ang bayad. Ibinabalik ng wallet ang sukli kung ang natitira matapos ibawas ang bayad ay umabot sa minimum na halaga. Isinasaalang-alang sa minimum na ito ang gastos sa paggamit ng sukli sa hinaharap. Kung mas maliit ang natira, isinasama ito sa bayad na makikita mo bago kumpirmahin ang padala. Para sa input ng wallet na gumagamit ng native SegWit (P2WPKH), hanggang 71 byte ang inilalaan sa lagda sa pagtatantiya ng laki, kasama ang uri ng hash.
 
 SUMUWW PC 0.57.51 · Sinusuri, iniimbak, ipinapasa at ipinapakita ng node ang datos ng chain.

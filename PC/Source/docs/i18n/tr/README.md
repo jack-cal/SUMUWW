@@ -1,5 +1,13 @@
 # SUMUWW · Belgeler
 
+Yinelenen madencilik menüsü kaldırıldı. Hedef blok süresi, DGW ve zorluk ayarlama bilgileri artık genel bakıştaki madencilik panelinde gösteriliyor.
+
+
+
+Dil seçiminin yanından açık veya koyu modu seçin. Açık modda menü solda, koyu modda üsttedir. Seçiminiz bir sonraki açılışta korunur.
+
+Başlangıç ekranı artık blok indirme sürecini, alınan blok sayısını ve veri boyutunu, ayrıca yeni doğrulanan blokları gösterir.
+
 1 SMW değerinde tek bir girdi kullanıldığında ücret, para üstü gerekip gerekmediğine bağlıdır. Girdi ve tüm çıktılar P2WPKH biçimindeyse ve ücret oranı 1 yugeon/vB ise 0.99999890 SMW gönderirken 110 yugeon ücret ödersiniz ve para üstü kalmaz. Aynı girdiden 0.8 SMW gönderirseniz para üstü için bir çıktı eklenir ve ücret 141 yugeon olur. Ücret düşüldükten sonra kalan tutar, para üstünü ileride harcamanın maliyetini de hesaba katan alt sınıra ulaşırsa cüzdan para üstünü iade eder. Daha küçük bir tutar kalırsa bu tutar, onaydan önce gösterilen ücrete eklenir. Yerel SegWit (P2WPKH) cüzdan girdisinin boyutu hesaplanırken imza için, özet türü dâhil, en fazla 71 bayt ayrılır.
 
 SUMUWW PC 0.57.51 · Düğüm zincir verilerini doğrular, saklar, iletir ve sorgulamaya açar.

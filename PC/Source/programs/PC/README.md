@@ -1,5 +1,9 @@
 # SUMUWW PC 0.57.46
 
+Choose White mode or Dark mode beside the language controls. White mode uses a left menu; Dark mode uses a top menu. The selection is saved for the next launch.
+
+The startup screen now shows block downloads, received block counts and data size, and newly verified blocks.
+
 This release adds address validation and transaction decoding to the node API. The node provides signed-transaction validation and submission, block/transaction/UTXO queries, synchronization state and reorganization information. Existing wallet, mining and connection-proof features are retained. 
 
 See [node interface](../../EXCHANGE_INTEGRATION.html) and [language editions](../../docs/index.html).

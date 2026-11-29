@@ -57,6 +57,16 @@ class VerticalMongolianTests(unittest.TestCase):
         self.assertFalse(table._heading_images)
         table.destroy()
 
+    def test_decoration_does_not_replace_vertical_caption_and_is_restored(self):
+        button=VerticalButton(self.root,text='ᠮᠣᠩᠭᠣᠯ')
+        decoration=tk.PhotoImage(master=self.root,width=16,height=16)
+        button.configure(image=decoration,compound='left')
+        self.assertIn(str(button._vertical_image),str(button.cget('image')))
+        self.assertEqual('none',str(button.cget('compound')))
+        button.configure(text='Wallet')
+        self.assertIn(str(decoration),str(button.cget('image')))
+        self.assertEqual('left',str(button.cget('compound')))
+
     def _close_modal(self, accept):
         def close():
             for widget in self.root.winfo_children():

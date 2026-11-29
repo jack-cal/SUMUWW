@@ -1,5 +1,13 @@
 # SUMUWW · Provoz uzlu
 
+Byla odstraněna duplicitní nabídka těžby. Cílový čas bloku, DGW a informace o úpravě obtížnosti se nyní zobrazují v panelu těžby na přehledu.
+
+
+
+Vedle výběru jazyka zvolte světlý nebo tmavý režim. Světlý režim má nabídku vlevo, tmavý nahoře. Volba se zachová při příštím spuštění.
+
+Úvodní obrazovka nyní zobrazuje stahování bloků, počet přijatých bloků a velikost dat i počet nově ověřených bloků.
+
 Uzel běžně otevírá 10 odchozích spojení. Většina přenáší bloky i transakce. Ověřené záložní spojení může přenášet bloky a k hledání dalších uzlů lze krátce otevřít jedenácté spojení. Celkový limit je 125 spojení. Příchozích může být až 117, při 10 odchozích nejvýše 115. Aplikace pro počítač nyní zobrazuje pouze celkový počet připojených uzlů. Každý těžař sestavuje vlastní bloky. Uzel na PC předává hotové bloky a odmítá žádosti telefonu o těžební úlohy i odevzdaná řešení.
 
 Po restartu uzel naváže na poslední blok, který sám ověřil, a ověřuje nové bloky. Pokud uložený záznam o ověření chybí nebo nesouhlasí, znovu ověří uloženou historii.

@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentation
 
+Den dobbelte miningmenu er fjernet. Den ønskede bloktid, DGW og oplysninger om justering af sværhedsgraden vises nu i oversigtens miningpanel.
+
+
+
+Vælg lys eller mørk tilstand ved siden af sprogvalget. I lys tilstand er menuen til venstre, i mørk tilstand øverst. Valget gemmes til næste start.
+
+Opstartsskærmen viser nu blokdownload, antallet af modtagne blokke og datamængden samt nye kontrollerede blokke.
+
 SUMUWW PC 0.57.51 · Noden validerer, gemmer, videresender og stiller kædedata til rådighed.
 
 ## Signaturformat

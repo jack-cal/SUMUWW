@@ -1,5 +1,13 @@
 # SUMUWW · Gestione del nodo
 
+È stato rimosso il menu di mining duplicato. Il tempo previsto per blocco, DGW e le informazioni sulla regolazione della difficoltà sono ora nel pannello di mining della panoramica.
+
+
+
+Scegli la modalità chiara o scura accanto alla selezione della lingua. La modalità chiara mostra il menu a sinistra, quella scura in alto. La scelta viene mantenuta al prossimo avvio.
+
+La schermata iniziale mostra il download dei blocchi, il numero di blocchi e il volume di dati ricevuti, oltre ai nuovi blocchi verificati.
+
 Il nodo apre normalmente 10 connessioni in uscita. La maggior parte inoltra blocchi e transazioni. Può usare una connessione di riserva verificata per i blocchi e aprirne brevemente un’undicesima per cercare altri nodi. Il limite complessivo è 125. Sono ammesse fino a 117 connessioni in ingresso, o 115 con 10 in uscita. L’app per computer ora mostra solo il numero totale di nodi connessi. Ogni dispositivo di mining costruisce i propri blocchi. Il nodo su PC inoltra i blocchi completi e rifiuta le richieste di lavoro e le soluzioni di mining inviate dal telefono.
 
 Al riavvio il nodo riparte dall’ultimo blocco verificato localmente e controlla i nuovi blocchi. Se la verifica salvata manca o i dati non corrispondono, ricontrolla la cronologia archiviata.

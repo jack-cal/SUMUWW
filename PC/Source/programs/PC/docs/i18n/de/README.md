@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentation
 
+Das doppelte Mining-Menü wurde entfernt. Die angestrebte Blockzeit, DGW und Angaben zur Schwierigkeitsanpassung stehen jetzt im Mining-Bereich der Übersicht.
+
+
+
+Wählen Sie neben der Sprachauswahl den hellen oder dunklen Modus. Im hellen Modus liegt das Menü links, im dunklen oben. Die Auswahl bleibt beim nächsten Start erhalten.
+
+Beim Start werden der Blockdownload, die Anzahl empfangener Blöcke, die Datenmenge und die Anzahl neu geprüfter Blöcke angezeigt.
+
 SUMUWW PC 0.57.51 · Der Knoten prüft, speichert, verbreitet und liefert Kettendaten.
 
 ## Signaturformat

@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentaatio
 
+Päällekkäinen louhintavalikko poistettiin. Lohkon tavoiteaika, DGW ja vaikeustason säätötiedot näkyvät nyt yleiskatsauksen louhintapaneelissa.
+
+
+
+Valitse vaalea tai tumma tila kielivalinnan vierestä. Vaaleassa tilassa valikko on vasemmalla, tummassa ylhäällä. Valinta säilyy seuraavalla käynnistyskerralla.
+
+Aloitusnäyttö näyttää nyt lohkojen latauksen, vastaanotettujen lohkojen määrän ja tietomäärän sekä uusien tarkistettujen lohkojen määrän.
+
 Kun käytät yhtä 1 SMW:n arvoista syötettä, maksu riippuu siitä, palautuuko lompakkoon vaihtorahaa. Jos syöte ja kaikki tulosteet ovat tyyppiä P2WPKH ja maksutaso on 1 yugeon/vB, 0.99999890 SMW:n lähettäminen maksaa 110 yugeon eikä vaihtorahaa jää. Jos lähetät samasta syötteestä 0.8 SMW, vaihtorahaa varten tarvitaan yksi tuloste lisää ja maksu on 141 yugeon. Lompakko palauttaa vaihtorahan, jos maksun vähentämisen jälkeen jäljelle jäävä summa saavuttaa vähimmäisrajan. Rajassa huomioidaan vaihtorahan myöhemmän käytön kustannus. Pienempi jäännös sisältyy ennen vahvistusta näytettävään maksuun. Natiivia SegWitiä (P2WPKH) käyttävän lompakon syötteen kokoarviossa allekirjoitukselle varataan enintään 71 tavua tiivistetyyppi mukaan lukien.
 
 SUMUWW PC 0.57.51 · Solmu tarkistaa, tallentaa, välittää ja tarjoaa ketjun tiedot.

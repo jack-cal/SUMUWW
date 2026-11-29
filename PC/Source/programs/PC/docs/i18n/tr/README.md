@@ -1,5 +1,13 @@
 # SUMUWW · Belgeler
 
+Yinelenen madencilik menüsü kaldırıldı. Hedef blok süresi, DGW ve zorluk ayarlama bilgileri artık genel bakıştaki madencilik panelinde gösteriliyor.
+
+
+
+Dil seçiminin yanından açık veya koyu modu seçin. Açık modda menü solda, koyu modda üsttedir. Seçiminiz bir sonraki açılışta korunur.
+
+Başlangıç ekranı artık blok indirme sürecini, alınan blok sayısını ve veri boyutunu, ayrıca yeni doğrulanan blokları gösterir.
+
 SUMUWW PC 0.57.51 · Düğüm zincir verilerini doğrular, saklar, iletir ve sorgulamaya açar.
 
 ## İmza biçimi

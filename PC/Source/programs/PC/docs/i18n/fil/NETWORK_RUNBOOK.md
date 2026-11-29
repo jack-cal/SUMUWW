@@ -1,5 +1,13 @@
 # SUMUWW · Pagpapatakbo ng node
 
+Inalis ang dobleng menu para sa pagmimina. Makikita na ngayon sa panel ng pagmimina sa pangkalahatang-ideya ang target na oras bawat bloke, DGW, at impormasyon sa pagsasaayos ng hirap.
+
+
+
+Piliin ang maliwanag o madilim na mode sa tabi ng pagpili ng wika. Nasa kaliwa ang menu sa maliwanag na mode at nasa itaas sa madilim na mode. Mananatili ang napili sa susunod na pagbukas.
+
+Ipinapakita na sa panimulang screen ang pag-download ng mga block, ang bilang ng natanggap na block at laki ng datos, at ang mga bagong block na napatunayan.
+
 Karaniwang nagbubukas ang node ng 10 papalabas na koneksyon. Karamihan ay nagpapasa ng mga bloke at transaksyon. Maaari itong gumamit ng nasubukang reserbang koneksyon para sa mga bloke at pansamantalang magbukas ng ika-11 koneksyon para maghanap ng ibang node. Hanggang 125 ang kabuuan. Tumatanggap ito ng hanggang 117 papasok na koneksyon, o 115 kapag may 10 papalabas. Kabuuang bilang na lang ng mga nakakonektang node ang makikita sa desktop app. Bawat minero ang bumubuo ng sarili nitong mga block. Ipinapasa ng PC node ang mga natapos na block at tinatanggihan ang mga hiling na trabaho sa pagmimina at mga solusyong galing sa telepono.
 
 Kapag muling binuksan, magpapatuloy ang node mula sa huling block na sinuri nito sa device at susuriin ang mga bagong block. Kung wala o hindi tugma ang nakaimbak na tala ng pagsusuri, susuriin nitong muli ang nakaimbak na kasaysayan.

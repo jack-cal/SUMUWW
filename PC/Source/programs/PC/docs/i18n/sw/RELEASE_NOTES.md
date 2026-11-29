@@ -1,5 +1,27 @@
 # SUMUWW · Maelezo ya toleo
 
+0.57.72 · Tatizo la maandishi na safu za jedwali kukatwa limerekebishwa kwa kurekebisha mpangilio wa kurasa, ukubwa wa herufi na uvunjaji wa mistari kulingana na ukubwa wa dirisha.
+
+0.57.71 · Maandishi madogo yamekuzwa na kukolezwa, jina SUMUWW limekuzwa na menyu za juu zimewekwa katikati. CPU au GPU iliyochaguliwa sasa inaonyeshwa kando ya kitufe cha kifaa cha uchimbaji.
+
+0.57.70 · Tatizo la sehemu za kutuma pesa kufungwa wakati wa uchimbaji limerekebishwa. Ukubwa wa maandishi sasa hubadilika kulingana na dirisha, na kichwa ni “Upakuaji wa bloku”.
+
+0.57.69 · Menyu ya uchimbaji iliyojirudia imeondolewa. Muda lengwa wa bloku, DGW na taarifa za marekebisho ya ugumu sasa zinaonekana katika sehemu ya uchimbaji kwenye muhtasari.
+
+0.57.68 · Ukunjaji wa vichwa umerekebishwa na mpangilio wa muhtasari katika hali nyepesi na nyeusi, vitendo vya pochi na vidhibiti vya kutuma vimerejeshwa. Mipangilio ya muunganisho inafunguka wakati wa uchimbaji; simamisha uchimbaji kabla ya kutumia mabadiliko.
+
+0.57.67 · Uthibitishaji wa nodi na uchimbaji vilishiriki muda wa utekelezaji na uchoraji wa skrini, na kusababisha kiolesura kuchelewa. Sasa kazi hizi zinaendeshwa kando; mabadiliko ya ukurasa na lugha hutumia tena mpangilio na kuunganisha kazi za kuchora upya.
+
+0.57.66 · Kukagua vitalu na kuchora maandishi tena na tena kulifanya kiolesura kiwe polepole. Sasa rekodi mpya huchakatwa kwa hatua na maandishi yaliyochorwa hutumiwa tena. Mpangilio mfupi hupanga menyu za Kimongolia zilizo wima na kupunguza usogezaji usiohitajika.
+
+0.57.65 · Menyu sasa hufungua kurasa tofauti. Kuchora skrini upya bila haja, kulikochelewesha kusogeza na kubadili kurasa, kumeondolewa. Mpangilio mweupe na mweusi unafuata miundo iliyochaguliwa.
+
+0.57.64 · Maandishi marefu yaliyotafsiriwa na menyu za maandishi ya wima havikatwi tena. Hitilafu za kutumia ulinzi wa IP au kufunga programu wakati wa kupakua vitalu zimerekebishwa.
+
+0.57.63 · Chagua hali angavu au nyeusi karibu na chaguo la lugha. Hali angavu ina menyu kushoto; hali nyeusi ina menyu juu. Chaguo lako linahifadhiwa kwa ufunguzi unaofuata.
+
+0.57.62 · Skrini ya kuanza sasa inaonyesha upakuaji wa bloku, idadi ya bloku na kiasi cha data kilichopokelewa, na bloku mpya zilizohakikiwa.
+
 Ukitumia ingizo moja la 1 SMW, ada hutegemea kama utarudishiwa chenji. Ikiwa ingizo na matokeo yote ni ya aina ya P2WPKH na kiwango cha ada ni 1 yugeon/vB, kutuma 0.99999890 SMW kunagharimu 110 yugeon bila chenji. Ukituma 0.8 SMW kutoka kwenye ingizo hilohilo, muamala unakuwa na tokeo la chenji na ada inakuwa 141 yugeon. Pochi inakurudishia chenji ikiwa kiasi kinachobaki baada ya ada kinafikia kiwango cha chini kinachozingatia gharama ya kuitumia chenji hiyo baadaye. Ikiwa kiasi hicho ni kidogo zaidi, hujumuishwa katika ada inayoonyeshwa kabla ya uthibitisho. Kwa ingizo la pochi la SegWit asilia (P2WPKH), makadirio hutenga hadi baiti 71 kwa sahihi, ikijumuisha aina ya heshi.
 
 0.57.61 · Ukibadilisha lugha wakati programu inaendelea kufanya kazi, ikoni yake kwenye upau wa kazi wa Windows pia hubadilika.

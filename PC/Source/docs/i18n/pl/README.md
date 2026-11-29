@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentacja
 
+Usunięto powielone menu wydobywania. Docelowy czas bloku, DGW i informacje o dostosowaniu trudności są teraz wyświetlane w panelu wydobywania na ekranie przeglądu.
+
+
+
+Wybierz tryb jasny lub ciemny obok wyboru języka. W trybie jasnym menu jest po lewej stronie, a w ciemnym na górze. Wybór zostanie zachowany przy następnym uruchomieniu.
+
+Ekran startowy pokazuje pobieranie bloków, liczbę odebranych bloków i rozmiar danych oraz liczbę nowych zweryfikowanych bloków.
+
 Przy jednym wejściu o wartości 1 SMW opłata zależy od tego, czy trzeba wydać resztę. Jeśli wejście i wszystkie wyjścia są typu P2WPKH, przy stawce 1 yugeon/vB wysłanie 0.99999890 SMW kosztuje 110 yugeon i nie pozostawia reszty. Wysłanie 0.8 SMW z tego samego wejścia wymaga dodatkowego wyjścia na resztę i zwiększa opłatę do 141 yugeon. Portfel zwraca resztę, jeśli po odjęciu opłaty pozostała kwota osiąga próg uwzględniający koszt jej późniejszego wydania. Gdy kwota jest mniejsza, wchodzi w skład opłaty wyświetlanej przed zatwierdzeniem. Dla wejścia portfela w formacie natywnego SegWit (P2WPKH) szacunek przewiduje do 71 bajtów na podpis wraz z typem skrótu.
 
 SUMUWW PC 0.57.51 · Węzeł weryfikuje, przechowuje, przekazuje i udostępnia dane łańcucha.

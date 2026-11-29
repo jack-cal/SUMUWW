@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentation
 
+Den dubblerade miningmenyn har tagits bort. Måltiden per block, DGW och information om justering av svårighetsgraden visas nu i översiktens miningpanel.
+
+
+
+Välj ljust eller mörkt läge bredvid språkvalet. I ljust läge finns menyn till vänster, i mörkt läge högst upp. Valet sparas till nästa start.
+
+Startskärmen visar nu blocknedladdningen, antalet mottagna block och datamängden samt nya verifierade block.
+
 SUMUWW PC 0.57.51 · Noden validerar, lagrar, vidarebefordrar och tillhandahåller kedjedata.
 
 ## Signeringsformat

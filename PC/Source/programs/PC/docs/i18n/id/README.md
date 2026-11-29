@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentasi
 
+Menu penambangan yang berulang telah dihapus. Target waktu blok, DGW, dan informasi penyesuaian kesulitan kini ditampilkan di panel penambangan pada ringkasan.
+
+
+
+Pilih mode terang atau gelap di samping pilihan bahasa. Mode terang menampilkan menu di kiri, sedangkan mode gelap di atas. Pilihan disimpan untuk penggunaan berikutnya.
+
+Layar awal kini menampilkan unduhan blok, jumlah blok dan ukuran data yang diterima, serta blok baru yang diverifikasi.
+
 SUMUWW PC 0.57.51 · Node memvalidasi, menyimpan, meneruskan, dan menyediakan data rantai.
 
 ## Format tanda tangan

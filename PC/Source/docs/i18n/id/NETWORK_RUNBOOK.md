@@ -1,5 +1,13 @@
 # SUMUWW · Operasi node
 
+Menu penambangan yang berulang telah dihapus. Target waktu blok, DGW, dan informasi penyesuaian kesulitan kini ditampilkan di panel penambangan pada ringkasan.
+
+
+
+Pilih mode terang atau gelap di samping pilihan bahasa. Mode terang menampilkan menu di kiri, sedangkan mode gelap di atas. Pilihan disimpan untuk penggunaan berikutnya.
+
+Layar awal kini menampilkan unduhan blok, jumlah blok dan ukuran data yang diterima, serta blok baru yang diverifikasi.
+
 Node biasanya membuka 10 koneksi keluar. Sebagian besar meneruskan blok dan transaksi. Node dapat menggunakan koneksi cadangan yang telah diverifikasi untuk meneruskan blok dan membuka koneksi ke-11 sebentar untuk mencari node lain. Batas totalnya 125 koneksi. Maksimal ada 117 koneksi masuk, atau 115 jika ada 10 koneksi keluar. Aplikasi desktop kini hanya menampilkan jumlah total simpul yang terhubung. Setiap penambang menyusun bloknya sendiri. Node PC meneruskan blok yang sudah selesai dan menolak permintaan pekerjaan penambangan serta solusi dari ponsel.
 
 Saat dimulai ulang, node melanjutkan dari blok terakhir yang sudah diverifikasi secara lokal dan memeriksa blok baru. Jika catatan verifikasi yang tersimpan hilang atau tidak cocok, node memeriksa kembali riwayat yang tersimpan.

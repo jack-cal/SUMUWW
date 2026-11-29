@@ -273,7 +273,7 @@ class LinkAvailabilityTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(row['next_retry'],time.time());self.assertGreater(row['attempts'],0)
         self.assertNotIn('message',row);self.assertNotIn('pieces',row)
         await self.source.close();self.source=self.runtime(self.fixture.path)
-        self.source.recovery.schedule=lambda path:None
+        self.source.recovery.schedule=lambda path=None:None
         await self.source.background()
         self.assertNotIn(a.block_hash(),self.source.jobs)
         self.assertEqual(row,self.source.job_details()[0])

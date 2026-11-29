@@ -1,5 +1,27 @@
 # SUMUWW · Sürüm notları
 
+0.57.72 · Sayfa düzeni, yazı boyutu ve satır kaydırma pencere boyutuna uyarlanarak metinlerin ve tablo sütunlarının kesilmesi düzeltildi.
+
+0.57.71 · Küçük yazılar büyütülüp kalınlaştırıldı, SUMUWW adı büyütüldü ve üst menüler ortalandı. Madencilik aygıtı düğmesinin yanında artık seçili CPU veya GPU gösteriliyor.
+
+0.57.70 · Madencilik sırasında ödeme alanlarının devre dışı kalması düzeltildi. Yazı boyutu artık pencereye göre değişiyor ve başlık “Blok indirme” olarak kısaltıldı.
+
+0.57.69 · Yinelenen madencilik menüsü kaldırıldı. Hedef blok süresi, DGW ve zorluk ayarlama bilgileri artık genel bakıştaki madencilik panelinde gösteriliyor.
+
+0.57.68 · Başlık satır kaymaları düzeltildi; açık ve koyu genel bakış düzenleri, cüzdan işlemleri ve transfer kontrolleri geri getirildi. Bağlantı ayarları madencilik sırasında açılabilir; değişiklikleri uygulamadan önce madenciliği durdurun.
+
+0.57.67 · Düğüm doğrulaması ve madencilik, ekran çizimiyle yürütme süresini paylaştığı için arayüz gecikiyordu. Bu işler artık ayrı çalışıyor; sayfa ve dil değişiklikleri yerleşimleri yeniden kullanıyor ve yeniden çizimleri birleştiriyor.
+
+0.57.66 · Blokların tekrar tekrar taranması ve metnin yeniden çizilmesi arayüzü yavaşlatıyordu. Yeni kayıtlar artık aşamalı işleniyor ve çizilmiş metin önbellekten kullanılıyor. Sıkı yerleşim, dikey Moğolca menüleri hizalıyor ve gereksiz kaydırmayı azaltıyor.
+
+0.57.65 · Menüler artık ayrı sayfalar açıyor. Kaydırmayı ve gezinmeyi geciktiren gereksiz yeniden çizimler kaldırıldı. Açık ve koyu yerleşimler seçilen tasarımları izliyor.
+
+0.57.64 · Uzun çevrilmiş etiketlerin ve dikey yazılı menülerin kesilmesi düzeltildi. IP koruması uygulanırken veya blok indirme sırasında kapatılırken oluşan hatalar giderildi.
+
+0.57.63 · Dil seçiminin yanından açık veya koyu modu seçin. Açık modda menü solda, koyu modda üsttedir. Seçiminiz bir sonraki açılışta korunur.
+
+0.57.62 · Başlangıç ekranı artık blok indirme sürecini, alınan blok sayısını ve veri boyutunu, ayrıca yeni doğrulanan blokları gösterir.
+
 1 SMW değerinde tek bir girdi kullanıldığında ücret, para üstü gerekip gerekmediğine bağlıdır. Girdi ve tüm çıktılar P2WPKH biçimindeyse ve ücret oranı 1 yugeon/vB ise 0.99999890 SMW gönderirken 110 yugeon ücret ödersiniz ve para üstü kalmaz. Aynı girdiden 0.8 SMW gönderirseniz para üstü için bir çıktı eklenir ve ücret 141 yugeon olur. Ücret düşüldükten sonra kalan tutar, para üstünü ileride harcamanın maliyetini de hesaba katan alt sınıra ulaşırsa cüzdan para üstünü iade eder. Daha küçük bir tutar kalırsa bu tutar, onaydan önce gösterilen ücrete eklenir. Yerel SegWit (P2WPKH) cüzdan girdisinin boyutu hesaplanırken imza için, özet türü dâhil, en fazla 71 bayt ayrılır.
 
 0.57.61 · Uygulama açıkken dili değiştirdiğinizde Windows görev çubuğundaki simge de değişir.

@@ -1,5 +1,13 @@
 # SUMUWW · Documentação
 
+O menu de mineração duplicado foi removido. O tempo-alvo por bloco, DGW e as informações de ajuste de dificuldade agora aparecem no painel de mineração da visão geral.
+
+
+
+Escolha o modo claro ou escuro ao lado do seletor de idioma. O modo claro usa um menu à esquerda; o escuro, no topo. A seleção é mantida na próxima inicialização.
+
+A tela de inicialização mostra o download dos blocos, a quantidade de blocos e o volume de dados recebidos, além dos novos blocos verificados.
+
 SUMUWW PC 0.57.51 · O nó valida, guarda, retransmite e permite consultar a cadeia.
 
 ## Formato de assinatura

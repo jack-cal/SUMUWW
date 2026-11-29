@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentaatio
 
+Päällekkäinen louhintavalikko poistettiin. Lohkon tavoiteaika, DGW ja vaikeustason säätötiedot näkyvät nyt yleiskatsauksen louhintapaneelissa.
+
+
+
+Valitse vaalea tai tumma tila kielivalinnan vierestä. Vaaleassa tilassa valikko on vasemmalla, tummassa ylhäällä. Valinta säilyy seuraavalla käynnistyskerralla.
+
+Aloitusnäyttö näyttää nyt lohkojen latauksen, vastaanotettujen lohkojen määrän ja tietomäärän sekä uusien tarkistettujen lohkojen määrän.
+
 SUMUWW PC 0.57.51 · Solmu tarkistaa, tallentaa, välittää ja tarjoaa ketjun tiedot.
 
 ## Allekirjoitusmuoto

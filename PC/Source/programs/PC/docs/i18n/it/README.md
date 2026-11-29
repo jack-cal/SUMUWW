@@ -1,5 +1,13 @@
 # SUMUWW · Documentazione
 
+È stato rimosso il menu di mining duplicato. Il tempo previsto per blocco, DGW e le informazioni sulla regolazione della difficoltà sono ora nel pannello di mining della panoramica.
+
+
+
+Scegli la modalità chiara o scura accanto alla selezione della lingua. La modalità chiara mostra il menu a sinistra, quella scura in alto. La scelta viene mantenuta al prossimo avvio.
+
+La schermata iniziale mostra il download dei blocchi, il numero di blocchi e il volume di dati ricevuti, oltre ai nuovi blocchi verificati.
+
 SUMUWW PC 0.57.51 · Il nodo verifica, conserva, inoltra e rende consultabili i dati della catena.
 
 ## Formato di firma

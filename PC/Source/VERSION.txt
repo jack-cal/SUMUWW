@@ -1,2 +1,2 @@
-SUMUWW Windows 0.57.61
-pc-v0.57.61
+SUMUWW Windows 0.57.72
+pc-v0.57.72

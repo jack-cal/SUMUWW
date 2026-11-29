@@ -404,7 +404,7 @@ class PeerNode:
             'incoming_replacements', 'incoming_handoffs',
             'protocol_errors', 'connection_errors', 'disconnects', 'validation_rejections',
             'unsupported_features', 'headers_received', 'blocks_received',
-            'blocks_stored', 'transactions_received', 'transactions_accepted',
+            'blocks_stored', 'block_bytes_received', 'transactions_received', 'transactions_accepted',
             'requests_expired', 'frames_sent', 'frames_received', 'internal_errors',
             'invalid_peer_incidents', 'peer_cooldowns', 'cooldown_rejections',
             'address_hints_received', 'address_hints_rejected', 'address_requests_sent',
@@ -413,6 +413,7 @@ class PeerNode:
             'quota_wait_seconds', 'quota_rejections', 'transaction_hint_drops',
         )}
         self._last_error = None
+        self._startup_download_complete = None
         self._recent_peer_attempts = deque(maxlen=16)
         self._connected_peer_events = deque(maxlen=16)
         self._short_session_grace = {}
@@ -978,6 +979,7 @@ class PeerNode:
         state = dict(self._last_chain_info if self._closed else
                      self.chain.info() if include_state else self.chain.summary())
         state.update(self.synchronization_info())
+        state['startup_download'] = self.startup_download_info()
         connected = self._unique_peer_sessions(session for session in self._sessions.values()
                                                if session.ready and not session.writer.is_closing())
         self._expire_invalid_peers(self._enforcement_clock())
@@ -2288,6 +2290,25 @@ class PeerNode:
             return
         await self._request_headers(session)
 
+    def startup_download_info(self):
+        """Observe this launch's catch-up without changing synchronization rules."""
+        if self._startup_download_complete is not None:
+            return dict(self._startup_download_complete)
+        sessions = tuple(session for session in self._sessions.values()
+                         if session.ready and not session.writer.is_closing())
+        complete = self._running and any(session.synchronized
+                                        for session in self._healthy_sessions())
+        downloading = any(session.headers or session.hint_requested is not None
+                          or session.hint_blocks for session in sessions)
+        phase = ('complete' if complete else 'blocks' if downloading else
+                 'headers' if sessions else 'waiting')
+        result = {'phase': phase, 'blocks_received': self._stats['blocks_received'],
+                  'bytes_received': self._stats['block_bytes_received'],
+                  'blocks_verified': self._stats['blocks_stored']}
+        if complete:
+            self._startup_download_complete = dict(result)
+        return result
+
     async def _received_block(self, session, payload):
         if not session.headers and session.hint_requested is None:
             raise ProtocolError('Unsolicited block')
@@ -2300,6 +2321,7 @@ class PeerNode:
                 (block.block_hash() != session.hint_requested if hint else block.header != session.headers[0])):
             raise MalformedWireData('Block is noncanonical or differs from its requested header')
         self._stats['blocks_received'] += 1
+        self._stats['block_bytes_received'] += len(payload)
         if hint:
             await self._received_hint_block(session, block, len(payload))
             return

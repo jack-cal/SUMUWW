@@ -1,5 +1,13 @@
 # SUMUWW · Nodebeheer
 
+Het dubbele miningmenu is verwijderd. De beoogde bloktijd, DGW en informatie over aanpassing van de moeilijkheid staan nu in het miningpaneel van het overzicht.
+
+
+
+Kies de lichte of donkere modus naast de taalkeuze. De lichte modus heeft een menu aan de linkerkant, de donkere modus bovenaan. Uw keuze blijft bij de volgende start behouden.
+
+Het opstartscherm toont nu de download van blokken, het aantal ontvangen blokken en de hoeveelheid gegevens, en de nieuw gecontroleerde blokken.
+
 Het knooppunt opent gewoonlijk 10 uitgaande verbindingen. De meeste geven blokken en transacties door. Een geverifieerde reserveverbinding kan blokken doorgeven. Om andere knooppunten te vinden kan er kort een elfde verbinding bijkomen. De totale limiet is 125. Er zijn maximaal 117 inkomende verbindingen mogelijk, of 115 bij 10 uitgaande verbindingen. De desktopapp toont nu alleen het totale aantal verbonden knooppunten. Elke miner bouwt zijn eigen blokken. De pc-node stuurt voltooide blokken door en weigert aanvragen voor miningwerk en oplossingen van telefoons.
 
 Na een herstart gaat het knooppunt verder vanaf het laatste lokaal geverifieerde blok en controleert het nieuwe blokken. Als het opgeslagen verificatierecord ontbreekt of niet klopt, controleert het de opgeslagen geschiedenis opnieuw.

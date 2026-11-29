@@ -1,5 +1,27 @@
 # SUMUWW · Mga tala ng bersyon
 
+0.57.72 · Inayos ang napuputol na teksto at mga kolum ng talahanayan sa pamamagitan ng pag-angkop ng ayos ng pahina, laki ng mga letra at paghahati ng mga linya sa laki ng window.
+
+0.57.71 · Pinalaki at pinakapal ang maliliit na teksto, pinalaki ang pangalang SUMUWW at ginawang nakagitna ang mga menu sa itaas. Ipinapakita na ang napiling CPU o GPU sa tabi ng pindutan ng kagamitan sa pagmimina.
+
+0.57.70 · Naayos ang mga patlang sa pagpapadala na hindi maipasukan habang nagmimina. Umaayon na ang laki ng teksto sa laki ng window, at pinaikli ang pamagat sa “Pag-download ng mga bloke”.
+
+0.57.69 · Inalis ang dobleng menu para sa pagmimina. Makikita na ngayon sa panel ng pagmimina sa pangkalahatang-ideya ang target na oras bawat bloke, DGW, at impormasyon sa pagsasaayos ng hirap.
+
+0.57.68 · Inayos ang paghahati ng mga pamagat sa linya at ibinalik ang maliwanag at madilim na ayos ng pangkalahatang-ideya, mga aksiyon sa wallet at mga kontrol sa pagpapadala. Nabubuksan ang mga setting ng koneksiyon habang nagmimina; ihinto ang pagmimina bago ilapat ang mga pagbabago.
+
+0.57.67 · Nagbabahagi ng oras ng pagpapatakbo ang pag-verify ng node, pagmimina at pagguhit ng screen, kaya bumabagal ang interface. Hiwalay na silang tumatakbo ngayon; ginagamit muli ang layout at pinagsasama ang muling pagguhit kapag nagpapalit ng pahina o wika.
+
+0.57.66 · Bumagal ang interface dahil sa paulit-ulit na pagsuri sa mga bloke at pagguhit ng teksto. Unti-unti nang pinoproseso ang mga bagong rekord at ginagamit muli ang naiguhit na teksto. Inaayos ng mas siksik na layout ang patayong mga menu sa Mongolian at binabawasan ang hindi kailangang pag-scroll.
+
+0.57.65 · Nagbubukas na ang mga menu ng magkakahiwalay na pahina. Inalis ang paulit-ulit na pagguhit ng screen na nagpapabagal sa pag-scroll at paglipat ng pahina. Sinusunod ng puti at madilim na ayos ang mga napiling disenyo.
+
+0.57.64 · Hindi na napuputol ang mahahabang salin at mga menu na patayo ang sulat. Naayos ang mga error sa paglalapat ng proteksiyon sa IP at pagsasara habang nagda-download ng mga block.
+
+0.57.63 · Piliin ang maliwanag o madilim na mode sa tabi ng pagpili ng wika. Nasa kaliwa ang menu sa maliwanag na mode at nasa itaas sa madilim na mode. Mananatili ang napili sa susunod na pagbukas.
+
+0.57.62 · Ipinapakita na sa panimulang screen ang pag-download ng mga block, ang bilang ng natanggap na block at laki ng datos, at ang mga bagong block na napatunayan.
+
 Kapag gumamit ka ng isang input na nagkakahalaga ng 1 SMW, nakadepende ang bayad sa kung may isusukli. Kung P2WPKH ang input at lahat ng output at 1 yugeon/vB ang singil, 110 yugeon ang bayad sa pagpapadala ng 0.99999890 SMW at walang sukli. Kung 0.8 SMW ang ipapadala mula sa parehong input, madaragdagan ng isang output para sa sukli at magiging 141 yugeon ang bayad. Ibinabalik ng wallet ang sukli kung ang natitira matapos ibawas ang bayad ay umabot sa minimum na halaga. Isinasaalang-alang sa minimum na ito ang gastos sa paggamit ng sukli sa hinaharap. Kung mas maliit ang natira, isinasama ito sa bayad na makikita mo bago kumpirmahin ang padala. Para sa input ng wallet na gumagamit ng native SegWit (P2WPKH), hanggang 71 byte ang inilalaan sa lagda sa pagtatantiya ng laki, kasama ang uri ng hash.
 
 0.57.61 · Kapag nagpalit ka ng wika habang bukas ang app, magbabago rin ang icon nito sa taskbar ng Windows.

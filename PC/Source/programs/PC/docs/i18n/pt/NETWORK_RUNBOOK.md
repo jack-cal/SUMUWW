@@ -1,5 +1,13 @@
 # SUMUWW · Operação do nó
 
+O menu de mineração duplicado foi removido. O tempo-alvo por bloco, DGW e as informações de ajuste de dificuldade agora aparecem no painel de mineração da visão geral.
+
+
+
+Escolha o modo claro ou escuro ao lado do seletor de idioma. O modo claro usa um menu à esquerda; o escuro, no topo. A seleção é mantida na próxima inicialização.
+
+A tela de inicialização mostra o download dos blocos, a quantidade de blocos e o volume de dados recebidos, além dos novos blocos verificados.
+
 O nó normalmente abre 10 conexões de saída. A maioria retransmite blocos e transações. Uma conexão de reserva já verificada pode retransmitir blocos, e uma 11ª conexão pode ser aberta por pouco tempo para descobrir outros nós. O limite total é de 125. O nó aceita até 117 conexões de entrada, ou 115 quando há 10 de saída. O aplicativo para computador agora exibe apenas o número total de nós conectados. Cada dispositivo de mineração cria seus próprios blocos. O nó no PC retransmite os blocos completos e rejeita os pedidos de tarefas de mineração e as soluções enviadas pelo celular.
 
 Ao reiniciar, o nó retoma a partir do último bloco que verificou localmente e verifica os novos blocos. Se o registro de verificação salvo estiver ausente ou inconsistente, o nó verifica novamente o histórico armazenado.

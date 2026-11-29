@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentace
 
+Byla odstraněna duplicitní nabídka těžby. Cílový čas bloku, DGW a informace o úpravě obtížnosti se nyní zobrazují v panelu těžby na přehledu.
+
+
+
+Vedle výběru jazyka zvolte světlý nebo tmavý režim. Světlý režim má nabídku vlevo, tmavý nahoře. Volba se zachová při příštím spuštění.
+
+Úvodní obrazovka nyní zobrazuje stahování bloků, počet přijatých bloků a velikost dat i počet nově ověřených bloků.
+
 SUMUWW PC 0.57.51 · Uzel ověřuje, ukládá, předává a zpřístupňuje data řetězce.
 
 ## Formát podpisu

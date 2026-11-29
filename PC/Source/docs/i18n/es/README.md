@@ -1,5 +1,13 @@
 # SUMUWW · Documentación
 
+Se eliminó el menú de minería duplicado. El tiempo objetivo por bloque, DGW y la información sobre el ajuste de dificultad aparecen ahora en el panel de minería del resumen.
+
+
+
+Elija el modo claro u oscuro junto al selector de idioma. El modo claro sitúa el menú a la izquierda y el oscuro en la parte superior. La selección se guarda para el próximo inicio.
+
+La pantalla de inicio muestra la descarga de bloques, la cantidad y el tamaño de los datos recibidos y los bloques nuevos verificados.
+
 Con una entrada de 1 SMW, la comisión depende de si hay que devolver cambio. Si todas las entradas y salidas son P2WPKH y la tarifa es de 1 yugeon/vB, enviar 0.99999890 SMW cuesta 110 yugeon y no queda cambio. Si envías 0.8 SMW con la misma entrada, se añade una salida de cambio y la comisión asciende a 141 yugeon. La cartera devuelve el cambio si lo que queda después de pagar la comisión alcanza un mínimo que tiene en cuenta el coste de gastar ese cambio más adelante. Si queda menos, el resto se incluye en la comisión que ves antes de confirmar. Para una entrada de la cartera que usa SegWit nativo (P2WPKH), el cálculo reserva hasta 71 bytes para la firma, incluido el tipo de hash.
 
 SUMUWW PC 0.57.51 · El nodo valida, guarda, retransmite y permite consultar la cadena.

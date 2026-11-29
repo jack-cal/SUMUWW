@@ -1,5 +1,13 @@
 # SUMUWW · Documentatie
 
+Het dubbele miningmenu is verwijderd. De beoogde bloktijd, DGW en informatie over aanpassing van de moeilijkheid staan nu in het miningpaneel van het overzicht.
+
+
+
+Kies de lichte of donkere modus naast de taalkeuze. De lichte modus heeft een menu aan de linkerkant, de donkere modus bovenaan. Uw keuze blijft bij de volgende start behouden.
+
+Het opstartscherm toont nu de download van blokken, het aantal ontvangen blokken en de hoeveelheid gegevens, en de nieuw gecontroleerde blokken.
+
 Bij één invoer van 1 SMW hangen de kosten af van de vraag of je wisselgeld terugkrijgt. Zijn de invoer en alle uitvoeren van het type P2WPKH, dan kost een betaling van 0.99999890 SMW bij een tarief van 1 yugeon/vB precies 110 yugeon en blijft er geen wisselgeld over. Verstuur je vanuit dezelfde invoer 0.8 SMW, dan komt er een uitvoer voor wisselgeld bij en betaal je 141 yugeon. De wallet geeft wisselgeld terug als het bedrag dat na aftrek van de kosten overblijft een minimum bereikt. Dat minimum houdt rekening met de kosten om het wisselgeld later uit te geven. Een kleiner restant wordt opgenomen in de kosten die je vóór de bevestiging ziet. Bij een native SegWit-invoer van de wallet (P2WPKH) rekent de schatting op maximaal 71 bytes voor de handtekening, inclusief het hashtype.
 
 SUMUWW PC 0.57.51 · De node valideert, bewaart, verspreidt en ontsluit ketengegevens.

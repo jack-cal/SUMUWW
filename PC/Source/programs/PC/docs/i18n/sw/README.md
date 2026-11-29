@@ -1,5 +1,13 @@
 # SUMUWW · Nyaraka
 
+Menyu ya uchimbaji iliyojirudia imeondolewa. Muda lengwa wa bloku, DGW na taarifa za marekebisho ya ugumu sasa zinaonekana katika sehemu ya uchimbaji kwenye muhtasari.
+
+
+
+Chagua hali angavu au nyeusi karibu na chaguo la lugha. Hali angavu ina menyu kushoto; hali nyeusi ina menyu juu. Chaguo lako linahifadhiwa kwa ufunguzi unaofuata.
+
+Skrini ya kuanza sasa inaonyesha upakuaji wa bloku, idadi ya bloku na kiasi cha data kilichopokelewa, na bloku mpya zilizohakikiwa.
+
 SUMUWW PC 0.57.51 · Nodi huthibitisha, huhifadhi, husambaza na kuruhusu kusoma data ya mnyororo.
 
 ## Muundo wa saini

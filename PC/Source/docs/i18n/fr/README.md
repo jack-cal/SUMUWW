@@ -1,5 +1,13 @@
 # SUMUWW · Documentation
 
+Le menu Minage en double a été supprimé. Le temps cible par bloc, DGW et les informations sur l’ajustement de la difficulté figurent désormais dans le panneau de minage de la vue d’ensemble.
+
+
+
+Choisissez le mode clair ou sombre près du choix de langue. Le mode clair place le menu à gauche, le mode sombre en haut. Votre choix est conservé au prochain lancement.
+
+Au démarrage, l’écran affiche le téléchargement des blocs, leur nombre, le volume reçu et le nombre de nouveaux blocs vérifiés.
+
 Pour une entrée de 1 SMW, les frais varient selon qu’il faut vous rendre la monnaie ou non. Avec des entrées et sorties P2WPKH et un taux de 1 yugeon/vB, envoyer 0.99999890 SMW coûte 110 yugeon, sans monnaie à rendre. Envoyer 0.8 SMW à partir de la même entrée ajoute une sortie de change et porte les frais à 141 yugeon. Le portefeuille rend la monnaie si le montant restant après les frais atteint un seuil qui tient compte du coût à payer pour la dépenser plus tard. En dessous de ce seuil, le reste est inclus dans les frais affichés avant confirmation. Pour une entrée du portefeuille en SegWit natif (P2WPKH), l’estimation prévoit jusqu’à 71 octets pour la signature, type de hachage compris.
 
 SUMUWW PC 0.57.51 · Le nœud valide, conserve, relaie et expose les données de la chaîne.

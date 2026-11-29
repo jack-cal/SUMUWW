@@ -1,5 +1,13 @@
 # SUMUWW · Vận hành nút
 
+Đã bỏ mục khai thác bị trùng lặp. Thời gian mục tiêu tạo khối, DGW và thông tin điều chỉnh độ khó nay được hiển thị trong phần khai thác trên trang tổng quan.
+
+
+
+Chọn chế độ sáng hoặc tối bên cạnh mục chọn ngôn ngữ. Chế độ sáng đặt menu bên trái, chế độ tối đặt menu ở phía trên. Lựa chọn được lưu cho lần mở tiếp theo.
+
+Màn hình khởi động hiển thị quá trình tải khối, số khối và dung lượng dữ liệu đã nhận, cùng số khối mới được xác minh.
+
 Nút thường mở 10 kết nối đi. Phần lớn chuyển tiếp cả khối và giao dịch. Nút có thể dùng một kết nối dự phòng đã xác minh để chuyển tiếp khối và mở kết nối thứ 11 trong thời gian ngắn để tìm nút khác. Tổng giới hạn là 125 kết nối. Nút nhận tối đa 117 kết nối đến, hoặc 115 khi có 10 kết nối đi. Ứng dụng trên máy tính hiện chỉ hiển thị tổng số nút đang kết nối. Mỗi thiết bị đào tự tạo khối. Nút trên máy tính chuyển tiếp các khối hoàn chỉnh và từ chối yêu cầu cấp việc đào cũng như kết quả tính toán do điện thoại gửi đến.
 
 Khi khởi động lại, nút tiếp tục từ khối cuối cùng đã tự xác minh và kiểm tra các khối mới. Nếu bản ghi xác minh đã lưu bị thiếu hoặc không khớp, nút sẽ kiểm tra lại lịch sử đã lưu.

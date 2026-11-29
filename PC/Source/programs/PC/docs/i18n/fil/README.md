@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentasyon
 
+Inalis ang dobleng menu para sa pagmimina. Makikita na ngayon sa panel ng pagmimina sa pangkalahatang-ideya ang target na oras bawat bloke, DGW, at impormasyon sa pagsasaayos ng hirap.
+
+
+
+Piliin ang maliwanag o madilim na mode sa tabi ng pagpili ng wika. Nasa kaliwa ang menu sa maliwanag na mode at nasa itaas sa madilim na mode. Mananatili ang napili sa susunod na pagbukas.
+
+Ipinapakita na sa panimulang screen ang pag-download ng mga block, ang bilang ng natanggap na block at laki ng datos, at ang mga bagong block na napatunayan.
+
 SUMUWW PC 0.57.51 · Sinusuri, iniimbak, ipinapasa at ipinapakita ng node ang datos ng chain.
 
 ## Pormat ng lagda

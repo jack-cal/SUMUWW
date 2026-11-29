@@ -1,4 +1,6 @@
-# SUMUWW Windows 0.57.61
+# SUMUWW 0.57.72
+
+Choose White mode or Dark mode; the setting is saved for the next launch. Pages and text adjust to the window size. The startup screen shows block download progress, and the mining panel shows the selected CPU or GPU.
 
 Update every validating full node and ordinary wallet before **block 9,600**. The connection-proof candidate certificate and renewal rules activate at that height.
 
@@ -18,7 +20,7 @@ All 34 UI languages remain available. Preserve encrypted wallets and valid chain
 
 Extract the complete Windows ZIP and run SUMUWW.exe.
 
-[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261116) · [Source](Source) · [Current specification](Source/NODE_FEATURES.md)
+[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261129) · [Source](Source) · [Current specification](Source/NODE_FEATURES.md)
 
 <!-- payment-policy-20261116 -->
 

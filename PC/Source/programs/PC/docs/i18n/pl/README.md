@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentacja
 
+Usunięto powielone menu wydobywania. Docelowy czas bloku, DGW i informacje o dostosowaniu trudności są teraz wyświetlane w panelu wydobywania na ekranie przeglądu.
+
+
+
+Wybierz tryb jasny lub ciemny obok wyboru języka. W trybie jasnym menu jest po lewej stronie, a w ciemnym na górze. Wybór zostanie zachowany przy następnym uruchomieniu.
+
+Ekran startowy pokazuje pobieranie bloków, liczbę odebranych bloków i rozmiar danych oraz liczbę nowych zweryfikowanych bloków.
+
 SUMUWW PC 0.57.51 · Węzeł weryfikuje, przechowuje, przekazuje i udostępnia dane łańcucha.
 
 ## Format podpisu

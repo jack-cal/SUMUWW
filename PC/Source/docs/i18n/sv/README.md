@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentation
 
+Den dubblerade miningmenyn har tagits bort. Måltiden per block, DGW och information om justering av svårighetsgraden visas nu i översiktens miningpanel.
+
+
+
+Välj ljust eller mörkt läge bredvid språkvalet. I ljust läge finns menyn till vänster, i mörkt läge högst upp. Valet sparas till nästa start.
+
+Startskärmen visar nu blocknedladdningen, antalet mottagna block och datamängden samt nya verifierade block.
+
 Med en ingång på 1 SMW beror avgiften på om du ska få växel tillbaka. Om ingången och alla utgångar är av typen P2WPKH och avgiftssatsen är 1 yugeon/vB kostar det 110 yugeon att skicka 0.99999890 SMW. Då blir det ingen växel. Skickar du 0.8 SMW från samma ingång tillkommer en utgång för växeln och avgiften blir 141 yugeon. Plånboken ger växel tillbaka om beloppet som återstår efter avgiften når en gräns som tar hänsyn till kostnaden för att använda växeln senare. Ett mindre restbelopp ingår i avgiften som visas före bekräftelsen. För en indata från en plånbok med inbyggt SegWit-stöd (P2WPKH) räknar uppskattningen med högst 71 byte för signaturen, inklusive hashtypen.
 
 SUMUWW PC 0.57.51 · Noden validerar, lagrar, vidarebefordrar och tillhandahåller kedjedata.

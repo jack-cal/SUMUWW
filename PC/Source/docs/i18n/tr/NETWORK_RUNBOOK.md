@@ -1,5 +1,13 @@
 # SUMUWW · Düğüm işletimi
 
+Yinelenen madencilik menüsü kaldırıldı. Hedef blok süresi, DGW ve zorluk ayarlama bilgileri artık genel bakıştaki madencilik panelinde gösteriliyor.
+
+
+
+Dil seçiminin yanından açık veya koyu modu seçin. Açık modda menü solda, koyu modda üsttedir. Seçiminiz bir sonraki açılışta korunur.
+
+Başlangıç ekranı artık blok indirme sürecini, alınan blok sayısını ve veri boyutunu, ayrıca yeni doğrulanan blokları gösterir.
+
 Düğüm genellikle 10 giden bağlantı açar. Bunların çoğu hem blokları hem de işlemleri iletir. Doğrulanmış bir yedek bağlantı blokları iletebilir. Düğüm başka düğümler bulmak için kısa süreliğine 11. bağlantıyı açabilir. Toplam sınır 125 bağlantıdır. En fazla 117 gelen bağlantı kabul edilir. 10 giden bağlantı varken bu sayı 115’tir. Masaüstü uygulaması artık yalnızca bağlı düğümlerin toplam sayısını gösteriyor. Her madenci kendi bloklarını oluşturur. Bilgisayar düğümü tamamlanmış blokları iletir ve telefondan gelen madencilik işi istekleri ile çözüm gönderimlerini reddeder.
 
 Düğüm yeniden başlatıldığında yerel olarak doğruladığı son bloktan devam eder ve yeni blokları doğrular. Kayıtlı doğrulama bilgisi eksikse veya tutarsızsa saklanan geçmişi yeniden denetler.

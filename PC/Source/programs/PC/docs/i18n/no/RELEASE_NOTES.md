@@ -1,5 +1,27 @@
 # SUMUWW · Versjonsmerknader
 
+0.57.72 · Avkuttet tekst og tabellkolonner er rettet ved å tilpasse sideoppsett, skriftstørrelse og linjebryting til vindusstørrelsen.
+
+0.57.71 · Liten tekst er gjort større og fet, navnet SUMUWW er forstørret, og toppmenyene er sentrert. Valgt CPU eller GPU vises nå ved siden av knappen for utvinningsutstyr.
+
+0.57.70 · Betalingsfeltene er ikke lenger låst under utvinning. Tekststørrelsen tilpasses nå vinduet, og overskriften er forkortet til «Nedlasting av blokker».
+
+0.57.69 · Den doble menyen for utvinning er fjernet. Måltiden per blokk, DGW og informasjon om justering av vanskelighetsgraden vises nå i utvinningspanelet i oversikten.
+
+0.57.68 · Linjeskift i titler er rettet, og lys og mørk oversikt, lommebokhandlinger og overføringsfelt er gjenopprettet. Tilkoblingsinnstillingene kan åpnes under utvinning; stopp utvinningen før endringer tas i bruk.
+
+0.57.67 · Nodeverifisering og utvinning delte kjøretid med tegningen av skjermen og forsinket grensesnittet. Oppgavene kjører nå hver for seg; side- og språkbytter gjenbruker oppsett og samler opptegningene.
+
+0.57.66 · Gjentatte blokkgjennomganger og opptegning av tekst gjorde grensesnittet tregt. Nye oppføringer behandles nå fortløpende, og tegnet tekst gjenbrukes. Det kompakte oppsettet justerer loddrette mongolske menyer og reduserer unødvendig rulling.
+
+0.57.65 · Menyene åpner nå separate sider. Overflødig opptegning som forsinket rulling og navigasjon, er fjernet. Det lyse og mørke oppsettet følger de valgte designene.
+
+0.57.64 · Lange oversatte tekster og menyer med loddrett skrift blir ikke lenger avkuttet. Feil ved bruk av IP-beskyttelse og lukking under blokknedlasting er rettet.
+
+0.57.63 · Velg lys eller mørk modus ved siden av språkvalget. I lys modus ligger menyen til venstre, i mørk modus øverst. Valget beholdes ved neste oppstart.
+
+0.57.62 · Oppstartsskjermen viser nå blokknedlasting, antall mottatte blokker og datamengden, samt nye kontrollerte blokker.
+
 Med én inngang på 1 SMW avhenger gebyret av om du skal ha veksel tilbake. Hvis inngangen og alle utgangene er av typen P2WPKH og satsen er 1 yugeon/vB, koster det 110 yugeon å sende 0.99999890 SMW, og det blir ingen veksel. Sender du 0.8 SMW fra samme inngang, kommer det en ekstra utgang for vekselen, og gebyret blir 141 yugeon. Lommeboken gir veksel tilbake hvis beløpet som gjenstår etter gebyret, når en nedre grense som tar hensyn til hva det koster å bruke vekselen senere. Et mindre restbeløp inngår i gebyret som vises før du bekrefter. For en lommebokinngang med native SegWit (P2WPKH) regner estimatet med opptil 71 byte til signaturen, inkludert hashtypen.
 
 0.57.61 · Når du bytter språk mens appen kjører, endres også ikonet på oppgavelinjen i Windows.

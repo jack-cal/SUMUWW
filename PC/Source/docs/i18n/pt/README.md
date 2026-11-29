@@ -1,5 +1,13 @@
 # SUMUWW · Documentação
 
+O menu de mineração duplicado foi removido. O tempo-alvo por bloco, DGW e as informações de ajuste de dificuldade agora aparecem no painel de mineração da visão geral.
+
+
+
+Escolha o modo claro ou escuro ao lado do seletor de idioma. O modo claro usa um menu à esquerda; o escuro, no topo. A seleção é mantida na próxima inicialização.
+
+A tela de inicialização mostra o download dos blocos, a quantidade de blocos e o volume de dados recebidos, além dos novos blocos verificados.
+
 Com uma entrada de 1 SMW, a taxa depende de ser preciso devolver troco. Se as entradas e saídas forem P2WPKH e a taxa por tamanho for de 1 yugeon/vB, enviar 0.99999890 SMW custa 110 yugeon e não há troco. Enviar 0.8 SMW com a mesma entrada acrescenta uma saída de troco e eleva a taxa para 141 yugeon. A carteira devolve o troco se o valor restante após a taxa atingir um mínimo que tem em conta o custo de gastar esse troco mais tarde. Se ficar abaixo desse mínimo, o valor restante é incluído na taxa apresentada antes da confirmação. Para uma entrada da carteira em SegWit nativo (P2WPKH), a estimativa reserva até 71 bytes para a assinatura, incluindo o tipo de hash.
 
 SUMUWW PC 0.57.51 · O nó valida, guarda, retransmite e permite consultar a cadeia.

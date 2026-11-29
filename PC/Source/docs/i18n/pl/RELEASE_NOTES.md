@@ -1,5 +1,27 @@
 # SUMUWW · Informacje o wersji
 
+0.57.72 · Usunięto obcinanie tekstu i kolumn tabel, dostosowując układ stron, rozmiar czcionki i zawijanie wierszy do rozmiaru okna.
+
+0.57.71 · Powiększono i pogrubiono drobny tekst, powiększono nazwę SUMUWW oraz wyśrodkowano górne menu. Obok wyboru urządzenia wydobywczego wyświetla się teraz wybrany CPU lub GPU.
+
+0.57.70 · Naprawiono blokowanie pól przelewu podczas wydobywania. Rozmiar tekstu dostosowuje się teraz do okna, a nagłówek skrócono do „Pobieranie bloków”.
+
+0.57.69 · Usunięto powielone menu wydobywania. Docelowy czas bloku, DGW i informacje o dostosowaniu trudności są teraz wyświetlane w panelu wydobywania na ekranie przeglądu.
+
+0.57.68 · Poprawiono zawijanie tytułów i przywrócono jasny oraz ciemny układ przeglądu, czynności portfela i elementy przelewu. Ustawienia połączenia można otworzyć podczas wydobywania; zatrzymaj wydobywanie przed zastosowaniem zmian.
+
+0.57.67 · Weryfikacja węzła i wydobywanie współdzieliły czas wykonywania z rysowaniem ekranu, powodując opóźnienia interfejsu. Zadania te działają teraz osobno, a zmiany strony i języka wykorzystują ponownie układy i łączą operacje odrysowywania.
+
+0.57.66 · Wielokrotne przeglądanie bloków i rysowanie tekstu spowalniało interfejs. Nowe rekordy są teraz przetwarzane przyrostowo, a wyrenderowany tekst jest ponownie używany. Zwarty układ wyrównuje pionowe menu mongolskie i ogranicza zbędne przewijanie.
+
+0.57.65 · Menu otwierają teraz oddzielne strony. Usunięto zbędne odrysowywanie, które spowalniało przewijanie i nawigację. Jasny i ciemny układ odpowiadają wybranym projektom.
+
+0.57.64 · Poprawiono obcinanie długich przetłumaczonych etykiet i menu z pismem pionowym. Usunięto błędy przy stosowaniu ochrony IP i zamykaniu podczas pobierania bloków.
+
+0.57.63 · Wybierz tryb jasny lub ciemny obok wyboru języka. W trybie jasnym menu jest po lewej stronie, a w ciemnym na górze. Wybór zostanie zachowany przy następnym uruchomieniu.
+
+0.57.62 · Ekran startowy pokazuje pobieranie bloków, liczbę odebranych bloków i rozmiar danych oraz liczbę nowych zweryfikowanych bloków.
+
 Przy jednym wejściu o wartości 1 SMW opłata zależy od tego, czy trzeba wydać resztę. Jeśli wejście i wszystkie wyjścia są typu P2WPKH, przy stawce 1 yugeon/vB wysłanie 0.99999890 SMW kosztuje 110 yugeon i nie pozostawia reszty. Wysłanie 0.8 SMW z tego samego wejścia wymaga dodatkowego wyjścia na resztę i zwiększa opłatę do 141 yugeon. Portfel zwraca resztę, jeśli po odjęciu opłaty pozostała kwota osiąga próg uwzględniający koszt jej późniejszego wydania. Gdy kwota jest mniejsza, wchodzi w skład opłaty wyświetlanej przed zatwierdzeniem. Dla wejścia portfela w formacie natywnego SegWit (P2WPKH) szacunek przewiduje do 71 bajtów na podpis wraz z typem skrótu.
 
 0.57.61 · Po zmianie języka w uruchomionej aplikacji zmienia się również jej ikona na pasku zadań Windows.

@@ -1,5 +1,13 @@
 # SUMUWW · Solmun käyttö
 
+Päällekkäinen louhintavalikko poistettiin. Lohkon tavoiteaika, DGW ja vaikeustason säätötiedot näkyvät nyt yleiskatsauksen louhintapaneelissa.
+
+
+
+Valitse vaalea tai tumma tila kielivalinnan vierestä. Vaaleassa tilassa valikko on vasemmalla, tummassa ylhäällä. Valinta säilyy seuraavalla käynnistyskerralla.
+
+Aloitusnäyttö näyttää nyt lohkojen latauksen, vastaanotettujen lohkojen määrän ja tietomäärän sekä uusien tarkistettujen lohkojen määrän.
+
 Solmu avaa tavallisesti 10 lähtevää yhteyttä. Useimmat välittävät lohkoja ja tapahtumia. Solmu voi käyttää varmennettua varayhteyttä lohkojen välitykseen ja avata hetkeksi yhdennentoista yhteyden muiden solmujen etsintään. Yhteyksiä voi olla yhteensä 125. Saapuvia yhteyksiä voi olla enintään 117 tai 10 lähtevän yhteyden kanssa enintään 115. Työpöytäsovellus näyttää nyt vain yhdistettyjen solmujen kokonaismäärän. Jokainen louhija muodostaa omat lohkonsa. PC-solmu välittää valmiit lohkot ja hylkää puhelimen louhintatyöpyynnöt ja ratkaisut.
 
 Käynnistyessään uudelleen solmu jatkaa viimeisestä paikallisesti tarkistamastaan lohkosta ja tarkistaa uudet lohkot. Jos tallennettu tarkistustieto puuttuu tai on ristiriitainen, solmu tarkistaa tallennetun historian uudelleen.

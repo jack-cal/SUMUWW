@@ -1,5 +1,13 @@
 # SUMUWW · Documentazione
 
+È stato rimosso il menu di mining duplicato. Il tempo previsto per blocco, DGW e le informazioni sulla regolazione della difficoltà sono ora nel pannello di mining della panoramica.
+
+
+
+Scegli la modalità chiara o scura accanto alla selezione della lingua. La modalità chiara mostra il menu a sinistra, quella scura in alto. La scelta viene mantenuta al prossimo avvio.
+
+La schermata iniziale mostra il download dei blocchi, il numero di blocchi e il volume di dati ricevuti, oltre ai nuovi blocchi verificati.
+
 Con un input di 1 SMW, la commissione dipende dalla presenza del resto. Se gli input e gli output sono P2WPKH e la tariffa è di 1 yugeon/vB, inviare 0.99999890 SMW costa 110 yugeon e non lascia resto. Inviare 0.8 SMW dallo stesso input aggiunge un output per il resto e porta la commissione a 141 yugeon. Il portafoglio restituisce il resto se l’importo rimasto dopo la commissione raggiunge una soglia che tiene conto del costo per spenderlo in seguito. Sotto questa soglia, il resto viene incluso nella commissione mostrata prima della conferma. Per un input del portafoglio in SegWit nativo (P2WPKH), la stima prevede fino a 71 byte per la firma, incluso il tipo di hash.
 
 SUMUWW PC 0.57.51 · Il nodo verifica, conserva, inoltra e rende consultabili i dati della catena.

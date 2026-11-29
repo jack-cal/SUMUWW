@@ -12,8 +12,12 @@ from functools import lru_cache
 from pathlib import Path
 import sys
 import re
+from collections import OrderedDict
 import tkinter as tk
 from tkinter import font as tkfont, ttk
+
+
+_word_rasters = OrderedDict()
 
 
 def contains_mongolian(text):
@@ -61,18 +65,19 @@ def _apis():
 
 
 @lru_cache(maxsize=128)
-def render_vertical_ppm(text, pixel_size=20, foreground=(30, 47, 67), background=(255, 255, 255), inline=220):
+def render_vertical_ppm(text, pixel_size=20, foreground=(30, 47, 67), background=(255, 255, 255), inline=220, bold=False, cross_limit=32768):
     """Return a PPM raster and its dimensions, with a bounded raster cache."""
     if sys.platform != 'win32':
         raise OSError('The native Mongolian renderer requires Windows')
     gdi, user = _apis()
     dc = gdi.CreateCompatibleDC(None)
-    font = gdi.CreateFontW(-pixel_size, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 4, 0, 'Noto Sans Mongolian')
+    weight = 700 if bold else 400
+    font = gdi.CreateFontW(-pixel_size, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 4, 0, 'Noto Sans Mongolian')
     if not dc or not font:
         if dc:
             gdi.DeleteDC(dc)
         raise OSError(c.get_last_error(), 'Could not create Mongolian drawing context')
-    latin_font = gdi.CreateFontW(-pixel_size, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 4, 0, 'Segoe UI')
+    latin_font = gdi.CreateFontW(-pixel_size, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 4, 0, 'Segoe UI')
     previous_font = gdi.SelectObject(dc, font)
     bitmap = previous_bitmap = None
     try:
@@ -84,6 +89,11 @@ def render_vertical_ppm(text, pixel_size=20, foreground=(30, 47, 67), background
         rgb_color = lambda rgb: rgb[0] | (rgb[1] << 8) | (rgb[2] << 16)
         gdi.SetTextColor(dc, rgb_color(foreground)); gdi.SetBkColor(dc, rgb_color(background)); gdi.SetBkMode(dc, 1)
         def raster(value):
+            key=(value,pixel_size,foreground,background,bold)
+            cached=_word_rasters.get(key)
+            if cached is not None:
+                _word_rasters.move_to_end(key)
+                return cached
             gdi.SelectObject(dc, font if contains_mongolian(value) else latin_font)
             tw, th = measure(value); tw += 8; th += 8
             header = _BitmapHeader(c.sizeof(_BitmapHeader), tw, -th, 1, 32)
@@ -96,14 +106,20 @@ def render_vertical_ppm(text, pixel_size=20, foreground=(30, 47, 67), background
             rect=w.RECT(4,4,tw,th); user.DrawTextW(dc,value,-1,c.byref(rect),0x20|0x800)
             gdi.GdiFlush(); source=c.string_at(pixels,len(blank))
             gdi.SelectObject(dc,old);gdi.DeleteObject(bitmap)
-            ink=[(x,y) for y in range(th) for x in range(tw) if source[(y*tw+x)*4:(y*tw+x)*4+3]!=blank[:3]]
+            background_word=background[2]|(background[1]<<8)|(background[0]<<16)
+            ink=[i for i,pixel in enumerate(memoryview(source).cast('I')) if pixel&0xffffff!=background_word]
             if not ink:return 1,1,bytes(background)
-            left=max(0,min(x for x,y in ink)-2);right=min(tw,max(x for x,y in ink)+3)
-            top=max(0,min(y for x,y in ink)-2);bottom=min(th,max(y for x,y in ink)+3)
-            rgb=bytearray()
+            left=max(0,min(i%tw for i in ink)-2);right=min(tw,max(i%tw for i in ink)+3)
+            top=max(0,ink[0]//tw-2);bottom=min(th,ink[-1]//tw+3)
+            cropped=bytearray()
             for y in range(top,bottom):
-                for x in range(left,right):rgb.extend(source[(y*tw+x)*4:(y*tw+x)*4+3][::-1])
-            return right-left,bottom-top,bytes(rgb)
+                cropped.extend(source[(y*tw+left)*4:(y*tw+right)*4])
+            rgb=bytearray((right-left)*(bottom-top)*3)
+            rgb[0::3]=cropped[2::4];rgb[1::3]=cropped[1::4];rgb[2::3]=cropped[0::4]
+            result=right-left,bottom-top,bytes(rgb)
+            _word_rasters[key]=result
+            if len(_word_rasters)>2048:_word_rasters.popitem(last=False)
+            return result
         pattern = r"[\u1800-\u18af\u200c\u200d\u202f]+|[A-Za-z0-9][A-Za-z0-9:.,/_%+@=()\-]*|[^ \t\n]|[ \t]+|\n"
         tokens=[]
         for match in re.finditer(pattern,text):
@@ -111,7 +127,14 @@ def render_vertical_ppm(text, pixel_size=20, foreground=(30, 47, 67), background
             if value.isspace():tokens.append((value,False,0,0,b''));continue
             vertical=contains_mongolian(value)
             tw,th,rgb=raster(value)
-            tokens.append((value,vertical,tw,th,rgb))
+            if not vertical and tw>cross_limit:
+                remaining=value
+                while remaining:
+                    count=len(remaining)
+                    while count>1 and raster(remaining[:count])[0]>cross_limit:count-=1
+                    part=remaining[:count];pw,ph,prgb=raster(part)
+                    tokens.append((part,False,pw,ph,prgb));remaining=remaining[count:]
+            else:tokens.append((value,vertical,tw,th,rgb))
         target=max(inline,max((tw if vertical else th for _,vertical,tw,th,_ in tokens),default=1))
         columns=[];current=[];advance=0
         for value,vertical,tw,th,rgb in tokens:
@@ -134,10 +157,15 @@ def render_vertical_ppm(text, pixel_size=20, foreground=(30, 47, 67), background
             for vertical,tw,th,rgb,offset in column:
                 left=column_x+(cross_width-(th if vertical else tw))//2
                 for sy in range(th):
-                    for sx in range(tw):
-                        x,y=(left+th-1-sy,offset+sx) if vertical else (left+sx,offset+sy)
-                        src=(sy*tw+sx)*3;dst=(y*width+x)*3
-                        output[dst:dst+3]=rgb[src:src+3]
+                    row=rgb[sy*tw*3:(sy+1)*tw*3]
+                    if vertical:
+                        start=(offset*width+left+th-1-sy)*3
+                        stride=width*3
+                        for channel in range(3):
+                            output[start+channel:start+channel+tw*stride:stride]=row[channel::3]
+                    else:
+                        start=((offset+sy)*width+left)*3
+                        output[start:start+tw*3]=row
             column_x+=cross_width+8
         return f'P6\n{width} {height}\n255\n'.encode('ascii') + output, width, height
     finally:
@@ -160,6 +188,8 @@ class _VerticalCaption:
             self._vertical_inline = 95
         self._vertical_image = None
         self._vertical_key = None
+        self._caption_base_image=kwargs.get('image','')
+        self._caption_base_compound=kwargs.get('compound','none')
         super().__init__(*args, **kwargs)
         self._vertical_ready = True
         variable = self.cget('textvariable')
@@ -172,6 +202,7 @@ class _VerticalCaption:
             self._vertical_trace = variable, callback
         self.bind('<Destroy>', self._clear_vertical_trace, add='+')
         self.bind('<<ThemeChanged>>', lambda _: self.refresh_vertical(), add='+')
+        self.bind('<Map>',lambda _:self.refresh_vertical(),add='+')
         self.refresh_vertical()
 
     def _clear_vertical_trace(self, event):
@@ -185,6 +216,10 @@ class _VerticalCaption:
             self._vertical_trace = None
 
     def configure(self, cnf=None, **kwargs):
+        options=dict(cnf or {}) if isinstance(cnf,dict) else {}
+        options.update(kwargs)
+        if 'image' in options:self._caption_base_image=options['image']
+        if 'compound' in options:self._caption_base_compound=options['compound']
         result = super().configure(cnf, **kwargs)
         if self._vertical_ready and (kwargs or isinstance(cnf, dict)):
             self.refresh_vertical()
@@ -193,6 +228,7 @@ class _VerticalCaption:
     config = configure
 
     def refresh_vertical(self):
+        if getattr(self._root(),'_sumuww_caption_batch',False):return
         variable = self.cget('textvariable')
         try:
             text = str(self.getvar(variable) if variable else self.cget('text'))
@@ -200,9 +236,10 @@ class _VerticalCaption:
             return  # A textvariable can be disposed before its owning window.
         if not contains_mongolian(text):
             if self._vertical_image is not None:
-                super().configure(image='')
+                super().configure(image=self._caption_base_image,compound=self._caption_base_compound)
                 self._vertical_image = self._vertical_key = None
             return
+        if getattr(self._root(),'_sumuww_caption_lazy',False) and not self.winfo_ismapped():return
         style = ttk.Style(self)
         style_name = self.cget('style') or self.winfo_class()
         state = self.state()
@@ -215,15 +252,19 @@ class _VerticalCaption:
         font = tkfont.Font(self, font=font_name)
         size = font.actual('size')
         pixels = max(18, abs(size) if size < 0 else round(size * float(self.tk.call('tk', 'scaling'))))
-        pixels = min(pixels, 18)
+        pixels = getattr(self,'_vertical_pixel_size',
+                         max(min(pixels, 18), round(getattr(self._root(), '_sumuww_body_pixels', pixels)*.8)))
+        bold = font.actual('weight') == 'bold'
         inline = self._vertical_inline if len(text) < 120 or getattr(self,'_vertical_compact',False) else max(130,self._vertical_inline)
         available = getattr(self, '_vertical_max_width', 32768)
-        ppm, width, _ = render_vertical_ppm(text,pixels,color(fg),color(bg),inline)
+        ppm, width, _ = render_vertical_ppm(text,pixels,color(fg),color(bg),inline,bold,available)
         while width > available and inline < 8000:
             inline = int(inline * 1.4)
-            ppm, width, _ = render_vertical_ppm(text,pixels,color(fg),color(bg),inline)
-        key = text, pixels, color(fg), color(bg), inline
+            ppm, width, _ = render_vertical_ppm(text,pixels,color(fg),color(bg),inline,bold,available)
+        key = text, pixels, color(fg), color(bg), inline, bold, available
         if key == self._vertical_key:
+            if str(self._vertical_image) not in str(self.cget('image')) or str(self.cget('compound'))!='none':
+                super().configure(image=self._vertical_image,compound='none')
             return
         ppm, _, _ = render_vertical_ppm(*key)
         image = tk.PhotoImage(master=self, data=ppm, format='PPM')
@@ -272,7 +313,9 @@ class VerticalTreeview(ttk.Treeview):
             if contains_mongolian(value):
                 background = ttk.Style(self).lookup('Treeview.Heading','background') or '#dcdad5'
                 rgb=tuple(channel//257 for channel in self.winfo_rgb(background))
-                ppm, _, _ = render_vertical_ppm(value, pixel_size=18, background=rgb, inline=80)
+                foreground = ttk.Style(self).lookup('Treeview.Heading','foreground') or '#1e2f43'
+                ink=tuple(channel//257 for channel in self.winfo_rgb(foreground))
+                ppm, _, _ = render_vertical_ppm(value, pixel_size=18, foreground=ink, background=rgb, inline=80)
                 self._heading_images[column] = tk.PhotoImage(master=self, data=ppm, format='PPM')
                 kwargs['image'] = self._heading_images[column]
                 kwargs['text'] = ''
@@ -316,6 +359,7 @@ class VerticalTreeview(ttk.Treeview):
     def _paint_cells(self):
         self._paint_job = None
         signature = (tuple(self.selection()), self.yview(), self.xview(), bool(self._heading_images),
+            ttk.Style(self).lookup('Treeview', 'background'), ttk.Style(self).lookup('Treeview', 'foreground'),
             tuple((item, self.item(item, 'values'), tuple(self.bbox(item, column) for column in self.cget('columns')))
                   for item in self.get_children('')))
         if signature == self._cell_signature:

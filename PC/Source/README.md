@@ -1,4 +1,8 @@
-# SUMUWW Windows 0.57.61
+# SUMUWW Windows 0.57.62
+
+Choose White mode or Dark mode beside the language controls. White mode uses a left menu; Dark mode uses a top menu. The selection is saved for the next launch.
+
+The startup screen now shows block downloads, received block counts and data size, and newly verified blocks.
 
 Changing the language also updates the Windows taskbar icon while the app is running.
 

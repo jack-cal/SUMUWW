@@ -1,5 +1,13 @@
 # SUMUWW · Obsługa węzła
 
+Usunięto powielone menu wydobywania. Docelowy czas bloku, DGW i informacje o dostosowaniu trudności są teraz wyświetlane w panelu wydobywania na ekranie przeglądu.
+
+
+
+Wybierz tryb jasny lub ciemny obok wyboru języka. W trybie jasnym menu jest po lewej stronie, a w ciemnym na górze. Wybór zostanie zachowany przy następnym uruchomieniu.
+
+Ekran startowy pokazuje pobieranie bloków, liczbę odebranych bloków i rozmiar danych oraz liczbę nowych zweryfikowanych bloków.
+
 Węzeł zwykle otwiera 10 połączeń wychodzących. Większość przekazuje bloki i transakcje. Sprawdzone połączenie zapasowe może przekazywać bloki. Węzeł może też na krótko otworzyć jedenaste połączenie, aby znaleźć inne węzły. Łączny limit wynosi 125. Połączeń przychodzących może być do 117, a przy 10 wychodzących do 115. Aplikacja komputerowa pokazuje teraz tylko łączną liczbę połączonych węzłów. Każde urządzenie wydobywcze tworzy własne bloki. Węzeł na komputerze rozsyła gotowe bloki i odrzuca prośby telefonu o zadania wydobywcze oraz przesyłane rozwiązania.
 
 Po ponownym uruchomieniu węzeł wznawia pracę od ostatniego bloku, który sam zweryfikował, i sprawdza nowe bloki. Jeśli zapis weryfikacji zaginął lub jest niespójny, węzeł ponownie sprawdza zapisaną historię.

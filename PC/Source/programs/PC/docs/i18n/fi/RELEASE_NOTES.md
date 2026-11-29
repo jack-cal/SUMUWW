@@ -1,5 +1,27 @@
 # SUMUWW · Julkaisutiedot
 
+0.57.72 · Tekstien ja taulukon sarakkeiden leikkautuminen korjattiin sovittamalla sivuasettelu, tekstikoko ja rivittäminen ikkunan kokoon.
+
+0.57.71 · Pientä tekstiä suurennettiin ja lihavoitiin, SUMUWW-nimeä suurennettiin ja ylävalikot keskitettiin. Louhintalaitteen painikkeen vieressä näkyy nyt valittu CPU tai GPU.
+
+0.57.70 · Louhinnan aikana lukittuneet maksukentät on korjattu. Tekstin koko mukautuu nyt ikkunaan, ja otsikko on lyhennetty muotoon ”Lohkojen lataus”.
+
+0.57.69 · Päällekkäinen louhintavalikko poistettiin. Lohkon tavoiteaika, DGW ja vaikeustason säätötiedot näkyvät nyt yleiskatsauksen louhintapaneelissa.
+
+0.57.68 · Otsikoiden rivittyminen korjattiin ja vaalea sekä tumma yleisnäkymä, lompakon toiminnot ja siirtokentät palautettiin. Yhteysasetukset voi avata louhinnan aikana; pysäytä louhinta ennen muutosten käyttöönottoa.
+
+0.57.67 · Solmun tarkistus ja louhinta jakoivat suoritusaikaa näytön piirtämisen kanssa, mikä hidasti käyttöliittymää. Tehtävät suoritetaan nyt erillään, ja sivun tai kielen vaihto käyttää asetteluja uudelleen ja yhdistää uudelleenpiirrot.
+
+0.57.66 · Toistuva lohkojen läpikäynti ja tekstin piirtäminen hidastivat käyttöliittymää. Uudet tietueet käsitellään nyt vähitellen, ja piirretty teksti säilytetään välimuistissa. Tiivis asettelu kohdistaa pystysuuntaiset mongolinkieliset valikot ja vähentää tarpeetonta vieritystä.
+
+0.57.65 · Valikot avaavat nyt erilliset sivut. Vieritystä ja siirtymistä hidastanut tarpeeton uudelleenpiirtäminen on poistettu. Vaalea ja tumma asettelu noudattavat valittuja suunnitelmia.
+
+0.57.64 · Pitkien käännettyjen tekstien ja pystykirjoitusta käyttävien valikoiden leikkautuminen on korjattu. Myös IP-suojauksen käyttöönotossa ja lohkojen lataamisen aikaisessa sulkemisessa ilmenneet virheet on korjattu.
+
+0.57.63 · Valitse vaalea tai tumma tila kielivalinnan vierestä. Vaaleassa tilassa valikko on vasemmalla, tummassa ylhäällä. Valinta säilyy seuraavalla käynnistyskerralla.
+
+0.57.62 · Aloitusnäyttö näyttää nyt lohkojen latauksen, vastaanotettujen lohkojen määrän ja tietomäärän sekä uusien tarkistettujen lohkojen määrän.
+
 Kun käytät yhtä 1 SMW:n arvoista syötettä, maksu riippuu siitä, palautuuko lompakkoon vaihtorahaa. Jos syöte ja kaikki tulosteet ovat tyyppiä P2WPKH ja maksutaso on 1 yugeon/vB, 0.99999890 SMW:n lähettäminen maksaa 110 yugeon eikä vaihtorahaa jää. Jos lähetät samasta syötteestä 0.8 SMW, vaihtorahaa varten tarvitaan yksi tuloste lisää ja maksu on 141 yugeon. Lompakko palauttaa vaihtorahan, jos maksun vähentämisen jälkeen jäljelle jäävä summa saavuttaa vähimmäisrajan. Rajassa huomioidaan vaihtorahan myöhemmän käytön kustannus. Pienempi jäännös sisältyy ennen vahvistusta näytettävään maksuun. Natiivia SegWitiä (P2WPKH) käyttävän lompakon syötteen kokoarviossa allekirjoitukselle varataan enintään 71 tavua tiivistetyyppi mukaan lukien.
 
 0.57.61 · Kun vaihdat kieltä sovelluksen ollessa käynnissä, myös Windowsin tehtäväpalkin kuvake vaihtuu.

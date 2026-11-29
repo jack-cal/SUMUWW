@@ -1,5 +1,13 @@
 # SUMUWW · Dokumentation
 
+Den dobbelte miningmenu er fjernet. Den ønskede bloktid, DGW og oplysninger om justering af sværhedsgraden vises nu i oversigtens miningpanel.
+
+
+
+Vælg lys eller mørk tilstand ved siden af sprogvalget. I lys tilstand er menuen til venstre, i mørk tilstand øverst. Valget gemmes til næste start.
+
+Opstartsskærmen viser nu blokdownload, antallet af modtagne blokke og datamængden samt nye kontrollerede blokke.
+
 Med ét input på 1 SMW afhænger gebyret af, om du skal have penge tilbage. Hvis input og output er af typen P2WPKH, koster det ved en sats på 1 yugeon/vB præcis 110 yugeon at sende 0.99999890 SMW. Der er ingen byttepenge. Sender du 0.8 SMW fra samme input, tilføjes et output til byttepengene, og gebyret bliver 141 yugeon. Tegnebogen sender byttepengene tilbage, hvis beløbet efter gebyret når en minimumsgrænse, der tager højde for, hvad det koster at bruge byttepengene senere. Et mindre restbeløb indgår i det gebyr, der vises før godkendelsen. For et input fra en tegnebog med native SegWit (P2WPKH) regner estimatet med op til 71 byte til signaturen, inklusive hash-typen.
 
 SUMUWW PC 0.57.51 · Noden validerer, gemmer, videresender og stiller kædedata til rådighed.

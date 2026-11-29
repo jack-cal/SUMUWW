@@ -1,5 +1,13 @@
 # SUMUWW · Documentatie
 
+Het dubbele miningmenu is verwijderd. De beoogde bloktijd, DGW en informatie over aanpassing van de moeilijkheid staan nu in het miningpaneel van het overzicht.
+
+
+
+Kies de lichte of donkere modus naast de taalkeuze. De lichte modus heeft een menu aan de linkerkant, de donkere modus bovenaan. Uw keuze blijft bij de volgende start behouden.
+
+Het opstartscherm toont nu de download van blokken, het aantal ontvangen blokken en de hoeveelheid gegevens, en de nieuw gecontroleerde blokken.
+
 SUMUWW PC 0.57.51 · De node valideert, bewaart, verspreidt en ontsluit ketengegevens.
 
 ## Ondertekenformaat

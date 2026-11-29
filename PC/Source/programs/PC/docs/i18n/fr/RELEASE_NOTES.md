@@ -1,5 +1,27 @@
 # SUMUWW · Notes de version
 
+0.57.72 · Correction des textes et colonnes de tableau tronqués grâce à une disposition, une taille de texte et des retours à la ligne adaptés à la fenêtre.
+
+0.57.71 · Les petits caractères sont plus grands et en gras, le nom SUMUWW a été agrandi et les menus du haut sont centrés. Le périphérique de minage sélectionné, CPU ou GPU, est désormais affiché.
+
+0.57.70 · Les champs de paiement ne sont plus désactivés pendant le minage. La taille du texte s’adapte à la fenêtre et le titre est désormais « Téléchargement des blocs ».
+
+0.57.69 · Le menu Minage en double a été supprimé. Le temps cible par bloc, DGW et les informations sur l’ajustement de la difficulté figurent désormais dans le panneau de minage de la vue d’ensemble.
+
+0.57.68 · Correction des retours à la ligne des titres et restauration des vues d’ensemble claire et sombre, des actions du portefeuille et des commandes de transfert. Les paramètres de connexion s’ouvrent pendant le minage ; arrêtez-le avant d’appliquer des modifications.
+
+0.57.67 · La vérification du nœud et le minage partageaient le temps d’exécution avec l’affichage, ce qui ralentissait l’interface. Ces tâches s’exécutent désormais séparément, et les changements de page et de langue réutilisent les mises en page et regroupent les rafraîchissements.
+
+0.57.66 · Les analyses répétées des blocs et le redessin du texte ralentissaient l’interface. Les nouveaux enregistrements sont désormais traités progressivement et le texte rendu est mis en cache. La disposition compacte aligne les menus mongols verticaux et réduit le défilement inutile.
+
+0.57.65 · Les menus ouvrent désormais des pages distinctes. Les redessins inutiles qui ralentissaient le défilement et la navigation ont été supprimés. Les interfaces claire et sombre suivent les maquettes choisies.
+
+0.57.64 · Les longs libellés traduits et les menus en écriture verticale ne sont plus tronqués. Les erreurs lors de l’application de la protection IP ou de la fermeture pendant le téléchargement des blocs sont corrigées.
+
+0.57.63 · Choisissez le mode clair ou sombre près du choix de langue. Le mode clair place le menu à gauche, le mode sombre en haut. Votre choix est conservé au prochain lancement.
+
+0.57.62 · Au démarrage, l’écran affiche le téléchargement des blocs, leur nombre, le volume reçu et le nombre de nouveaux blocs vérifiés.
+
 Pour une entrée de 1 SMW, les frais varient selon qu’il faut vous rendre la monnaie ou non. Avec des entrées et sorties P2WPKH et un taux de 1 yugeon/vB, envoyer 0.99999890 SMW coûte 110 yugeon, sans monnaie à rendre. Envoyer 0.8 SMW à partir de la même entrée ajoute une sortie de change et porte les frais à 141 yugeon. Le portefeuille rend la monnaie si le montant restant après les frais atteint un seuil qui tient compte du coût à payer pour la dépenser plus tard. En dessous de ce seuil, le reste est inclus dans les frais affichés avant confirmation. Pour une entrée du portefeuille en SegWit natif (P2WPKH), l’estimation prévoit jusqu’à 71 octets pour la signature, type de hachage compris.
 
 0.57.61 · Lorsque vous changez de langue dans l’application, son icône change aussi dans la barre des tâches de Windows.

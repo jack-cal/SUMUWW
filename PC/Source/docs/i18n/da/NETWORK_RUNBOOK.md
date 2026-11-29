@@ -1,5 +1,13 @@
 # SUMUWW · Nodedrift
 
+Den dobbelte miningmenu er fjernet. Den ønskede bloktid, DGW og oplysninger om justering af sværhedsgraden vises nu i oversigtens miningpanel.
+
+
+
+Vælg lys eller mørk tilstand ved siden af sprogvalget. I lys tilstand er menuen til venstre, i mørk tilstand øverst. Valget gemmes til næste start.
+
+Opstartsskærmen viser nu blokdownload, antallet af modtagne blokke og datamængden samt nye kontrollerede blokke.
+
 Noden åbner normalt 10 udgående forbindelser. De fleste videresender blokke og transaktioner. En afprøvet reserveforbindelse kan videresende blokke, og noden kan kortvarigt åbne en 11. forbindelse for at finde andre noder. Grænsen er 125 i alt. Der er plads til op til 117 indgående forbindelser, eller 115 ved 10 udgående. På computeren vises nu kun det samlede antal tilsluttede noder. Hver miner bygger sine egne blokke. PC-noden videresender færdige blokke og afviser telefonens anmodninger om mineopgaver og indsendte løsninger.
 
 Efter en genstart fortsætter noden fra den sidste blok, den selv har verificeret, og kontrollerer nye blokke. Hvis den gemte verifikation mangler eller ikke stemmer, kontrollerer den den gemte historik igen.
