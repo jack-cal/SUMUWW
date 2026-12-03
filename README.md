@@ -8,6 +8,12 @@ SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connectio
 
 [Support SUMUWW development](Donations/README.md)
 
+## Exchange integration
+
+[SUMUWW Exchange Integration 0.1.0](Exchange/README.md) provides deposit tracking and externally signed withdrawals for exchange systems.
+
+[Download](https://github.com/jack-cal/SUMUWW/releases/download/exchange-v0.1.0/SUMUWW-Exchange-0.1.0.zip) · [Source and setup](Exchange) · [Release](https://github.com/jack-cal/SUMUWW/releases/tag/exchange-v0.1.0)
+
 ## Current downloads — 29 November 2026
 
 | Component | Version | Download | Source |

@@ -1,0 +1,7 @@
+{
+  "network": "sumuww",
+  "rpc_url": "http://127.0.0.1:18443/rpc",
+  "rpc_token_file": "data/rpc-token",
+  "database": "data/exchange.sqlite",
+  "confirmations": 6
+}
