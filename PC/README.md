@@ -1,5 +1,7 @@
 # SUMUWW 0.57.72
 
+[Create a wallet and move SMW in PC 0.57.75](WALLET_GUIDE.md)
+
 Choose White mode or Dark mode; the setting is saved for the next launch. Pages and text adjust to the window size. The startup screen shows block download progress, and the mining panel shows the selected CPU or GPU.
 
 Update every validating full node and ordinary wallet before **block 9,600**. The connection-proof candidate certificate and renewal rules activate at that height.

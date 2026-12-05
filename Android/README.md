@@ -1,5 +1,7 @@
 # SUMUWW Android 0.7.8
 
+[Create a wallet and move SMW in Android 0.7.10](WALLET_GUIDE.md)
+
 Update every validating full node and ordinary wallet before **block 9,600**. The connection-proof candidate certificate and renewal rules activate at that height.
 
 The Android app starts its own validating node and CPU miner. After the first local verification it resumes at the last verified block. It rechecks the stored history if the record is missing or inconsistent. The first check can take several minutes.
