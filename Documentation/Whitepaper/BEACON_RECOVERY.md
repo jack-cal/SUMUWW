@@ -56,10 +56,7 @@ is a prior ancestor hash on the same branch.
 For a replacement, the round's height must be at least **12 blocks after** the
 previous setup block. This is spacing between key generations, not a restriction
 on random witness selection. The commitment itself comes in a later block.
-Local silence is not asserted as a provable consensus fact. Any proposal meeting
-the transcript and ancestry rules may be mined; ordinary valid cumulative work
-resolves competing branches. Completed proofs retain the existing equal-work
-tie-break rules.
+Local silence is not asserted as a provable consensus fact. A proposal that satisfies the transcript and ancestry rules may be mined. Nodes select among branches consistent with their latest verified connection checkpoint.
 
 Validators reject stale predecessors, a round from another branch, too-early
 rounds, altered commitments, invalid readiness signatures and incomplete setups.
@@ -88,4 +85,3 @@ against unlimited malicious identities, or restore an old threshold secret when
 too many old shares are permanently lost. Candidate completeness, resistance to
 producer omission and unbiased DKG under arbitrary malicious participation are
 not established by this change. It adds no central server or human-identity fee.
-

@@ -26,7 +26,7 @@ SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connectio
 | P2P Full — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-full-v0.3.6) | [Source](P2P/Source) |
 | P2P Light — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-light-v0.3.6) | [Source](P2P/Source) |
 
-[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261205) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.4](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
+[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261205) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.5](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
 
 ## Latest changes
 

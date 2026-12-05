@@ -1,13 +1,5 @@
 # SUMUWW TCP Protocol
 
-<!-- current-links-9000 -->
-## 2026-10-22 · 9000 · 20% · DGW/10
-
-Valid blocks through 8999 remain usable, including those sent together with an invalid later suffix. From 9000, every block needs a producer commitment. DGW uses 24 preceding blocks and recalculates at 9000, 9010, 9020…; intervening blocks keep the parent difficulty. The target interval remains 600 seconds. Connection events are random with probability 20%. Three discovered identities sign after PoW; mining and block acceptance do not wait for signatures. Cumulative work takes priority; valid, nonconflicting connections break work ties, followed by the smaller tip hash. Late evidence can change a tie. See the exact implementation and limitations below.
-
-[Current protocol / exact format / limitations](CONNECTION_PROOFS_9000.html)
-<!-- /current-links-9000 -->
-
 ## Frames and resource limits
 
 Each frame consists of a 24-byte header and payload. Integer fields are little-endian; hashes use the internal raw 32-byte order. The length is checked before reading the payload, then the checksum is validated.
@@ -48,7 +40,7 @@ A node requests headers using its own validated block locator. Known blocks are 
 
 Received full blocks can be stored/activated only after consensus validation passes every check: expected nBits calculated from the actual branch's parent/ancestors and timestamps, amounts, maturity, signatures, time, and commitments. Valid blocks crossing lab adjustment boundaries are relayed. Blocks with valid PoW but incorrect contextual nBits are rejected at the body stage. Unvalidated headers or a peer's tip advertisement do not change UTXO or tip in this case.
 
-When a batch ends, the next locator is built from the last validated branch hash. The next page can be fetched even if that branch is shorter than or tied with the current active chain; once its total valid cumulative work grows larger, existing consensus rules select it.
+When a batch ends, the next locator is built from the last validated branch hash. The next page can be fetched even if that branch is shorter than or tied with the current active chain; the node can adopt it if it preserves the current checkpoint and wins chain selection.
 
 ## P2P discovery encoding and compatibility
 

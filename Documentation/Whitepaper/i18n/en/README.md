@@ -1,6 +1,11 @@
-# SUMUWW Whitepaper · edition 2.4
+# SUMUWW Whitepaper
 
-16 November 2026. This edition clarifies actual change-output pricing, retained reviewed transactions and the wallet-only 71-byte P2WPKH signature bound. The source-block 9,600 consensus and issuance rules are unchanged.
+Edition 2.5 · 5 December 2026
 
-[Whitepaper](WHITEPAPER.md) · [Protocol](SUMUWW_PROTOCOL_SPEC.md) · [Current reading summary](CURRENT_RULES.html)
-
+- [Whitepaper](WHITEPAPER.md)
+- [Protocol specification](SUMUWW_PROTOCOL_SPEC.md)
+- [Connection proofs](CONNECTION_PROOFS_9000.md)
+- [Distributed randomness](BEACON_RECOVERY.md)
+- [Hash- and time-locked payments](HTLC_9100.md)
+- [Node policy](NODE_FEATURES.md)
+- [Languages](../index.html)

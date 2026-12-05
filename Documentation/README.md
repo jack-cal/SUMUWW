@@ -1,8 +1,8 @@
 # SUMUWW documentation
 
-[Current node documentation in 34 languages](../PC/Source/docs). The 26 October documentation archive remains available. [English whitepaper 2.4](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Whitepaper-2.4.zip) and [documentation 20261026-r1](https://github.com/jack-cal/SUMUWW/releases/tag/docs-20261026-r1) are separate downloads.
+[Current node documentation in 34 languages](../PC/Source/docs). The 26 October documentation archive remains available. [Whitepaper 2.5 (ZIP)](Whitepaper/Packages/SUMUWW-Whitepaper-2.5.zip) and [documentation 20261026-r1](https://github.com/jack-cal/SUMUWW/releases/tag/docs-20261026-r1) are separate downloads.
 
-- [Whitepaper 2.4](Whitepaper/WHITEPAPER.md) · [Changes](Whitepaper/CHANGELOG.md)
+- [Whitepaper 2.5](Whitepaper/WHITEPAPER.md) · [Changes](Whitepaper/CHANGELOG.md)
 - [Connection-proof specification](Whitepaper/CONNECTION_PROOFS_9000.md)
 - [Beacon recovery](BEACON_RECOVERY.md) · [HTLC reference](Whitepaper/HTLC_9100.md)
 - [Component suite and migration](COMPONENT_SUITE.md)

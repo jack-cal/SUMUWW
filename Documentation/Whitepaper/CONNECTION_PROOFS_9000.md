@@ -1,6 +1,6 @@
 # SUMUWW connection-proof protocol · heights 9,000 and 9,600
 
-Protocol baseline at 9,000, certified candidate selection from source block 9,600. Whitepaper edition 2.4, 16 November 2026.
+Producer commitments begin at height 9,000. Candidate certification applies from source height 9,600.
 
 ## History, money and compatibility
 
@@ -42,7 +42,7 @@ verified threshold beacon selects a connection event when its 256-bit output
 is less than floor(2^256/5). This is a 20% event probability, not a five-block
 schedule or a guarantee that 20% of blocks obtain completed evidence.
 
-A verified threshold beacon selects a connection event with probability 20%. This is not a fixed five-block schedule or a guarantee of completed proofs. The producer probes its entire discovered identity inventory and samples three distinct responding identities without replacement. A response establishes availability at that round, not a promise of a later reply.
+The producer probes discovered nodes and samples three distinct responding identities without replacement.
 
 For source blocks at or above 9,600, a completed proof must include a certified active-candidate list. Activity signatures bind the network, A/B pair, recent round, anchored generation and nonce. More than two thirds of the PoW-anchored beacon generation must approve the complete responder set they independently observed; validators then recompute the three witnesses from the existing beacon. Signing requires a round on the active chain no more than six blocks behind the tip. Historical proof verification does not impose that freshness test.
 
@@ -57,7 +57,7 @@ Both halves reconstruct all three signatures during verification. They are
 signature evidence, not a newly generated private key.
 
 The source producer signs the paired attachment and B's producer signs a receipt
-binding that same attachment. Only a complete paired proof earns a score. Proofs
+binding that same attachment. Nodes independently verify the completed proof before recording its checkpoint. Proofs
 are persisted in `link_proofs` and relayed separately from immutable PoW bytes.
 They refer to exact A/B hashes; completing them never changes either block hash.
 Missing halves, forged signatures, altered target hashes and wrong ancestry fail
@@ -81,42 +81,8 @@ key applies only to later source blocks. Lost old secrets are not reconstructed.
 Recovery needs enough responsive participants, eventual delivery and a mined
 commitment. Mining never waits for the recovery process. See BEACON_RECOVERY.md.
 
-## Chain selection and conflicts
+## Checkpoints and chain selection
 
-Valid cumulative work is always primary. At equal work after activation, count
-nonconflicting proven A/B edges contained in each branch; the greater count wins,
-then the smaller internal tip-hash integer wins. Duplicate proofs for one edge
-do not multiply its score. If distinct edges occupy one parent/height slot, all
-edges in that slot score zero, including when all three witnesses double-sign.
-Legacy keys retain their original slot lock. Certified rounds use a lock bound to the slot, A/B pair and selection digest; changing the round does not permit conflicting edges to gain weight.
+A node accepts a completed connection proof only if it is compatible with its recorded checkpoint. The child block of the newest accepted proof anchors the chain through that height. A branch that omits this block is ineligible regardless of its cumulative work.
 
-There is no arrival-order finality lock. Late evidence or newly discovered
-conflicts can change an equal-work choice; a valid greater-work branch wins.
-Hidden evidence is not proven absent. These rules do not guarantee irreversible
-finality, majority-hashrate immunity or prevention of all forks. Broadcast and
-verification consume CPU, disk and network time; asynchronous scheduling does
-not guarantee zero resource contention or unlimited hostile-load resilience.
-
-## Other retained features and migration
-
-Exact-template P2WSH SHA256/preimage/CLTV spends activate at 9100. Ordinary P2WPKH
-transfers, existing wallet encryption, 34 UI languages, icons and layout remain.
-The HTLC extension is not a general script VM or an automatic swap service.
-
-The policy identifier is `sumuww-postpow-links-9000-v2`; new signing transport
-uses protocol 5, with native-only fallback for compatible older peers. The
-preactivation v1 database marker may migrate without rewriting blocks or UTXOs.
-A database already containing incompatible post-activation history is refused
-for explicit review. Do not delete it or reset a wallet to bypass this check.
-
-## Source map
-
-`sumuww/link_crypto.py`: format, splitting, sampling and producer outputs.
-`sumuww/link_beacon.py`: distributed setup and threshold responses.
-`sumuww/link_runtime.py`: discovery, async jobs, request/response and gossip.
-`sumuww/link_state.py`: proof verification, persistence and equal-work choice.
-`sumuww/difficulty.py`, `profiles.py`, `chain.py`: native consensus and DGW cadence.
-`tests/test_activation_prefix.py`: valid old prefix plus invalid new suffix.
-
-The obsolete mandatory random-10% BLS policy, distinct-IP witness rule and
-registered-history lock are superseded. They are not requirements of this release.
+Among eligible branches the node prefers greater cumulative work. At equal work it compares the number of distinct, nonconflicting proven connections, then the smaller tip hash in internal byte order.

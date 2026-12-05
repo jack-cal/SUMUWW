@@ -1,13 +1,5 @@
 # SUMUWW Basic Protocol Specification
 
-<!-- current-links-9000 -->
-## 2026-10-22 · 9000 · 20% · DGW/10
-
-Valid blocks through 8999 remain usable, including those sent together with an invalid later suffix. From 9000, every block needs a producer commitment. DGW uses 24 preceding blocks and recalculates at 9000, 9010, 9020…; intervening blocks keep the parent difficulty. The target interval remains 600 seconds. Connection events are random with probability 20%. Three discovered identities sign after PoW; mining and block acceptance do not wait for signatures. Cumulative work takes priority; valid, nonconflicting connections break work ties, followed by the smaller tip hash. Late evidence can change a tie. See the exact implementation and limitations below.
-
-[Current protocol / exact format / limitations](CONNECTION_PROOFS_9000.html)
-<!-- /current-links-9000 -->
-
 ## Source-block 9,600 update
 
 From source block 9,600, connection proofs require certified active-candidate selection. More than two thirds of the anchored generation attest the activity round; validators recompute the three witnesses. After activation, unfinished jobs can renew the activity round while preserving the A/B pair and event beacon. Archived responses from different rounds cannot be combined. Earlier valid proofs remain valid. The exact rules and quorum assumptions are in [CONNECTION_PROOFS_9000.md](CONNECTION_PROOFS_9000.md).
@@ -18,7 +10,7 @@ From source block 9,600, connection proofs require certified active-candidate se
 - Rule-compliant rewards start with the first ordinary block, with no reserved developer allocation in the issuance rules.
 - Every node independently validates received transactions and blocks.
 - Amounts use integer smallest units; fees transfer existing value.
-- Select the branch with the greatest valid cumulative work.
+- Preserve the verified checkpoint and select the eligible branch with the greatest cumulative work.
 - Preserve history and validate it on restart to restore the same UTXOs.
 
 ## 2. Issuance rules
@@ -62,7 +54,7 @@ Validation rejects empty inputs/outputs, duplicate inputs, missing or spent UTXO
 
 Only the first transaction may be coinbase. Coinbase null outpoint, scriptSig length 2~100 bytes and height prefix are checked. Output total cannot exceed the height's subsidy plus block fees. Merkle mutation and witness commitment are checked. Block weight is `3*base_size + total_size <= 4000000`; sigops cost must not exceed 80,000.
 
-Before block 9100, spending validation supports **native P2WPKH / SIGHASH_ALL** using secp256k1 ECDSA. From block 9100, upgraded nodes additionally validate the exact HTLC template described in [HTLC_9100.md](HTLC_9100.md). Other public-network spending scripts or signature flags remain unsupported; a general script VM is not implemented. Multisig and output-lock templates are implemented for explicit test-chain activation only; public activation is not scheduled. Activation is evaluated at the block spending an output, not the block that created its coins.
+Nodes validate native P2WPKH inputs with secp256k1 ECDSA and SIGHASH_ALL. The public network also accepts ML-DSA-65 wallet outputs. Each such input supplies a 3,309-byte signature followed by the hash-type byte and a 1,952-byte public key. The key must match the commitment in the spent output. The signing message binds the network, input index, unsigned transaction and every spent output. From height 9,100 the exact [HTLC template](HTLC_9100.md) is also available.
 
 ## 5. Proof of work, difficulty and time
 
@@ -96,7 +88,7 @@ A new block timestamp must exceed the median of up to 11 ancestors starting from
 
 ## 6. Chain selection, storage and transaction relay
 
-Block work for valid target T is `floor(2^256/(T+1))`. Valid blocks through 8999 remain usable, including those sent together with an invalid later suffix. From 9000, every block needs a producer commitment. DGW uses 24 preceding blocks and recalculates at 9000, 9010, 9020…; intervening blocks keep the parent difficulty. The target interval remains 600 seconds. Connection events are random with probability 20%. Three discovered identities sign after PoW; mining and block acceptance do not wait for signatures. Cumulative work takes priority; valid, nonconflicting connections break work ties, followed by the smaller tip hash. Late evidence can change a tie. See the exact implementation and limitations below.
+Block work for valid target T is `floor(2^256/(T+1))`. A node accepts a completed connection proof only if it is compatible with its recorded checkpoint. The child block of the newest accepted proof anchors the chain through that height. A branch that omits this block is ineligible regardless of its cumulative work. Among eligible branches the node prefers greater cumulative work. At equal work it compares the number of distinct, nonconflicting proven connections, then the smaller tip hash in internal byte order.
 
 Nodes exchange version/verack, locator/headers, inventory/getdata and block/transaction messages over TCP. Each uses a separate DB and independently validates received data.
 
@@ -104,20 +96,4 @@ Nodes exchange version/verack, locator/headers, inventory/getdata and block/tran
 
 ## 7. Address encoding
 
-SUMUWW addresses use Bech32 with HRP `sumuww`, witness version 0 and a 20-byte witness program for native P2WPKH. Validation checks the network prefix, checksum and padding. Other-network addresses, mixed case and invalid padding are rejected.
-
-## Implementation addendum: PC 0.57.47 / Android 0.6.96
-
-[Current fee, yugeon, replacement and script activation specification](NODE_FEATURES.md).
-
-<!-- payment-policy-20261116 -->
-
-## Payment fees, reviewed transactions and compatibility
-
-The fee is the sum of inputs minus the sum of outputs. A payment quote includes a change output only when the wallet will actually create viable change. A remainder below the wallet's change threshold is added to the fee, and the resulting fee and total debit are shown for review. Rates are expressed in yugeon/vB; virtual size is transaction weight divided by four, rounded up.
-
-The wallet selects the inputs and outputs once and signs that same payment plan. Confirmation submits the stored signed transaction without rebuilding it or recalculating its fee. An expired quote or inputs spent in the meantime require a new review. Submission to the local queue is not confirmation in a block.
-
-For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate. 
-
-<!-- /payment-policy-20261116 -->
+Native P2WPKH addresses use Bech32 with prefix `sumuww`, witness version 0 and a 20-byte program. Post-quantum wallet addresses use Bech32m with prefix `sumuww`, witness version 2 and a 32-byte commitment to the public key.

@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BEACON_RECOVERY</title><style>body{max-width:980px;margin:30px auto;padding:24px;font:17px/1.8 system-ui;color:#183248;background:#f6f9fc}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd7e3;padding:9px;text-align:start}pre{white-space:pre-wrap}a{color:#175e9c}code{overflow-wrap:anywhere}img{max-width:100%}nav{display:flex;flex-wrap:wrap;gap:14px}</style><body><blockquote>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>&gt; Document edition 2.4, 16 November 2026. Source-block 9,600 activation.</title><style>*{box-sizing:border-box}html{color:#192c3b;background:white;font:17px/1.68 system-ui,sans-serif}body{max-width:52rem;margin:0 auto;padding:clamp(1rem,4vw,3rem)}main{overflow-wrap:anywhere}h1,h2,h3{line-height:1.22;text-wrap:balance}h1{margin:0 0 .5rem;font-size:clamp(2rem,5vw,3rem)}h2{margin:1.8em 0 .45em;font-size:1.35rem}p{margin:.65em 0 1.05em}nav{border-top:1px solid #ccd5dd;margin-top:2rem;padding-top:1rem;display:flex;gap:1rem;flex-wrap:wrap}a{color:#125584}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate}table{border-collapse:collapse;max-width:100%}th,td{padding:.35em .6em;border-bottom:1px solid #cad4dc;text-align:start}html[lang="mn-Mong"] article{writing-mode:vertical-lr;text-orientation:mixed;height:70vh;max-width:100%;overflow:auto}html[lang="ko"]{word-break:keep-all}h2{break-after:avoid}@media print{nav{display:none}body{max-width:none;padding:0}p{orphans:3;widows:3}html{font-size:11pt}}</style></head><body><main><blockquote>
 <p>Document edition 2.4, 16 November 2026. Source-block 9,600 activation.</p>
 </blockquote>
 <h1>Automatic beacon generation recovery</h1>
@@ -43,10 +44,7 @@ is a prior ancestor hash on the same branch.</p>
 <p>For a replacement, the round's height must be at least <strong>12 blocks after</strong> the
 previous setup block. This is spacing between key generations, not a restriction
 on random witness selection. The commitment itself comes in a later block.
-Local silence is not asserted as a provable consensus fact. Any proposal meeting
-the transcript and ancestry rules may be mined; ordinary valid cumulative work
-resolves competing branches. Completed proofs retain the existing equal-work
-tie-break rules.</p>
+Local silence is not asserted as a provable consensus fact. A proposal that satisfies the transcript and ancestry rules may be mined. Nodes select among branches consistent with their latest verified connection checkpoint.</p>
 <p>Validators reject stale predecessors, a round from another branch, too-early
 rounds, altered commitments, invalid readiness signatures and incomplete setups.
 A stale local prepared setup is omitted from templates without stopping mining.
@@ -69,6 +67,4 @@ available nodes, bridge a permanently disconnected network, guarantee progress
 against unlimited malicious identities, or restore an old threshold secret when
 too many old shares are permanently lost. Candidate completeness, resistance to
 producer omission and unbiased DKG under arbitrary malicious participation are
-not established by this change. It adds no central server or human-identity fee.</p>
-
-</body></html>
+not established by this change. It adds no central server or human-identity fee.</p></main><nav><a href="WHITEPAPER.html">SUMUWW Whitepaper</a></nav></body></html>

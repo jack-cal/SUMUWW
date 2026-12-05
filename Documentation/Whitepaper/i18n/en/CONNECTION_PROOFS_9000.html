@@ -1,5 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CONNECTION_PROOFS_9000</title><style>body{max-width:980px;margin:30px auto;padding:24px;font:17px/1.8 system-ui;color:#183248;background:#f6f9fc}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd7e3;padding:9px;text-align:start}pre{white-space:pre-wrap}a{color:#175e9c}code{overflow-wrap:anywhere}img{max-width:100%}nav{display:flex;flex-wrap:wrap;gap:14px}</style><body><h1>SUMUWW connection-proof protocol · heights 9,000 and 9,600</h1>
-<p>Protocol baseline at 9,000, certified candidate selection from source block 9,600. Whitepaper edition 2.4, 16 November 2026.</p>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SUMUWW connection-proof protocol · heights 9,000 and 9,600</title><style>*{box-sizing:border-box}html{color:#192c3b;background:white;font:17px/1.68 system-ui,sans-serif}body{max-width:52rem;margin:0 auto;padding:clamp(1rem,4vw,3rem)}main{overflow-wrap:anywhere}h1,h2,h3{line-height:1.22;text-wrap:balance}h1{margin:0 0 .5rem;font-size:clamp(2rem,5vw,3rem)}h2{margin:1.8em 0 .45em;font-size:1.35rem}p{margin:.65em 0 1.05em}nav{border-top:1px solid #ccd5dd;margin-top:2rem;padding-top:1rem;display:flex;gap:1rem;flex-wrap:wrap}a{color:#125584}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate}table{border-collapse:collapse;max-width:100%}th,td{padding:.35em .6em;border-bottom:1px solid #cad4dc;text-align:start}html[lang="mn-Mong"] article{writing-mode:vertical-lr;text-orientation:mixed;height:70vh;max-width:100%;overflow:auto}html[lang="ko"]{word-break:keep-all}h2{break-after:avoid}@media print{nav{display:none}body{max-width:none;padding:0}p{orphans:3;widows:3}html{font-size:11pt}}</style></head><body><main><h1>SUMUWW connection-proof protocol · heights 9,000 and 9,600</h1>
+<p>Producer commitments begin at height 9,000. Candidate certification applies from source height 9,600.</p>
 <h2>History, money and compatibility</h2>
 <p>The genesis and all pre-9000 consensus rules remain unchanged. Valid history up
 to 8999 is accepted even when an old peer advertises an invalid continuation.
@@ -32,7 +33,7 @@ specific direct child B. The job keeps the exact A/B target across retries. A
 verified threshold beacon selects a connection event when its 256-bit output
 is less than floor(2^256/5). This is a 20% event probability, not a five-block
 schedule or a guarantee that 20% of blocks obtain completed evidence.</p>
-<p>A verified threshold beacon selects a connection event with probability 20%. This is not a fixed five-block schedule or a guarantee of completed proofs. The producer probes its entire discovered identity inventory and samples three distinct responding identities without replacement. A response establishes availability at that round, not a promise of a later reply.</p>
+<p>The producer probes discovered nodes and samples three distinct responding identities without replacement.</p>
 <p>For source blocks at or above 9,600, a completed proof must include a certified active-candidate list. Activity signatures bind the network, A/B pair, recent round, anchored generation and nonce. More than two thirds of the PoW-anchored beacon generation must approve the complete responder set they independently observed; validators then recompute the three witnesses from the existing beacon. Signing requires a round on the active chain no more than six blocks behind the tip. Historical proof verification does not impose that freshness test.</p>
 <p>Earlier valid proofs remain valid. After the tip reaches 9,600, an unfinished earlier job can use a new certified activity round while keeping its original A/B pair and event beacon. Earlier messages and signature pieces are archived; replies from different rounds are never combined. This does not reroll the 20% event lottery. A missing required quorum, an unavailable original beacon or a missing target producer may still prevent completion. Discovery has no registration fee, per-IP quota or fixed candidate count. One operator may run multiple identities. The certificate relies on the anchored quorum's honesty; it does not prove a worldwide complete census or independent human ownership.</p>
 <p>Each of the three witnesses signs the canonical network/parent/height/slot/
@@ -43,7 +44,7 @@ Signature bytes are generally incompressible; compression is not guaranteed.
 Both halves reconstruct all three signatures during verification. They are
 signature evidence, not a newly generated private key.</p>
 <p>The source producer signs the paired attachment and B's producer signs a receipt
-binding that same attachment. Only a complete paired proof earns a score. Proofs
+binding that same attachment. Nodes independently verify the completed proof before recording its checkpoint. Proofs
 are persisted in <code>link_proofs</code> and relayed separately from immutable PoW bytes.
 They refer to exact A/B hashes; completing them never changes either block hash.
 Missing halves, forged signatures, altered target hashes and wrong ancestry fail
@@ -64,35 +65,6 @@ a subsequent ordinary PoW block. Old proofs keep their original setup; the new
 key applies only to later source blocks. Lost old secrets are not reconstructed.
 Recovery needs enough responsive participants, eventual delivery and a mined
 commitment. Mining never waits for the recovery process. See BEACON_RECOVERY.md.</p>
-<h2>Chain selection and conflicts</h2>
-<p>Valid cumulative work is always primary. At equal work after activation, count
-nonconflicting proven A/B edges contained in each branch; the greater count wins,
-then the smaller internal tip-hash integer wins. Duplicate proofs for one edge
-do not multiply its score. If distinct edges occupy one parent/height slot, all
-edges in that slot score zero, including when all three witnesses double-sign.
-Legacy keys retain their original slot lock. Certified rounds use a lock bound to the slot, A/B pair and selection digest; changing the round does not permit conflicting edges to gain weight.</p>
-<p>There is no arrival-order finality lock. Late evidence or newly discovered
-conflicts can change an equal-work choice; a valid greater-work branch wins.
-Hidden evidence is not proven absent. These rules do not guarantee irreversible
-finality, majority-hashrate immunity or prevention of all forks. Broadcast and
-verification consume CPU, disk and network time; asynchronous scheduling does
-not guarantee zero resource contention or unlimited hostile-load resilience.</p>
-<h2>Other retained features and migration</h2>
-<p>Exact-template P2WSH SHA256/preimage/CLTV spends activate at 9100. Ordinary P2WPKH
-transfers, existing wallet encryption, 34 UI languages, icons and layout remain.
-The HTLC extension is not a general script VM or an automatic swap service.</p>
-<p>The policy identifier is <code>sumuww-postpow-links-9000-v2</code>; new signing transport
-uses protocol 5, with native-only fallback for compatible older peers. The
-preactivation v1 database marker may migrate without rewriting blocks or UTXOs.
-A database already containing incompatible post-activation history is refused
-for explicit review. Do not delete it or reset a wallet to bypass this check.</p>
-
-<h2>Source map</h2>
-<p><code>sumuww/link_crypto.py</code>: format, splitting, sampling and producer outputs.
-<code>sumuww/link_beacon.py</code>: distributed setup and threshold responses.
-<code>sumuww/link_runtime.py</code>: discovery, async jobs, request/response and gossip.
-<code>sumuww/link_state.py</code>: proof verification, persistence and equal-work choice.
-<code>sumuww/difficulty.py</code>, <code>profiles.py</code>, <code>chain.py</code>: native consensus and DGW cadence.
-<code>tests/test_activation_prefix.py</code>: valid old prefix plus invalid new suffix.</p>
-<p>The obsolete mandatory random-10% BLS policy, distinct-IP witness rule and
-registered-history lock are superseded. They are not requirements of this release.</p></body></html>
+<h2>Checkpoints and chain selection</h2>
+<p>A node accepts a completed connection proof only if it is compatible with its recorded checkpoint. The child block of the newest accepted proof anchors the chain through that height. A branch that omits this block is ineligible regardless of its cumulative work.</p>
+<p>Among eligible branches the node prefers greater cumulative work. At equal work it compares the number of distinct, nonconflicting proven connections, then the smaller tip hash in internal byte order.</p></main><nav><a href="WHITEPAPER.html">SUMUWW Whitepaper</a></nav></body></html>
