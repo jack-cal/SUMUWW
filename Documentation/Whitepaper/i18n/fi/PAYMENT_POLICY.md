@@ -18,4 +18,6 @@ Lompakon tiedostomuodot, osoitteet ja nykyiset kolikot eivät ole muuttuneet. Ai
 
 <!-- /payment-policy-20261116 -->
 
-Saatuaan kelvollisen versiotiedon solmu antaa toiselle osapuolelle aikaa lähettää kuittauksen. Jos kaksi lähtevää yhteyttä johtaa samaan solmuun, käytettävissä oleva reitti pidetään auki, kunnes synkronointi on valmis jommankumman yhteyden kautta. 
+Saatuaan kelvollisen versiotiedon solmu antaa toiselle osapuolelle aikaa lähettää kuittauksen. Jos kaksi lähtevää yhteyttä johtaa samaan solmuun, käytettävissä oleva reitti pidetään auki, kunnes synkronointi on valmis jommankumman yhteyden kautta.
+
+Kun syötät koko käytettävissä olevan saldon, tietokoneen lompakko vähentää siirtomaksun ja näyttää vastaanottajalle maksettavan summan. Send → PQ sallii enintään 100 000 vB ja 5 000 syötettä tapahtumaa kohden.

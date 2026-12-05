@@ -18,4 +18,6 @@ Format plików portfela, adresy i istniejące monety nie zmieniły się. Dotychc
 
 <!-- /payment-policy-20261116 -->
 
-Po otrzymaniu poprawnej odpowiedzi z wersją węzeł daje drugiej stronie czas na przesłanie potwierdzenia. Jeśli dwa połączenia wychodzące prowadzą do tego samego węzła, dostępna ścieżka pozostaje otwarta do zakończenia synchronizacji przez jedno z nich. 
+Po otrzymaniu poprawnej odpowiedzi z wersją węzeł daje drugiej stronie czas na przesłanie potwierdzenia. Jeśli dwa połączenia wychodzące prowadzą do tego samego węzła, dostępna ścieżka pozostaje otwarta do zakończenia synchronizacji przez jedno z nich.
+
+Po wpisaniu całego dostępnego salda portfel na komputerze odejmuje opłatę i wyświetla kwotę, którą otrzyma odbiorca. Send → PQ dopuszcza maksymalnie 100 000 vB i 5 000 wejść na transakcję.

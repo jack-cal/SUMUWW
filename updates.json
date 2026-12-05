@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "windows": {
-    "version": "0.57.75",
-    "release_url": "https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261205"
+    "version": "0.57.76",
+    "release_url": "https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261206"
   },
   "android": {
     "version": "0.7.10",

@@ -18,4 +18,6 @@ Lommebokens filformat, adresser og eksisterende mynter er uendret. Den eksistere
 
 <!-- /payment-policy-20261116 -->
 
-Når noden har mottatt et gyldig versjonssvar, får motparten tid til å sende en bekreftelse. Hvis to utgående forbindelser går til samme node, holdes en tilgjengelig rute åpen til synkroniseringen er ferdig over en av dem. 
+Når noden har mottatt et gyldig versjonssvar, får motparten tid til å sende en bekreftelse. Hvis to utgående forbindelser går til samme node, holdes en tilgjengelig rute åpen til synkroniseringen er ferdig over en av dem.
+
+Når du skriver inn hele den tilgjengelige saldoen, trekker PC-lommeboken fra gebyret og viser beløpet mottakeren får. Send → PQ tillater høyst 100 000 vB og 5 000 inndata per transaksjon.

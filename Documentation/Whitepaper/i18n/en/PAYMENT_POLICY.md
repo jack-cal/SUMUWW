@@ -18,4 +18,6 @@ Wallet file formats, addresses and existing coins are unchanged. The existing en
 
 <!-- /payment-policy-20261116 -->
 
-After a valid version reply, the node gives its peer time to acknowledge it. If two outgoing connections reach the same node, it keeps an available route until one has synchronized. 
+After a valid version reply, the node gives its peer time to acknowledge it. If two outgoing connections reach the same node, it keeps an available route until one has synchronized.
+
+Enter the full available balance to have the PC wallet deduct the fee and show the amount the recipient will receive. Send → PQ accepts up to 100,000 vB and 5,000 inputs per transaction.

@@ -18,4 +18,6 @@ O formato dos arquivos da carteira, os endereços e as moedas existentes não mu
 
 <!-- /payment-policy-20261116 -->
 
-Depois de receber uma resposta de versão válida, o nó dá ao par tempo para enviar a confirmação. Se duas ligações de saída chegarem ao mesmo nó, mantém uma via disponível até que uma delas conclua a sincronização. 
+Depois de receber uma resposta de versão válida, o nó dá ao par tempo para enviar a confirmação. Se duas ligações de saída chegarem ao mesmo nó, mantém uma via disponível até que uma delas conclua a sincronização.
+
+Ao introduzir todo o saldo disponível, a carteira de computador deduz a taxa e mostra quanto o destinatário receberá. Send → PQ permite até 100.000 vB e 5.000 entradas por transação.

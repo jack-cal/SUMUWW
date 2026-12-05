@@ -18,4 +18,6 @@ Tegnebogens filformat, adresser og eksisterende mønter er uændrede. Den eksist
 
 <!-- /payment-policy-20261116 -->
 
-Når noden har modtaget et gyldigt versionssvar, får modparten tid til at sende sin bekræftelse. Hvis to udgående forbindelser fører til samme node, holdes en tilgængelig vej åben, indtil synkroniseringen er fuldført via en af dem. 
+Når noden har modtaget et gyldigt versionssvar, får modparten tid til at sende sin bekræftelse. Hvis to udgående forbindelser fører til samme node, holdes en tilgængelig vej åben, indtil synkroniseringen er fuldført via en af dem.
+
+Indtast hele den disponible saldo i pc-tegnebogen for at se det beløb, modtageren får, efter at gebyret er trukket fra. Send → PQ tillader højst 100.000 vB og 5.000 input pr. transaktion.

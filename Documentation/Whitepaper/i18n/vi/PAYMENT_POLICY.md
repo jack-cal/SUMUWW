@@ -18,4 +18,6 @@ Với thanh toán P2WPKH thông thường, ví tạo chữ ký low-R và low-S d
 
 <!-- /payment-policy-20261116 -->
 
-Sau khi nhận được phản hồi phiên bản hợp lệ, nút dành thời gian cho nút bên kia gửi xác nhận. Nếu hai kết nối đi đến cùng một nút, một đường kết nối khả dụng được giữ cho đến khi một trong hai hoàn tất đồng bộ. 
+Sau khi nhận được phản hồi phiên bản hợp lệ, nút dành thời gian cho nút bên kia gửi xác nhận. Nếu hai kết nối đi đến cùng một nút, một đường kết nối khả dụng được giữ cho đến khi một trong hai hoàn tất đồng bộ.
+
+Khi bạn nhập toàn bộ số dư khả dụng, ví trên máy tính sẽ trừ phí và hiển thị số tiền người nhận sẽ nhận được. Send → PQ cho phép tối đa 100.000 vB và 5.000 đầu vào cho mỗi giao dịch.

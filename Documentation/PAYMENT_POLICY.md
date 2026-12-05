@@ -45,3 +45,7 @@ This changes local signing and size estimation only. The verifier's rules for ot
 ## Fee-rate suggestions remain SUMUWW-specific
 
 Slow, normal and fast suggestions use this node's accepted pending transactions and ancestor packages. Their capacity budgets are six, three and one blocks respectively, not confirmation deadlines. The estimator does not sample recent confirmed block fees and does not observe every node's mempool. Manual rate entry remains available.
+
+Enter the full available balance to have the PC wallet deduct the fee and show the amount the recipient will receive. Send → PQ accepts up to 100,000 vB and 5,000 inputs per transaction.
+
+For a regular transfer, the transaction weight limit is 4,000,000 WU (1,000,000 vB). The entire block has the same weight budget, including its required mining reward transaction. Relay also requires sufficient fees and room in the receiving node’s transaction pool. If Send → PQ exceeds its limit, use regular Send to the new wallet address or send smaller amounts in separate transactions.

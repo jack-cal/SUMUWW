@@ -18,4 +18,6 @@ El formato de los archivos del monedero, las direcciones y las monedas existente
 
 <!-- /payment-policy-20261116 -->
 
-Tras recibir una respuesta de versión válida, el nodo da tiempo al otro nodo para enviar la confirmación. Si dos conexiones salientes llegan al mismo nodo, mantiene una vía disponible hasta que una de ellas se sincroniza. 
+Tras recibir una respuesta de versión válida, el nodo da tiempo al otro nodo para enviar la confirmación. Si dos conexiones salientes llegan al mismo nodo, mantiene una vía disponible hasta que una de ellas se sincroniza.
+
+Al introducir todo el saldo disponible, la cartera de escritorio descuenta la comisión y muestra cuánto recibirá el destinatario. Send → PQ admite hasta 100.000 vB y 5.000 entradas por transacción.

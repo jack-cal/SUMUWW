@@ -18,4 +18,6 @@ Format berkas dompet, alamat, dan koin yang sudah ada tidak berubah. Cadangan do
 
 <!-- /payment-policy-20261116 -->
 
-Setelah menerima respons versi yang sah, simpul memberi simpul lain waktu untuk mengirim konfirmasi. Jika dua koneksi keluar menuju simpul yang sama, jalur yang tersedia tetap terbuka sampai salah satunya selesai disinkronkan. 
+Setelah menerima respons versi yang sah, simpul memberi simpul lain waktu untuk mengirim konfirmasi. Jika dua koneksi keluar menuju simpul yang sama, jalur yang tersedia tetap terbuka sampai salah satunya selesai disinkronkan.
+
+Jika Anda memasukkan seluruh saldo yang tersedia, dompet PC akan memotong biaya dan menampilkan jumlah yang akan diterima penerima. Send → PQ membatasi setiap transaksi hingga 100.000 vB dan 5.000 input.

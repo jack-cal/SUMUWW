@@ -1,4 +1,4 @@
-# PC wallet guide · SUMUWW 0.57.75
+# PC wallet guide · SUMUWW 0.57.76
 
 ## Create a wallet
 
@@ -14,3 +14,9 @@
 4. Once the transfer is submitted, the app switches to the receiving wallet automatically. Its confirmed balance updates when the transaction is included in a block.
 
 Keep both encrypted backups. If your original wallet still has mining rewards that are maturing, you can move them once they become spendable.
+
+## Transfer amount and limits
+
+Enter the full available balance to have the PC wallet deduct the fee and show the amount the recipient will receive. Send → PQ accepts up to 100,000 vB and 5,000 inputs per transaction.
+
+For a regular transfer, the transaction weight limit is 4,000,000 WU (1,000,000 vB). The entire block has the same weight budget, including its required mining reward transaction. Relay also requires sufficient fees and room in the receiving node’s transaction pool. If Send → PQ exceeds its limit, use regular Send to the new wallet address or send smaller amounts in separate transactions.
