@@ -105,8 +105,7 @@ async def serve(options):
                              'discovery_scope': scope}
     from .privacy import load as load_privacy
     privacy_options = load_privacy(options.database.resolve().parent)
-    if privacy_options['mode'] == 'i2p':
-        peers = [peer for peer in peers if peer[0].endswith('.b32.i2p')]
+    peers = [peer for peer in peers if not peer[0].lower().endswith('.i2p')]
     from .managed_privacy import ManagedRouter
     connection_limit = options.max_peers
     node = PeerNode(options.database, host=host, port=port, peers=peers,

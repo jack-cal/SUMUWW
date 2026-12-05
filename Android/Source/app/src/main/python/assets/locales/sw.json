@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "Ulinzi wa IP",
   "Local router port": "Porti ya kipanga njia cha ndani",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor na I2P ni hiari na zimejumuishwa katika SUMUWW. Iliyochaguliwa pekee huendeshwa; Direct haiendeshi yoyote. Hakuna usakinishaji tofauti wala mpangilio wa porti. Muunganisho wa faragha ukishindwa, Direct haiwashwi. I2P inahitaji nodi za b32.i2p.",
   "Every block": "Kila bloku",
   "ASERT from block {0:,}": "ASERT kuanzia bloku {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 kuanzia bloku {0:,}",
   "Run": "Endesha",
   "Do not show this help again.": "Usionyeshe msaada huu tena.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Muunganisho wa moja kwa moja hautumii Tor wala I2P. Kwa kawaida ni wa haraka na hutumia rasilimali chache. Nodi nyingine zinaweza kuona IP ya muunganisho wako.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nFaida: husaidia kuficha IP yako halisi kutoka kwa nodi nyingine.\n\nHasara: kuunganisha na kusawazisha kunaweza kuwa polepole na matumizi ya betri na data kuongezeka. Rekodi za miamala zinabaki wazi. Muunganisho ukishindwa, muunganisho wa moja kwa moja unabaki umezimwa.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nFaida: husaidia kuficha IP yako halisi kutoka kwa nodi nyingine.\n\nHasara: kuunganisha na kusawazisha kunaweza kuwa polepole na matumizi ya betri na data kuongezeka. Rekodi za miamala zinabaki wazi. Muunganisho ukishindwa, muunganisho wa moja kwa moja unabaki umezimwa.\n\nNodi za I2P zinahitajika.",
   "This node": "Nodi hii",
   "Other node": "Nodi nyingine",
   "Producer unavailable": "Mtengenezaji hajulikani",
@@ -310,5 +307,6 @@
   "Issuance limit (block)": "Kikomo cha sarafu mpya za bloku",
   "Available fees (block)": "Ada zinazopatikana za bloku",
   "Unclaimed reward": "Zawadi ambayo haijadaiwa",
-  "Reward not fully claimed": "Sehemu tu ya zawadi imedaiwa"
+  "Reward not fully claimed": "Sehemu tu ya zawadi imedaiwa",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Kwa kawaida ni wa haraka na hutumia rasilimali chache. Nodi nyingine zinaweza kuona IP ya muunganisho wako."
 }

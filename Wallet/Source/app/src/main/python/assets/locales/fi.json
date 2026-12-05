@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "IP-suojaus",
   "Local router port": "Paikallisen reitittimen portti",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor ja I2P ovat valinnaisia ja sisältyvät SUMUWW:hen. Vain valittu reititin toimii; Direct ei käynnistä kumpaakaan. Erillistä asennusta tai porttiasetusta ei tarvita. Yksityisen yhteyden virhe ei vaihda Directiin. I2P vaatii b32.i2p-solmuja.",
   "Every block": "Jokainen lohko",
   "ASERT from block {0:,}": "ASERT lohkosta {0:,} alkaen",
   "DGW v3 from block {0:,}": "DGW v3 lohkosta {0:,} alkaen",
   "Run": "Käynnistä",
   "Do not show this help again.": "Älä näytä tätä ohjetta uudelleen.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Suora yhteys ei käytä Toria eikä I2P:tä. Se on yleensä nopeampi ja käyttää vähemmän resursseja. Muut solmut näkevät yhteytesi IP:n.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nEtu: auttaa piilottamaan todellisen IP:si muilta solmuilta.\n\nHaitat: yhteys ja synkronointi voivat hidastua ja akun sekä datan kulutus kasvaa. Tapahtumat pysyvät julkisina. Virheen sattuessa suora yhteys pysyy poissa käytöstä.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nEtu: auttaa piilottamaan todellisen IP:si muilta solmuilta.\n\nHaitat: yhteys ja synkronointi voivat hidastua ja akun sekä datan kulutus kasvaa. Tapahtumat pysyvät julkisina. Virheen sattuessa suora yhteys pysyy poissa käytöstä.\n\nI2P-solmuja tarvitaan.",
   "Fee rate (yugeon/vB)": "Maksutaso (yugeon/vB)",
   "Slow": "Hidas",
   "Normal": "Tavallinen",
@@ -301,5 +298,6 @@
   "Issuance limit (block)": "Lohkon liikkeeseenlaskuraja",
   "Available fees (block)": "Lohkon saatavilla olevat maksut",
   "Unclaimed reward": "Lunastamaton palkkio",
-  "Reward not fully claimed": "Palkkio lunastettu osittain"
+  "Reward not fully claimed": "Palkkio lunastettu osittain",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Se on yleensä nopeampi ja käyttää vähemmän resursseja. Muut solmut näkevät yhteytesi IP:n."
 }

@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "IP பாதுகாப்பு",
   "Local router port": "உள்ளூர் திசைவி போர்ட்",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor மற்றும் I2P SUMUWW-இல் உள்ள விருப்ப அம்சங்கள். தேர்ந்தெடுத்தது மட்டும் இயங்கும்; Direct இரண்டையும் இயக்காது. தனி நிறுவலோ போர்ட் அமைப்போ தேவையில்லை. தனிப்பட்ட இணைப்பு தோல்வியுற்றால் Direct இயங்காது. I2P-க்கு b32.i2p முனைகள் தேவை.",
   "Every block": "ஒவ்வொரு தொகுதியும்",
   "ASERT from block {0:,}": "தொகுதி {0:,} முதல் ASERT",
   "DGW v3 from block {0:,}": "தொகுதி {0:,} முதல் DGW v3",
   "Run": "இயக்கு",
   "Do not show this help again.": "இந்த உதவியை மீண்டும் காட்ட வேண்டாம்.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "நேரடி இணைப்பு Tor அல்லது I2P ஐப் பயன்படுத்தாது. பொதுவாக இது வேகமானது, குறைந்த வளங்களைப் பயன்படுத்தும். பிற முனைகள் உங்கள் இணைப்பின் IP ஐக் காணலாம்.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nநன்மை: பிற முனைகளிடமிருந்து உங்கள் உண்மையான IP ஐ மறைக்க உதவுகிறது.\n\nகுறைபாடுகள்: இணைப்பும் ஒத்திசைவும் மெதுவாகலாம்; பேட்டரி மற்றும் தரவுப் பயன்பாடு அதிகரிக்கலாம். பரிவர்த்தனைப் பதிவுகள் பொதுவாகவே இருக்கும். இணைப்பு தோல்வியடைந்தால் நேரடி இணைப்பு இயக்கப்படாது.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nநன்மை: பிற முனைகளிடமிருந்து உங்கள் உண்மையான IP ஐ மறைக்க உதவுகிறது.\n\nகுறைபாடுகள்: இணைப்பும் ஒத்திசைவும் மெதுவாகலாம்; பேட்டரி மற்றும் தரவுப் பயன்பாடு அதிகரிக்கலாம். பரிவர்த்தனைப் பதிவுகள் பொதுவாகவே இருக்கும். இணைப்பு தோல்வியடைந்தால் நேரடி இணைப்பு இயக்கப்படாது.\n\nI2P முனைகள் தேவை.",
   "This node": "இந்த முனை",
   "Other node": "பிற முனை",
   "Producer unavailable": "உருவாக்கியவர் விவரம் இல்லை",
@@ -310,5 +307,6 @@
   "Issuance limit (block)": "தொகுதியின் வெளியீட்டு வரம்பு",
   "Available fees (block)": "தொகுதியில் கிடைக்கும் கட்டணம்",
   "Unclaimed reward": "பெறப்படாத வெகுமதி",
-  "Reward not fully claimed": "வெகுமதியின் ஒரு பகுதி பெறப்பட்டது"
+  "Reward not fully claimed": "வெகுமதியின் ஒரு பகுதி பெறப்பட்டது",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "பொதுவாக இது வேகமானது, குறைந்த வளங்களைப் பயன்படுத்தும். பிற முனைகள் உங்கள் இணைப்பின் IP ஐக் காணலாம்."
 }

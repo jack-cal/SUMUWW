@@ -29,6 +29,25 @@ def sha256(path):
     return value.hexdigest()
 
 
+def verify_windows_routers(root, manifest):
+    directory = root / 'assets' / 'privacy' / 'windows'
+    if (directory / 'manifest.json').read_bytes() != manifest:
+        raise RuntimeError(f'Router manifest differs from source: {directory}')
+    entries = json.loads(manifest)
+    if set(entries) != {'tor'}:
+        raise ValueError('Expected only the Tor runtime')
+    for mode in entries:
+        entry = entries[mode]
+        name = entry['file']
+        if not name or Path(name).is_absolute() or '..' in Path(name).parts:
+            raise ValueError(f'Invalid {mode} executable name in {directory}')
+        path = directory / name
+        if not path.is_file():
+            raise FileNotFoundError(f'Required {mode} executable missing: {path}')
+        if sha256(path) != entry['sha256']:
+            raise RuntimeError(f'Required {mode} executable hash mismatch: {path}')
+
+
 def source_hashes(source):
     names = sorted((source / 'dora').rglob('*.py'))
     names += sorted((source / 'sumuww').rglob('*.py'))
@@ -41,6 +60,9 @@ def source_hashes(source):
 
 
 def copy_distribution_files(source, bundle):
+    router_manifest = (source / 'assets/privacy/windows/manifest.json').read_bytes()
+    verify_windows_routers(source, router_manifest)
+    verify_windows_routers(bundle / '_internal', router_manifest)
     for name in ('run.cmd', 'start.cmd', 'start-public.cmd', 'join-network.cmd', 'allow-public-connections.cmd'):
         shutil.copy2(source / name, bundle / name)
     for name in ('BEACON_RECOVERY.md', 'HTLC_9100.md', 'HTLC_9100.html', 'CONNECTION_PROOFS_9000.md', 'CONNECTION_PROOFS_9000.html', 'UPGRADE_9000.txt', 'UPGRADE_9600.md', 'VERSION.txt', 'README.md', 'SOURCE_REVISION.md', 'WHITEPAPER.md', 'SUMUWW_PROTOCOL_SPEC.md', 'BOUNDARY_V4.md', 'BOUNDARY_V4.html', 'DOCUMENT_LAYOUT.json',
@@ -62,6 +84,7 @@ def copy_distribution_files(source, bundle):
     for name in ('assets', 'vectors', 'programs', 'Whitepaper-English'):
         if (source / name).is_dir():
             shutil.copytree(source / name, bundle / name, dirs_exist_ok=True)
+    verify_windows_routers(bundle, router_manifest)
     runtime_manifest = bundle / '_internal' / 'assets' / 'bootstrap-nodes.json'
     assert runtime_manifest.is_file() and sha256(runtime_manifest) == sha256(source / 'assets' / 'bootstrap-nodes.json'), 'Frozen default bootstrap data missing'
     bip39_source = source / 'assets' / 'bip39'
@@ -119,6 +142,7 @@ def main(argv=None):
     if not options.build:
         print('Build environment ready; waiting for source freeze before --build')
         return 0
+    verify_windows_routers(source, (source / 'assets/privacy/windows/manifest.json').read_bytes())
     version = __import__('re').search(r'__version__ = "([^"]+)"', (source / 'sumuww/__init__.py').read_text()).group(1)
     resource = (source / 'assets/version-info.txt').read_text(encoding='utf-8')
     for field in ('FileVersion', 'ProductVersion'):

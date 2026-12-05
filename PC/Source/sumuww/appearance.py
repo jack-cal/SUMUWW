@@ -109,7 +109,7 @@ class DesktopAppearance:
             ('White mode',lambda:app.set_appearance('light')),('Dark mode',lambda:app.set_appearance('dark')),
             ('Check for updates',app._check_updates))
         for caption,command in self._settings_commands:self.settings_menu.add_command(label=tr(caption),command=command)
-        self.dark_settings=button(self.dark_controls,command=self.settings,style='Nav.TButton')
+        self.dark_settings=button(self.dark_controls,command=self.settings,style='Nav.TButton',width=0)
         self.dark_settings.pack(side='left')
         self.footer_bar=ttk.Frame(app._shell)
         self.footer_bar.grid(row=3,column=0,columnspan=2,sticky='ew')
@@ -216,11 +216,15 @@ class DesktopAppearance:
         # Compatibility for callers; navigation now selects an independent page.
         return self.show_page({'header':'overview','mining':'overview','wallet_group':'wallet','peers':'nodes','send':'wallet'}.get(name,name))
 
-    @batched_paint
     def show_page(self,page):
         a=self.app
         if page not in {entry[1] for entry in self.ROUTES} or a._closing:return False
         if page==self.page:return True
+        return self._show_page(page)
+
+    @batched_paint
+    def _show_page(self,page):
+        a=self.app
         a._restore_mongolian_layout()
         self.page=page
         if page=='blocks' and self.block_view is None and a._started:
@@ -263,9 +267,20 @@ class DesktopAppearance:
             message=getattr(widget,'_localized_text',None)
             if message is not None:widget.configure(text=message.render())
         self._art();self._layout_nav();self._layout_panels();self._select_nav()
+        self.update_indicator()
         if self.block_view is not None:self.block_view.refresh_language()
-        if self.history_view is not None:self.history_view.refresh_language()
+        language=a.translator.language
+        if language!=getattr(self,'_views_language',None):
+            self._views_language=language
+            if self.history_view is not None:self.history_view.refresh_language()
         self.update_status();a._queue_reflow()
+
+    def update_indicator(self):
+        available = self.app._update_available
+        caption = str(tr('Check for updates')) + (' !' if available else '')
+        self.app.update_button.configure(text=caption)
+        self.settings_menu.entryconfigure('end', label=caption)
+        self.dark_settings.configure(text='!' if available else '', compound='left')
 
     def _art(self):
         a,c=self.app,self.colors
@@ -452,15 +467,20 @@ class DesktopAppearance:
                 for i in range(2):self.hero_actions.columnconfigure(i,weight=1 if i<columns else 0)
                 for i,b in enumerate(buttons):b.grid_configure(row=i//columns,column=i%columns,padx=(0,12) if columns==2 and i==0 else 0,pady=(0,6) if columns==1 and i==0 else 0)
             spec=a._style.lookup('Hero.TLabel','font')
-            key=(str(spec),self.hero_balance.get(),self.panels['hero'].winfo_width())
+            hero = self.panels['hero']
+            amount_space = max(100, hero.winfo_width() - 52)
+            if vertical and self.hero_amount.winfo_manager() == 'grid':
+                cell_width = hero.grid_bbox(1, 0)[2]
+                if cell_width > 24:
+                    amount_space = max(16, cell_width - 8)
+            key=(str(spec),self.hero_balance.get(),amount_space,vertical)
             if key!=getattr(self,'_hero_font_key',None):
                 self._hero_font_key=key
                 font=tkfont.Font(root=a.root,font=spec)
                 size=int(font.cget('size'))
                 width=max(1,font.measure(self.hero_balance.get()))
-                reserved=self.hero_title.winfo_reqwidth()+max(self.hero_description.winfo_reqwidth(),self.hero_more.winfo_reqwidth())+20 if a.translator.language=='mn-Mong' else 0
-                available=max(100,self.panels['hero'].winfo_width()-52-reserved)
-                self.hero_amount.configure(font=(font.cget('family'),max(14,min(size,int(size*available/width))),'bold'),wraplength=available if vertical else 0)
+                fitted=max(11 if vertical else 14,min(size,int(size*amount_space/width)))
+                self.hero_amount.configure(font=(font.cget('family'),fitted,'bold'),wraplength=amount_space if vertical else 0)
             buttons=(self.hero_wallet,self.hero_backup,self.hero_restore)
             available=self.hero_more.winfo_width()
             columns=3 if sum(b.winfo_reqwidth() for b in buttons)+20<=available else 2 if max(buttons[0].winfo_reqwidth()+buttons[1].winfo_reqwidth()+10,buttons[2].winfo_reqwidth())<=available else 1
@@ -511,7 +531,6 @@ class DesktopAppearance:
     def _layout_panels(self):
         a,p=self.app,self.panels
         light=self.mode=='light';vertical=a.translator.language=='mn-Mong'
-        dense=self.compact or vertical
         for col,weight in enumerate((9,11) if vertical else (2,3) if self.compact else (3,2)):
             a._outer.columnconfigure(col,weight=weight,uniform='main')
         if not getattr(self,'_panel_grid_ready',False):
@@ -533,11 +552,11 @@ class DesktopAppearance:
             if key not in ('header','footer') and key not in rows and panel.winfo_manager()=='grid':panel.grid_remove()
         for key,(row,col,span) in rows.items():
             inside_wallet=key=='send' and self.page=='wallet' and not vertical
-            position=(row,col,span,dense,inside_wallet)
+            position=(row,col,span,self.compact,inside_wallet)
             if p[key].winfo_manager()!='grid' or getattr(p[key],'_page_position',None)!=position:
                 p[key].grid(in_=p['wallet_group'] if inside_wallet else a._outer,row=row if inside_wallet or key!='send' or self.page!='wallet' else 1,
                             column=col if inside_wallet or key!='send' or self.page!='wallet' else 0,columnspan=span if inside_wallet or key!='send' or self.page!='wallet' else 2,
-                            sticky='nsew',padx=(0,12 if self.compact else 18) if span==1 and col==0 else 0,pady=(0,4 if self.compact else 8))
+                            sticky='nsew',padx=(0,12 if self.compact else 18) if span==1 and col==0 else 0,pady=(0,2 if self.compact else 8))
                 p[key]._page_position=position
                 if key not in ('node','blocks','history_page'):p[key].configure(padding=(10,1) if self.compact else (12,8))
             if key not in ('node','blocks','history_page') and str(p[key]['style'])!='Panel.TFrame':p[key].configure(style='Panel.TFrame')

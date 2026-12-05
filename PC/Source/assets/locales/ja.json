@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "IP保護",
   "Local router port": "ローカルルーターのポート",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "TorとI2PはSUMUWW内蔵の任意機能です。選択したものだけ起動し、直接接続ではどちらも起動しません。別途インストールやポート設定は不要です。失敗時も直接接続へ切り替えません。I2Pにはb32.i2pピアが必要です。",
   "Every block": "各ブロック",
   "ASERT from block {0:,}": "ブロック{0:,}からASERT",
   "DGW v3 from block {0:,}": "ブロック{0:,}からDGW v3",
   "Run": "実行",
   "Do not show this help again.": "次回からこのヘルプを表示しない。",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "TorもI2Pも使用しません。通常は接続が速く、資源の使用も少なくなります。他のノードに接続元IPが見えます。",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\n利点：他のノードから実際のIPを隠すのに役立ちます。\n\n欠点：接続や同期が遅くなり、電池やデータの使用量が増える場合があります。取引記録は公開されたままです。接続に失敗しても直接接続には切り替わりません。",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\n利点：他のノードから実際のIPを隠すのに役立ちます。\n\n欠点：接続や同期が遅くなり、電池やデータの使用量が増える場合があります。取引記録は公開されたままです。接続に失敗しても直接接続には切り替わりません。\n\nI2Pノードが必要です。",
   "Responding addresses: {0} | Distinct nodes: {1} | No valid response: {2} | Checked addresses: {3}": "応答アドレス: {0} | 異なるノード: {1} | 有効な応答なし: {2} | 確認したアドレス: {3}",
   "Node ID": "ノード識別子",
   "Direction": "方向",
@@ -383,5 +380,6 @@
   "Blocks verified": "検証済みブロック",
   "Node status": "ノードの状態",
   "Stop mining before changing connection settings.": "接続設定を変更する前にマイニングを停止してください。",
-  "Block download": "ブロックのダウンロード"
+  "Block download": "ブロックのダウンロード",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "通常は接続が速く、資源の使用も少なくなります。他のノードに接続元IPが見えます。"
 }

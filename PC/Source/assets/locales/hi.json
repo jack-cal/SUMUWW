@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "IP सुरक्षा",
   "Local router port": "स्थानीय राउटर पोर्ट",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor और I2P SUMUWW में शामिल वैकल्पिक सुविधाएँ हैं। केवल चुना गया राउटर चलता है; Direct में दोनों बंद रहते हैं। अलग इंस्टॉल या पोर्ट सेटिंग की जरूरत नहीं है। निजी कनेक्शन विफल होने पर Direct चालू नहीं होता। I2P को b32.i2p नोड चाहिए।",
   "Every block": "हर ब्लॉक",
   "ASERT from block {0:,}": "ब्लॉक {0:,} से ASERT",
   "DGW v3 from block {0:,}": "ब्लॉक {0:,} से DGW v3",
   "Run": "चलाएँ",
   "Do not show this help again.": "यह सहायता फिर न दिखाएँ।",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "सीधा कनेक्शन Tor या I2P का उपयोग नहीं करता। यह आम तौर पर तेज़ है और कम संसाधन लेता है। दूसरे नोड आपका कनेक्शन IP देख सकते हैं।",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nलाभ: दूसरे नोड से आपका असली IP छिपाने में मदद करता है।\n\nनुकसान: कनेक्शन और सिंक धीमे हो सकते हैं तथा बैटरी और डेटा की खपत बढ़ सकती है। लेनदेन रिकॉर्ड सार्वजनिक रहते हैं। कनेक्शन विफल होने पर सीधा कनेक्शन चालू नहीं होगा।",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nलाभ: दूसरे नोड से आपका असली IP छिपाने में मदद करता है।\n\nनुकसान: कनेक्शन और सिंक धीमे हो सकते हैं तथा बैटरी और डेटा की खपत बढ़ सकती है। लेनदेन रिकॉर्ड सार्वजनिक रहते हैं। कनेक्शन विफल होने पर सीधा कनेक्शन चालू नहीं होगा।\n\nI2P नोड आवश्यक हैं।",
   "Responding addresses: {0} | Distinct nodes: {1} | No valid response: {2} | Checked addresses: {3}": "उत्तर देने वाले पते: {0} | अलग नोड: {1} | मान्य उत्तर नहीं: {2} | जाँचे गए पते: {3}",
   "Node ID": "नोड पहचान",
   "Direction": "दिशा",
@@ -383,5 +380,6 @@
   "Blocks verified": "सत्यापित ब्लॉक",
   "Node status": "नोड की स्थिति",
   "Stop mining before changing connection settings.": "कनेक्शन सेटिंग बदलने से पहले माइनिंग रोकें।",
-  "Block download": "ब्लॉक डाउनलोड"
+  "Block download": "ब्लॉक डाउनलोड",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "यह आम तौर पर तेज़ है और कम संसाधन लेता है। दूसरे नोड आपका कनेक्शन IP देख सकते हैं।"
 }

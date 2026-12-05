@@ -110,7 +110,9 @@ class LanguageWalletOutputTests(unittest.TestCase):
             _blocks_dialog=None, fee_preset=Mock(),
             _node_snapshot=None, _wallet=None, _mining=False, _mine_inflight=False,
             _message=Mock(), _sync_controls=Mock(), _reflow_wrapping=Mock(),
-            _apply_mongolian_layout=Mock())
+            _apply_mongolian_layout=Mock(),_restore_mongolian_layout=Mock(),
+            _shell=None,appearance=Mock(),_body_font_size=16,
+            startup_download=Mock(),_queue_reflow=Mock())
         gui.root._sumuww_local_vars = []
         with (patch.object(i18n, 'preference_path', return_value=self.path),
               patch.object(app, 'set_translator')):

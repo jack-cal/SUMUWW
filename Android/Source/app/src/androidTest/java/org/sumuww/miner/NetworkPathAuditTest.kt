@@ -82,20 +82,15 @@ class NetworkPathAuditTest {
             install()
             async def run():
                 rows = []
-                for mode in ('tor', 'i2p'):
+                for mode in ('tor',):
                     with tempfile.TemporaryDirectory(dir=test_cache, prefix='owned-router-api-') as root:
                         router = ManagedRouter(mode, root)
                         writer = None
                         try:
                             port = await asyncio.wait_for(router.ensure_running(), 25)
                             reader, writer = await asyncio.wait_for(asyncio.open_connection('127.0.0.1', port), 3)
-                            if mode == 'tor':
-                                writer.write(bytes([5,1,0])); await writer.drain()
-                                assert await asyncio.wait_for(reader.readexactly(2), 3) == bytes([5,0])
-                            else:
-                                writer.write(b'HELLO VERSION MIN=3.1 MAX=3.1\n'); await writer.drain()
-                                answer = await asyncio.wait_for(reader.readline(), 3)
-                                assert answer.startswith(b'HELLO REPLY ') and b'RESULT=OK' in answer
+                            writer.write(bytes([5,1,0])); await writer.drain()
+                            assert await asyncio.wait_for(reader.readexactly(2), 3) == bytes([5,0])
                             rows.append({'mode':mode, 'packaged_process_running':router.info()['running'],
                                          'local_api_responded':True,
                                          'overlay_internet_bootstrap_verified':False,

@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "Ochrana IP",
   "Local router port": "Port místního routeru",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor a I2P jsou volitelné a součástí SUMUWW. Běží jen zvolený router; Direct nespouští žádný. Není nutná samostatná instalace ani nastavení portu. Selhání soukromého spojení nezapne Direct. I2P vyžaduje uzly b32.i2p.",
   "Every block": "Každý blok",
   "ASERT from block {0:,}": "ASERT od bloku {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 od bloku {0:,}",
   "Run": "Spustit",
   "Do not show this help again.": "Tuto nápovědu již nezobrazovat.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Přímé spojení nepoužívá Tor ani I2P. Obvykle je rychlejší a spotřebuje méně prostředků. Ostatní uzly vidí IP vašeho připojení.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nVýhoda: pomáhá skrýt skutečnou IP před ostatními uzly.\n\nNevýhody: spojení a synchronizace mohou být pomalejší a spotřeba baterie a dat vyšší. Transakce zůstávají veřejné. Při chybě se přímé spojení nezapne.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nVýhoda: pomáhá skrýt skutečnou IP před ostatními uzly.\n\nNevýhody: spojení a synchronizace mohou být pomalejší a spotřeba baterie a dat vyšší. Transakce zůstávají veřejné. Při chybě se přímé spojení nezapne.\n\nJsou potřeba uzly I2P.",
   "Responding addresses: {0} | Distinct nodes: {1} | No valid response: {2} | Checked addresses: {3}": "Odpovídající adresy: {0} | Různé uzly: {1} | Bez platné odpovědi: {2} | Ověřené adresy: {3}",
   "Node ID": "ID uzlu",
   "Direction": "Směr",
@@ -383,5 +380,6 @@
   "Blocks verified": "Ověřené bloky",
   "Node status": "Stav uzlu",
   "Stop mining before changing connection settings.": "Před změnou nastavení připojení zastavte těžbu.",
-  "Block download": "Stahování bloků"
+  "Block download": "Stahování bloků",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Obvykle je rychlejší a spotřebuje méně prostředků. Ostatní uzly vidí IP vašeho připojení."
 }

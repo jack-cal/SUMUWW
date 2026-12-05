@@ -1,4 +1,4 @@
-"""A late TCP peer must recover both sides of conflicting connection evidence."""
+"""A late TCP peer must recover successive finalized connections."""
 import asyncio
 import unittest
 from types import SimpleNamespace
@@ -14,7 +14,7 @@ class LinkTransportTests(unittest.IsolatedAsyncioTestCase):
         LinkUpgradeTests.setUpClass();fixture=LinkUpgradeTests();runtime=None
         try:
             fixture.setUp();parent,sig=fixture.selected_parent();pair=fixture.pair(parent,91)
-            proof=fixture.proof(pair,sig,locked=False)
+            proof=fixture.proof(pair,sig)
             runtime=LinkRuntime(SimpleNamespace(chain=fixture.chain,database=fixture.path,timeout=10,_sessions={}))
             runtime.publish=AsyncMock()
             for row in fixture.chain.connection.execute('SELECT hash FROM blocks'):
@@ -29,16 +29,18 @@ class LinkTransportTests(unittest.IsolatedAsyncioTestCase):
             if runtime:await runtime.close()
             fixture.doCleanups();LinkUpgradeTests.tearDownClass()
 
-    async def test_late_transitive_peer_recovers_conflicting_side_branch(self):
+    async def test_late_transitive_peer_recovers_finalized_connections(self):
         LinkUpgradeTests.setUpClass()
         fixture=LinkUpgradeTests()
         nodes=[]
         try:
             fixture.setUp()
             parent,sig=fixture.selected_parent()
-            left=fixture.pair(parent,31);right=fixture.pair(parent,32)
-            for pair in (left,right):
-                fixture.chain.boundary.add_proof(fixture.proof(pair,sig,locked=False))
+            first=fixture.pair(parent,31)
+            fixture.chain.boundary.add_proof(fixture.proof(first,sig))
+            parent,sig=fixture.selected_parent()
+            second=fixture.pair(parent,32)
+            fixture.chain.boundary.add_proof(fixture.proof(second,sig))
             expected=fixture.chain.tip_hash
             fixture.chain.close()
             for i in range(3):
@@ -57,9 +59,9 @@ class LinkTransportTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(expected,node.chain.tip_hash)
                 self.assertEqual(2,len(node.chain.boundary.all_proofs()),
                                  (node.boundary_runtime.last_error,node._last_error,len(node.boundary_runtime.deferred)))
-                self.assertEqual(1,node.chain.boundary.scores()[1])
-                self.assertEqual(0,node.chain.boundary.score(node.chain._path(expected)))
-                for block in (*left,*right):self.assertTrue(node.chain.has_block(block.block_hash()))
+                self.assertEqual(expected,node.chain.boundary.finality.current().target)
+                self.assertEqual(2,node.chain.boundary.score(node.chain._path(expected)))
+                for block in (*first,*second):self.assertTrue(node.chain.has_block(block.block_hash()))
         finally:
             for node in reversed(nodes):await node.stop()
             fixture.doCleanups()

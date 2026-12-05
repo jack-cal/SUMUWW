@@ -33,7 +33,9 @@ def run():
             return ready({'tip':'owned-tip','address':'owned-wallet','height':500,'transactions':rows[offset:offset+limit],'total':len(rows)})
     class Checks(unittest.TestCase):
         def setUp(self):
-            host._security['timeout']=300;host._service=Fake();host._batch['running']=False;host._session_opened()
+            host._service=Fake()
+            host._runtime_state='running'
+            host._security['timeout']=300;host._batch['running']=False;host._session_opened()
         def expire(self):host._security['activity']=time.monotonic()-301
         def test_idle_lock_once(self):
             self.expire();self.assertTrue(host._security_check()['key_locked']);host._security_check();self.assertEqual(1,host._service.locks)

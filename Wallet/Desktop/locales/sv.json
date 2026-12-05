@@ -34,8 +34,6 @@
   "Run": "Starta",
   "Restore": "Återställ",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nFördel: hjälper till att dölja din riktiga IP för andra noder.\n\nNackdelar: anslutning och synkronisering kan bli långsammare och batteri- och dataförbrukning öka. Transaktioner förblir offentliga. Vid fel förblir direktanslutning avstängd.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nFördel: hjälper till att dölja din riktiga IP för andra noder.\n\nNackdelar: anslutning och synkronisering kan bli långsammare och batteri- och dataförbrukning öka. Transaktioner förblir offentliga. Vid fel förblir direktanslutning avstängd.\n\nI2P-noder krävs.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Direktanslutning använder varken Tor eller I2P. Den är oftast snabbare och använder färre resurser. Andra noder kan se din anslutnings-IP.",
   "Language": "Språk",
   "Startup error": "Startfel",
   "The wallet could not start. Reopen the app.": "Plånboken kunde inte starta. Öppna appen igen.",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Ej uttagen belöning",
   "Reward not fully claimed": "Belöning delvis uttagen",
   "Confirm": "Bekräfta",
-  "Net amount": "Saldoförändring"
+  "Net amount": "Saldoförändring",
+  "Startup block download": "Blocknedladdning vid start",
+  "Opening local block data…": "Öppnar lokala blockdata…",
+  "Downloading block headers…": "Laddar ned blockhuvuden…",
+  "Downloading and verifying block data…": "Laddar ned och verifierar blockdata…",
+  "Block download complete": "Blocknedladdningen är klar",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "{0} block nedladdade · {1} MiB · {2} nya block verifierade",
+  "Node startup failed": "Nodstarten misslyckades",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Den är oftast snabbare och använder färre resurser. Andra noder kan se din anslutnings-IP."
 }

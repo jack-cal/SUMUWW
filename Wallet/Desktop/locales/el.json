@@ -34,8 +34,6 @@
   "Run": "Εκτέλεση",
   "Restore": "Επαναφορά",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nΠλεονέκτημα: βοηθά να κρύβεται η πραγματική IP σας από άλλους κόμβους.\n\nΜειονεκτήματα: η σύνδεση και ο συγχρονισμός μπορεί να επιβραδυνθούν, με αυξημένη χρήση μπαταρίας και δεδομένων. Οι συναλλαγές παραμένουν δημόσιες. Σε αποτυχία η άμεση σύνδεση παραμένει απενεργοποιημένη.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nΠλεονέκτημα: βοηθά να κρύβεται η πραγματική IP σας από άλλους κόμβους.\n\nΜειονεκτήματα: η σύνδεση και ο συγχρονισμός μπορεί να επιβραδυνθούν, με αυξημένη χρήση μπαταρίας και δεδομένων. Οι συναλλαγές παραμένουν δημόσιες. Σε αποτυχία η άμεση σύνδεση παραμένει απενεργοποιημένη.\n\nΑπαιτούνται κόμβοι I2P.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Η άμεση σύνδεση δεν χρησιμοποιεί Tor ή I2P. Συνήθως είναι ταχύτερη και χρησιμοποιεί λιγότερους πόρους. Άλλοι κόμβοι βλέπουν την IP της σύνδεσής σας.",
   "Language": "Γλώσσα",
   "Startup error": "Σφάλμα εκκίνησης",
   "The wallet could not start. Reopen the app.": "Το πορτοφόλι δεν μπόρεσε να ξεκινήσει. Ανοίξτε ξανά την εφαρμογή.",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Μη διεκδικημένη ανταμοιβή",
   "Reward not fully claimed": "Μερική διεκδίκηση ανταμοιβής",
   "Confirm": "Επιβεβαίωση",
-  "Net amount": "Μεταβολή υπολοίπου"
+  "Net amount": "Μεταβολή υπολοίπου",
+  "Startup block download": "Λήψη μπλοκ κατά την εκκίνηση",
+  "Opening local block data…": "Άνοιγμα τοπικών δεδομένων μπλοκ…",
+  "Downloading block headers…": "Λήψη κεφαλίδων μπλοκ…",
+  "Downloading and verifying block data…": "Λήψη και επαλήθευση δεδομένων μπλοκ…",
+  "Block download complete": "Η λήψη μπλοκ ολοκληρώθηκε",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "Λήφθηκαν {0} μπλοκ · {1} MiB · Επαληθεύτηκαν {2} νέα μπλοκ",
+  "Node startup failed": "Αποτυχία εκκίνησης κόμβου",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Συνήθως είναι ταχύτερη και χρησιμοποιεί λιγότερους πόρους. Άλλοι κόμβοι βλέπουν την IP της σύνδεσής σας."
 }

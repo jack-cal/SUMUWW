@@ -18,17 +18,19 @@ SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connectio
 
 | Component | Version | Download | Source |
 |---|---|---|---|
-| Windows full node, wallet and miner | 0.57.76 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206/SUMUWW-PC-0.57.76.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206/SUMUWW-Windows-Source-0.57.76.zip) |
-| Android full node, wallet and miner — new signing identity | 0.7.10 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261205/SUMUWW-Android-0.7.10.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261205/SUMUWW-Android-Source-0.7.10.zip) |
-| Windows ordinary wallet | 1.0.15 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Wallet-PC-1.0.15-Windows.zip) | [Source](Wallet/Desktop) |
-| Android ordinary wallet — new signing identity | 1.1.14 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Wallet-Android-1.1.14.apk) | [Source](Wallet/Source) |
+| Windows full node, wallet and miner | 0.57.77 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-PC-0.57.77.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Windows-Source-0.57.77.zip) |
+| Android full node, wallet and miner | 0.7.11 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Android-0.7.11.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Android-Source-0.7.11.zip) |
+| Windows ordinary wallet | 1.0.17 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Wallet-PC-1.0.17-Windows.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Wallet-PC-1.0.17-Source.zip) |
+| Android ordinary wallet | 1.1.15 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Wallet-Android-1.1.15.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Wallet-Android-1.1.15-Source.zip) |
 | Local block explorer | 0.4.11 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/explorer-v0.4.11) | [Source](Explorer/Source) |
 | P2P Full — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-full-v0.3.6) | [Source](P2P/Source) |
 | P2P Light — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-light-v0.3.6) | [Source](P2P/Source) |
 
-[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261206) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.5](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
+[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261206-network) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.5](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
 
 ## Latest changes
+
+- Removed I2P from the PC and Android applications and standalone wallets. Direct and Tor remain available. Existing I2P settings use Tor after the update.
 
 - The PC wallet now deducts the fee when you enter the entire available balance. Review the recipient amount, fee and total before confirming. [Transfer limits](PC/WALLET_GUIDE.md).
 

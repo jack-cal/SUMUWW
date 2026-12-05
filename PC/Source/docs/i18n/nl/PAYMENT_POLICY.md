@@ -18,4 +18,6 @@ Wallet-bestandsformaten, adressen en bestaande coins zijn niet gewijzigd. De bes
 
 <!-- /payment-policy-20261116 -->
 
-Na een geldig antwoord met de versiegegevens geeft de node de andere node tijd om een bevestiging te sturen. Als twee uitgaande verbindingen naar dezelfde node leiden, blijft er een route open totdat de synchronisatie via een van beide is voltooid. 
+Na een geldig antwoord met de versiegegevens geeft de node de andere node tijd om een bevestiging te sturen. Als twee uitgaande verbindingen naar dezelfde node leiden, blijft er een route open totdat de synchronisatie via een van beide is voltooid.
+
+Vul het volledige beschikbare saldo in. De pc-wallet trekt de kosten af en toont wat de ontvanger krijgt. Send → PQ staat per transactie maximaal 100.000 vB en 5.000 inputs toe.

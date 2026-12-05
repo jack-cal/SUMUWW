@@ -582,7 +582,7 @@ class MainActivity : Activity() {
 
     private fun choosePrivacy() {
         dialog = SumuwwVerticalCaptions.builder(this).setTitle(t("IP 보호", "IP protection"))
-            .setItems(arrayOf("Direct", "Tor", "I2P")) { _, index -> confirmPrivacy(arrayOf("direct", "tor", "i2p")[index]) }.create()
+            .setItems(arrayOf("Direct", "Tor")) { _, index -> confirmPrivacy(arrayOf("direct", "tor")[index]) }.create()
         dialog?.show()
     }
 
@@ -592,13 +592,11 @@ class MainActivity : Activity() {
         if (preferences.getBoolean(key, false)) { activate(); return }
         val ko = when(mode) {
             "tor" -> "장점: 상대 노드에게 실제 IP를 숨기는 데 도움이 됩니다.\n\n단점: 연결·동기화가 느려지고 배터리·데이터 사용이 늘 수 있습니다. 거래 기록은 공개됩니다. Tor 연결에 실패해도 일반 연결로 전환하지 않습니다."
-            "i2p" -> "장점: I2P 노드끼리 실제 IP 노출을 줄여줍니다.\n\n단점: I2P 피어가 필요합니다. 연결·동기화가 느려지고 배터리·데이터 사용이 늘 수 있습니다. 거래 기록은 공개됩니다. I2P 연결에 실패해도 일반 연결로 전환하지 않습니다."
-            else -> "Tor와 I2P를 사용하지 않습니다. 보통 연결이 빠르고 자원을 적게 쓰지만, 상대 노드에게 연결 IP가 보입니다."
+            else -> "보통 연결이 빠르고 자원을 적게 쓰지만, 상대 노드에게 연결 IP가 보입니다."
         }
         val en = when(mode) {
             "tor" -> "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled."
-            "i2p" -> "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled."
-            else -> "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP."
+            else -> "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP."
         }
         val hide = CheckBox(this).apply { text = t("다음부터 도움말을 보지 않겠습니다.", "Do not show this help again."); isChecked = false; setTextColor(ink) }
         val view = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16),0,dp(16),0); addView(hide) }

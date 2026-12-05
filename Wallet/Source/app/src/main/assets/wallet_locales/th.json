@@ -34,8 +34,6 @@
   "Run": "เริ่มใช้งาน",
   "Restore": "คืนค่า",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nข้อดี: ช่วยซ่อน IP จริงของคุณจากโหนดอื่น\n\nข้อเสีย: การเชื่อมต่อและซิงค์อาจช้าลง และใช้แบตเตอรี่กับข้อมูลเพิ่มขึ้น บันทึกธุรกรรมยังเป็นสาธารณะ หากเชื่อมต่อล้มเหลวจะไม่เปลี่ยนเป็นการเชื่อมต่อโดยตรง",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nข้อดี: ช่วยซ่อน IP จริงของคุณจากโหนดอื่น\n\nข้อเสีย: การเชื่อมต่อและซิงค์อาจช้าลง และใช้แบตเตอรี่กับข้อมูลเพิ่มขึ้น บันทึกธุรกรรมยังเป็นสาธารณะ หากเชื่อมต่อล้มเหลวจะไม่เปลี่ยนเป็นการเชื่อมต่อโดยตรง\n\nต้องมีโหนด I2P",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "การเชื่อมต่อโดยตรงไม่ใช้ Tor หรือ I2P โดยทั่วไปเชื่อมต่อเร็วกว่าและใช้ทรัพยากรน้อยกว่า โหนดอื่นจะเห็น IP การเชื่อมต่อของคุณ",
   "Language": "ภาษา",
   "Startup error": "เกิดข้อผิดพลาดในการเริ่มต้น",
   "The wallet could not start. Reopen the app.": "กระเป๋าเงินสตาร์ทไม่ได้ เปิดแอปอีกครั้ง",
@@ -134,5 +132,6 @@
   "Issuance limit (block)": "เพดานการออกเหรียญของบล็อก",
   "Available fees (block)": "ค่าธรรมเนียมที่รับได้ของบล็อก",
   "Unclaimed reward": "รางวัลที่ไม่ได้รับ",
-  "Reward not fully claimed": "รับรางวัลเพียงบางส่วน"
+  "Reward not fully claimed": "รับรางวัลเพียงบางส่วน",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "โดยทั่วไปเชื่อมต่อเร็วกว่าและใช้ทรัพยากรน้อยกว่า โหนดอื่นจะเห็น IP การเชื่อมต่อของคุณ"
 }

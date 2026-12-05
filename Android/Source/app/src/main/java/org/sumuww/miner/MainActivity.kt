@@ -19,7 +19,9 @@ class MainActivity:Activity(){
  private val transfers=Executors.newSingleThreadExecutor()
  private val main=Handler(Looper.getMainLooper())
  private var error:String?=null
- private val updates by lazy{SumuwwUpdates(this){page==14&&polling&&SumuwwConsent.accepted(this)}}
+ private val updates:SumuwwUpdates by lazy{
+  SumuwwUpdates(this,{page==14&&polling&&SumuwwConsent.accepted(this)},{if(page==14&&polling)render()})
+ }
  private val backPages=java.util.ArrayDeque<Int>()
  private var page=0
   set(value){if(field!=value){error=null;};field=value}
@@ -63,7 +65,7 @@ class MainActivity:Activity(){
   if(SumuwwConsent.accepted(this))bootRuntime()
 
  }
- override fun onResume(){super.onResume();if(!SumuwwConsent.accepted(this)){polling=false;render();return};bootRuntime();polling=true;checkStatusFreshness();render();main.removeCallbacks(freshness);main.postDelayed(freshness,1000);if(!controls.isShutdown)controls.execute{try{PcRuntime.setForeground(true)}catch(_:Exception){}};main.removeCallbacks(poll);main.postDelayed(poll,1000)}
+ override fun onResume(){super.onResume();if(!SumuwwConsent.accepted(this)){polling=false;render();return};bootRuntime();polling=true;updates.resume();checkStatusFreshness();render();main.removeCallbacks(freshness);main.postDelayed(freshness,1000);if(!controls.isShutdown)controls.execute{try{PcRuntime.setForeground(true)}catch(_:Exception){}};main.removeCallbacks(poll);main.postDelayed(poll,1000)}
  override fun dispatchTouchEvent(event:MotionEvent):Boolean{
   if(event.actionMasked==MotionEvent.ACTION_DOWN){touching=true
    val now=SystemClock.elapsedRealtime()
@@ -71,7 +73,7 @@ class MainActivity:Activity(){
   }
   return try{super.dispatchTouchEvent(event)}finally{if(event.actionMasked==MotionEvent.ACTION_UP||event.actionMasked==MotionEvent.ACTION_CANCEL)touching=false}
  }
- override fun onPause(){privacyDialog?.dismiss();privacyDialog=null;updates.cancel();captureDrafts();error=null;touching=false;epoch++;polling=false;if(!controls.isShutdown)controls.execute{try{PcRuntime.setForeground(false)}catch(_:Exception){}};main.removeCallbacks(poll);main.removeCallbacks(freshness);sensitive.toList().forEach{it.dismiss()};sensitive.clear();super.onPause()}
+ override fun onPause(){privacyDialog?.dismiss();privacyDialog=null;updates.pause();captureDrafts();error=null;touching=false;epoch++;polling=false;if(!controls.isShutdown)controls.execute{try{PcRuntime.setForeground(false)}catch(_:Exception){}};main.removeCallbacks(poll);main.removeCallbacks(freshness);sensitive.toList().forEach{it.dismiss()};sensitive.clear();super.onPause()}
  override fun onDestroy(){updates.close();polling=false;main.removeCallbacksAndMessages(null);worker.shutdown();controls.shutdown();transfers.shutdown();super.onDestroy()}
  override fun onSaveInstanceState(saved:Bundle){captureDrafts();saved.putInt("page",page);saved.putIntArray("backPages",backPages.toIntArray());saved.putString("target",target);saved.putString("recipient",recipient);saved.putString("quantity",quantity);saved.putBoolean("manualFee",manualFee);saved.putInt("feeMode",feeMode);saved.putString("feeDraft",feeDraft);saved.putInt("offset",offset);saved.putString("filter",filter);saved.putString("search",search);saved.putInt("blocksOffset",blocksOffset);saved.putString("blocksSearch",blocksSearch);super.onSaveInstanceState(saved)}
  private fun navigate(next:Int){
@@ -109,7 +111,7 @@ class MainActivity:Activity(){
   val palette=SumuwwThemeCalendar.resolve(prefs.getString("palette","default"))
   screens.render(SumuwwScreens.Model(page,state,history,offset,filter,cpu,
    state?.optJSONObject("mobile_batch")?.optDouble("elapsed_seconds",0.0)?.toLong()?.let{seconds->"%02d:%02d:%02d".format(seconds/3600,seconds/60%60,seconds%60)}?:"00:00:00",
-   if(page==12)target else appliedTarget,recipient,quantity,error,false,dark(),palette,mode(),UiLanguage.languages[UiLanguage.code(this)]?:"English",manualFee,feeDraft,search,pollError,blocks,blocksSearch,feeMode))
+   if(page==12)target else appliedTarget,recipient,quantity,error,false,dark(),palette,mode(),UiLanguage.languages[UiLanguage.code(this)]?:"English",manualFee,feeDraft,search,pollError,blocks,blocksSearch,feeMode,updates.available))
   window.statusBarColor=SumuwwTheme.background(palette,dark());window.navigationBarColor=SumuwwTheme.background(palette,dark())
   if(Build.VERSION.SDK_INT>=30){
    val mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
@@ -131,7 +133,7 @@ class MainActivity:Activity(){
   if(consentOverlay!=null)return
   consentOverlay=sumuwwConsentView(this,SumuwwThemeCalendar.resolve(prefs.getString("palette","default")),dark(),managing,withdrawing,
    {
-    if(!withdrawing){SumuwwConsent.accept(this);closeConsent();render();bootRuntime();polling=true;main.removeCallbacks(poll);main.postDelayed(poll,1000)}
+    if(!withdrawing){SumuwwConsent.accept(this);closeConsent();render();bootRuntime();polling=true;updates.resume();main.removeCallbacks(poll);main.postDelayed(poll,1000)}
    },{
     SumuwwVerticalCaptions.builder(this).setTitle(SumuwwConsent.text(this,"revoke"))
      .setMessage(SumuwwConsent.text(this,"revokeBody"))
@@ -145,7 +147,7 @@ class MainActivity:Activity(){
   consentOverlay?.requestApplyInsets()
  }
  private fun withdrawConsent(){
-  withdrawing=true;SumuwwConsent.revoke(this);epoch++;polling=false;main.removeCallbacks(poll)
+  withdrawing=true;SumuwwConsent.revoke(this);epoch++;polling=false;updates.pause();main.removeCallbacks(poll)
   sensitive.toList().forEach{it.dismiss()};sensitive.clear()
   closeConsent();showConsent(false)
   controls.execute{
@@ -196,12 +198,12 @@ class MainActivity:Activity(){
  }
  private fun confirmPrivacy(mode:String){
   val key="privacy-help-hidden-$mode"
-  fun activate(){call("configure_privacy",mode,if(mode=="i2p")"7656" else "9050")}
+  fun activate(){call("configure_privacy",mode,"9050")}
   if(prefs.getBoolean(key,false)){activate();return}
   val hide=CheckBox(this).apply{text=tr("다음부터 도움말을 보지 않겠습니다.");isChecked=false;SumuwwVerticalCaptions.watch(this)}
   val padding=(16*resources.displayMetrics.density).toInt()
   val view=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(padding,0,padding,0);addView(hide)}
-  val notice=when(mode){"tor"->"Tor 사용 안내";"i2p"->"I2P 사용 안내";else->"일반 연결 안내"}
+  val notice=when(mode){"tor"->"Tor 사용 안내";else->"일반 연결 안내"}
   privacyDialog=SumuwwVerticalCaptions.builder(this).setTitle(tr("IP 보호")+" · "+mode.uppercase()).setMessage(tr(notice)).setView(view)
    .setNegativeButton(tr("취소"),null).setPositiveButton(tr("실행")){_,_->
     prefs.edit().putBoolean(key,hide.isChecked).apply();activate()
@@ -232,10 +234,9 @@ class MainActivity:Activity(){
   "send"->{recipient=b;quantity=c;prepare(b,c)}
   "walletManager"->walletMenu();"recoveryWords"->password("복구 단어 보기"){password->val owner=epoch;worker.execute{try{val words=PcRuntime.call("recovery_phrase",password);postUi{if(polling&&epoch==owner)secret(words)}}catch(e:Exception){fail(e)}}}
   "copyAddress"->{if(address().isNotBlank())(getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("SMW",address()))}
-  "copyI2p"->{val host=state?.optJSONObject("connection")?.optJSONObject("privacy")?.optString("i2p_address")?:"";if(host.isNotBlank()&&host!="null")(getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("I2P",host+":18444"))}
   "shareAddress"->{if(address().isNotBlank())startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_TEXT,address())},tr("공유하기")))}
   "refresh"->call("status");"peer"->input("피어 추가"){call("add_peer",it)}
-  "privacy"->SumuwwVerticalCaptions.builder(this).setTitle(tr("IP 보호")).setItems(arrayOf("Direct","Tor","I2P")){_,i->confirmPrivacy(arrayOf("direct","tor","i2p")[i])}.show()
+  "privacy"->SumuwwVerticalCaptions.builder(this).setTitle(tr("IP 보호")).setItems(arrayOf("Direct","Tor")){_,i->confirmPrivacy(arrayOf("direct","tor")[i])}.show()
   "stats"->SumuwwVerticalCaptions.builder(this).setTitle(tr("상세 통계")).setMessage(JSONObject().put("node",state?.optJSONObject("node")).put("mining",state?.optJSONObject("mining")).put("mobile_mining",state?.optJSONObject("mobile_mining")).put("batch",state?.optJSONObject("mobile_batch")).toString(2)).setPositiveButton(tr("닫기"),null).show()
   "nodeSettings"->{navigate(9);render()};"help"->{navigate(7);render()};"palette"->{navigate(8);render()}
   "selectPalette"->{prefs.edit().putString("palette",b).apply();render()}
@@ -272,11 +273,11 @@ class MainActivity:Activity(){
  private fun password(label:String,done:(String)->Unit)=input(label,true,done=done)
  private fun walletMenu(){
   if(state?.optJSONObject("mobile_batch")?.optBoolean("running")==true)return
-  val choices=arrayOf("지갑 열기","시드 지갑","새 지갑","복구 단어로 복구","지갑 잠금")
+  val choices=arrayOf("지갑 열기","시드 지갑","새 지갑","복구 단어로 복구","지갑 잠금","전송 → PQ","wallet.json","wallet-pq.json")
   fun unlocked()=state?.optJSONObject("wallet")?.optBoolean("unlocked")==true&&state?.optJSONObject("security")?.optBoolean("locked")!=true
-  val adapter=object:android.widget.ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,choices.map{tr(it)}){
+  val adapter=object:android.widget.ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,choices.map{if(it=="전송 → PQ")tr("전송")+" → PQ" else tr(it)}){
    override fun areAllItemsEnabled()=false
-   override fun isEnabled(position:Int)=if(unlocked())position==4 else position!=4
+   override fun isEnabled(position:Int)=if(unlocked())position in listOf(4,5) else position!=4&&position!=5
    override fun getView(position:Int,convertView:android.view.View?,parent:android.view.ViewGroup):android.view.View=super.getView(position,convertView,parent).apply{isEnabled=isEnabled(position);alpha=if(isEnabled)1f else .4f}
   }
   SumuwwVerticalCaptions.builder(this).setTitle(tr("지갑 관리")).setAdapter(adapter){_,i->if(!adapter.isEnabled(i)||state?.optJSONObject("mobile_batch")?.optBoolean("running")==true)return@setAdapter;when(i){
@@ -284,15 +285,18 @@ class MainActivity:Activity(){
    1,2->{val method=if(i==1)"create_seed_wallet" else "create_wallet";password("지갑 비밀번호"){first->password("비밀번호 확인"){second->if(first!=second){error=tr("비밀번호가 일치하지 않습니다");render()}else{val owner=epoch;worker.execute{try{PcRuntime.call(method,first);val words=if(i==1)PcRuntime.call("recovery_phrase",first) else null;val next=JSONObject(PcRuntime.call("status"));postUi{accept(next);if(words!=null&&polling&&epoch==owner)secret(words)}}catch(e:Exception){fail(e)}}}}}}
    3->password("지갑 비밀번호"){pass->input("24개 복구 단어",true){words->call("recover_seed_wallet",pass,words)}}
    4->call("lock_wallet")
+   5->password("지갑 비밀번호"){prepare("","",it)}
+   6->password("지갑 비밀번호"){call("open_original_wallet",it)}
+   7->password("지갑 비밀번호"){call("open_pq_wallet",it)}
   }}.show()
  }
  private fun secret(words:String){if(!polling||isDestroyed)return;val text=TextView(this).apply{text=words;textSize=18f;setPadding(32,32,32,32);isSaveEnabled=false};val dialog=SumuwwVerticalCaptions.builder(this).setTitle(tr("24개 복구 단어")).setView(ScrollView(this).apply{addView(text)}).setPositiveButton(tr("확인"),null).create();dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE);sensitive.add(dialog);val expire=Runnable{if(dialog.isShowing)dialog.dismiss()};dialog.setOnDismissListener{text.text="";sensitive.remove(dialog);main.removeCallbacks(expire)};dialog.show();main.postDelayed(expire,prefs.getInt("auto-lock-seconds",300)*1000L)}
- private fun prepare(to:String,amount:String){
-  if(state?.optJSONObject("security")?.optBoolean("locked")==true){password("지갑 비밀번호"){pass->controls.execute{try{val next=JSONObject(PcRuntime.call("unlock_spending",pass));postUi{accept(next);prepare(to,amount)}}catch(e:Exception){fail(e)}}};return}
+ private fun prepare(to:String,amount:String,migrationPassword:String?=null){
+  if(state?.optJSONObject("security")?.optBoolean("locked")==true){password("지갑 비밀번호"){pass->controls.execute{try{val next=JSONObject(PcRuntime.call("unlock_spending",pass));postUi{accept(next);prepare(to,amount,migrationPassword)}}catch(e:Exception){fail(e)}}};return}
 
   if(preparing||transfers.isShutdown)return
   val fee=if(manualFee)"rate:"+feeDraft.trim() else "auto:"+listOf("slow","normal","fast")[feeMode]
-  if(to.isBlank()||amount.isBlank()||(manualFee&&feeDraft.isBlank())){
+  if(migrationPassword==null&&(to.isBlank()||amount.isBlank()||(manualFee&&feeDraft.isBlank()))){
    error=tr("받는 주소, 수량과 직접 설정한 수수료를 입력하세요.");render();return
   }
   preparing=true;val owner=epoch
@@ -305,11 +309,11 @@ class MainActivity:Activity(){
   val send=dialog.getButton(AlertDialog.BUTTON_POSITIVE);send.isEnabled=false
   send.setOnClickListener{val id=quoteId?:return@setOnClickListener;send.isEnabled=false;dialog.dismiss();submitPayment(id)}
   transfers.execute{try{
-   val quote=JSONObject(PcRuntime.call("prepare_payment",to,amount,fee))
+   val quote=JSONObject(if(migrationPassword==null)PcRuntime.call("prepare_payment",to,amount,fee) else PcRuntime.call("prepare_migration",migrationPassword))
    postUi{
     if(!polling||epoch!=owner||!dialog.isShowing)return@postUi
     quoteId=quote.getString("quote_id")
-    dialog.setMessage("$to\n${quote.optString("amount_smw")} SMW\n${tr("수수료")}: ${quote.optString("fee_smw")} SMW\n${tr("합계")}: ${quote.optString("total_smw")} SMW")
+    dialog.setMessage("${quote.optString("address",to)}\n${quote.optString("amount_smw")} SMW\n${tr("수수료")}: ${quote.optString("fee_smw")} SMW\n${tr("합계")}: ${quote.optString("total_smw")} SMW")
     send.isEnabled=true
    }
   }catch(e:Exception){postUi{if(dialog.isShowing&&epoch==owner){dialog.setMessage(e.message?:e.javaClass.simpleName);dialog.getButton(AlertDialog.BUTTON_NEGATIVE).text=tr("닫기")}}}}

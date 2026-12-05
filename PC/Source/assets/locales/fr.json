@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "Protection IP",
   "Local router port": "Port du routeur local",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor et I2P sont facultatifs et intégrés à SUMUWW. Seul le routeur choisi fonctionne ; Direct n’en lance aucun. Aucune installation séparée ni configuration de port n’est nécessaire. En cas d’échec, aucune connexion directe n’est utilisée. I2P nécessite des pairs b32.i2p.",
   "Every block": "Chaque bloc",
   "ASERT from block {0:,}": "ASERT à partir du bloc {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 à partir du bloc {0:,}",
   "Run": "Exécuter",
   "Do not show this help again.": "Ne plus afficher cette aide.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "La connexion directe n’utilise ni Tor ni I2P. Elle est généralement plus rapide et consomme moins de ressources. Les autres pairs voient votre IP de connexion.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nAvantage : aide à masquer votre véritable IP aux autres pairs.\n\nInconvénients : la connexion et la synchronisation peuvent ralentir, et la consommation de batterie et de données augmenter. Les transactions restent publiques. En cas d’échec, la connexion directe reste désactivée.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nAvantage : aide à masquer votre véritable IP aux autres pairs.\n\nInconvénients : la connexion et la synchronisation peuvent ralentir, et la consommation de batterie et de données augmenter. Les transactions restent publiques. En cas d’échec, la connexion directe reste désactivée.\n\nDes pairs I2P sont nécessaires.",
   "Responding addresses: {0} | Distinct nodes: {1} | No valid response: {2} | Checked addresses: {3}": "Adresses répondantes: {0} | Nœuds distincts: {1} | Sans réponse valide: {2} | Adresses vérifiées: {3}",
   "Node ID": "Identifiant du nœud",
   "Direction": "Direction",
@@ -383,5 +380,6 @@
   "Blocks verified": "Blocs vérifiés",
   "Node status": "État du nœud",
   "Stop mining before changing connection settings.": "Arrêtez le minage avant de modifier les paramètres de connexion.",
-  "Block download": "Téléchargement des blocs"
+  "Block download": "Téléchargement des blocs",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Elle est généralement plus rapide et consomme moins de ressources. Les autres pairs voient votre IP de connexion."
 }

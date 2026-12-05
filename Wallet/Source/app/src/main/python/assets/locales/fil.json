@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "Proteksyon ng IP",
   "Local router port": "Port ng lokal na router",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Opsyonal at kasama sa SUMUWW ang Tor at I2P. Ang pinili lang ang tatakbo; wala sa dalawa ang tatakbo sa Direct. Hindi kailangan ng hiwalay na install o port setting. Hindi lilipat sa Direct kapag pumalya ang pribadong koneksyon. Kailangan ng I2P ng mga b32.i2p node.",
   "Every block": "Bawat block",
   "ASERT from block {0:,}": "ASERT mula sa block {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 mula sa block {0:,}",
   "Run": "Patakbuhin",
   "Do not show this help again.": "Huwag nang ipakita ang tulong na ito.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Hindi gumagamit ng Tor o I2P ang direktang koneksyon. Karaniwan itong mas mabilis at mas kaunti ang gamit na resources. Makikita ng ibang node ang IP ng koneksyon mo.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nBentahe: nakatutulong na itago ang tunay mong IP sa ibang node.\n\nKahinaan: maaaring bumagal ang koneksyon at pag-sync, at tumaas ang paggamit ng baterya at data. Pampubliko pa rin ang mga transaksyon. Kapag pumalya, mananatiling naka-off ang direktang koneksyon.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nBentahe: nakatutulong na itago ang tunay mong IP sa ibang node.\n\nKahinaan: maaaring bumagal ang koneksyon at pag-sync, at tumaas ang paggamit ng baterya at data. Pampubliko pa rin ang mga transaksyon. Kapag pumalya, mananatiling naka-off ang direktang koneksyon.\n\nKailangan ng mga I2P node.",
   "Fee rate (yugeon/vB)": "Rate ng bayad (yugeon/vB)",
   "Slow": "Mabagal",
   "Normal": "Karaniwan",
@@ -301,5 +298,6 @@
   "Issuance limit (block)": "Limitasyon ng paglabas sa block",
   "Available fees (block)": "Makukuhang bayarin ng block",
   "Unclaimed reward": "Hindi nakuhang gantimpala",
-  "Reward not fully claimed": "Bahagi lamang ng gantimpala ang kinuha"
+  "Reward not fully claimed": "Bahagi lamang ng gantimpala ang kinuha",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Karaniwan itong mas mabilis at mas kaunti ang gamit na resources. Makikita ng ibang node ang IP ng koneksyon mo."
 }

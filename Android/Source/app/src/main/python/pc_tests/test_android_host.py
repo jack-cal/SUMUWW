@@ -1,5 +1,5 @@
 """New host lifecycle failure/race tests. No real wallet or public network."""
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 import json
 import threading
 import time
@@ -25,7 +25,9 @@ class FakeService:
         if self.fail_close:return done(error=OSError('Owned close failure'))
         self.closed=True;self.cancel_mining();return done({})
     def status(self):return done({'node':{'height':0,'running':not self.closed,'peers':0},'wallet':None})
-    def mine_one(self):
+    def mine_one(self, *, wait_for_sync):
+        if not wait_for_sync:
+            raise AssertionError('Mobile mining must wait for chain synchronization')
         future=Future()
         with self.lock:self.pending.append(future)
         return future
@@ -63,6 +65,24 @@ class HostLifecycleTests(unittest.TestCase):
         self.assertEqual(result['runtime_state'],'stopped')
         self.assertFalse(result['node']['mining_ready'])
         self.assertEqual(result['node']['peers'],0)
+
+    def test_pending_status_read_does_not_delay_shutdown(self):
+        service = self.attach()
+        queued = threading.Event()
+        response = Future()
+
+        def status():
+            queued.set()
+            return response
+
+        with patch.object(service, 'status', side_effect=status), ThreadPoolExecutor(max_workers=2) as pool:
+            polling = pool.submit(host.status)
+            try:
+                self.assertTrue(queued.wait(5))
+                pool.submit(host.stop).result(5)
+            finally:
+                response.set_exception(host.AppServiceError('Service is stopping'))
+            self.assertEqual(json.loads(polling.result(5))['runtime_state'], 'stopped')
     def test_failed_start_cleans_actor_before_retry(self):
         failed=FakeService();failed.fail_start=True;healthy=FakeService()
         with patch.object(host,'AppService',side_effect=[failed,healthy]):
@@ -84,6 +104,39 @@ class HostLifecycleTests(unittest.TestCase):
         service=self.attach();host.mine_blocks('2');self.wait_pending(service)
         with self.assertRaises(RuntimeError):host.mine_blocks('1')
         host.stop_mining();self.assertFalse(host._worker.is_alive())
+
+    def test_status_poll_during_notification_shutdown_returns_stopped_snapshot(self):
+        service = self.attach()
+        closing = threading.Event()
+        started_poll = threading.Event()
+        finish = threading.Event()
+        original_stop = service.stop
+
+        def stop():
+            closing.set()
+            if not finish.wait(5):
+                raise AssertionError('Shutdown fixture timed out')
+            return original_stop()
+
+        def poll():
+            started_poll.set()
+            return host.status()
+
+        with patch.object(service, 'stop', side_effect=stop), \
+             patch.object(service, 'status', side_effect=AssertionError('Actor is closing')), \
+             ThreadPoolExecutor(max_workers=2) as pool:
+            stopping = pool.submit(host.stop)
+            try:
+                self.assertTrue(closing.wait(5))
+                polling = pool.submit(poll)
+                self.assertTrue(started_poll.wait(5))
+            finally:
+                finish.set()
+            stopping.result(5)
+            result = json.loads(polling.result(5))
+        self.assertEqual(result['runtime_state'], 'stopped')
+        self.assertFalse(result['node']['running'])
+        self.assertFalse(result['node']['mining_ready'])
     def test_stop_and_restart_cannot_share_cancel_event(self):
         service=self.attach();host.mine_blocks('2');self.wait_pending(service)
         service.gate=threading.Event()

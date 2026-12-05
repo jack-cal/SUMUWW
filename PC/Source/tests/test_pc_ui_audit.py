@@ -12,7 +12,7 @@ from sumuww.profiles import REGTEST
 from sumuww.i18n import Translator,set_translator,tr
 
 PASSWORD='temporary-ui-test-password'
-class PcControlIntegrationTests(unittest.TestCase):
+class PcControlFixture:
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory(prefix='sumuww-ui-audit-');self.folder=Path(self.temp.name)
   self.root=tk.Tk();self.root.withdraw()
@@ -51,6 +51,8 @@ class PcControlIntegrationTests(unittest.TestCase):
      if isinstance(w,tk.Toplevel) and w.winfo_exists():w.destroy()
   self.root.after(20,run);self.app.hardware_button.invoke()
   self.assertFalse(errors,errors);self.assertFalse(self.app._dialog_open)
+
+class PcControlIntegrationTests(PcControlFixture, unittest.TestCase):
  def test_hardware_cancel_and_apply_failure_are_visible_and_controls_recover(self):
   def cancel(dialog):
    self.assertTrue(self.app._dialog_open)

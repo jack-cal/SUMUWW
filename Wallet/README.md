@@ -6,8 +6,8 @@ Update every validating full node and ordinary wallet before **block 9,600**. Th
 
 | Platform | Version | Download | Source |
 |---|---|---|---|
-| Windows | 1.0.15 | [Windows ZIP](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Wallet-PC-1.0.15-Windows.zip) | [Desktop source](Desktop) |
-| Android | 1.1.14 | [Signed APK](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Wallet-Android-1.1.14.apk) | [Android source](Source) |
+| Windows | 1.0.17 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Wallet-PC-1.0.17-Windows.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Wallet-PC-1.0.17-Source.zip) |
+| Android | 1.1.15 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Wallet-Android-1.1.15.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Wallet-Android-1.1.15-Source.zip) |
 
 Receive, send, review transactions, back up and restore existing encrypted wallets.
 34 offline UI languages remain available.

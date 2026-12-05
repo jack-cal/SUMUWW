@@ -12,6 +12,9 @@ Minsan lang pinipili ng wallet ang mga input at output, at ang mismong planong i
 
 Sa karaniwang P2WPKH na bayad, gumagawa ang wallet ng low-R at low-S na pirmang hindi hihigit sa 71 byte, kasama ang SIGHASH_ALL byte. Patakaran ito sa pagpirma at pagtantiya ng laki, hindi bagong limitasyon ng consensus para sa ibang wastong pirma. Maaaring mas maliit ang aktuwal na virtual na laki kapag mas maikli ang pirma. 
 
+
+
+
 ## Pagiging tugma ng pirma sa Android
 
 Hindi nagbago ang format ng wallet file, mga address, at umiiral na mga coin. Maibabalik ang dating naka-encrypt na backup sa bagong app upang magamit pa rin ang parehong wallet. Bagong release signing key ang ginagamit ng Android node 0.6.103 at wallet 1.1.13. Hindi nila mapapalitan ang naka-install na app na nilagdaan gamit ang ibang key. Panatilihin ang lumang app at datos nito hangga’t walang naka-encrypt na backup ng wallet at gumaganang paraan ng pagbawi. Huwag alisin ang lumang app para lamang piliting mai-install ang update.

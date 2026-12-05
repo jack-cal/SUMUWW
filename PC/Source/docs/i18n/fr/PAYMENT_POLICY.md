@@ -18,4 +18,6 @@ Le format des fichiers du portefeuille, les adresses et les pièces existantes n
 
 <!-- /payment-policy-20261116 -->
 
-Après une réponse de version valide, le nœud laisse au pair le temps d’envoyer son accusé de réception. Si deux connexions sortantes mènent au même nœud, il conserve un chemin disponible jusqu’à la synchronisation. 
+Après une réponse de version valide, le nœud laisse au pair le temps d’envoyer son accusé de réception. Si deux connexions sortantes mènent au même nœud, il conserve un chemin disponible jusqu’à la synchronisation.
+
+Si vous saisissez la totalité du solde disponible, le portefeuille sur ordinateur déduit les frais et affiche le montant que recevra le destinataire. Send → PQ accepte au maximum 100 000 vB et 5 000 entrées par transaction.

@@ -11,6 +11,7 @@ import sys
 import webbrowser
 from concurrent.futures import Future
 from pathlib import Path
+from .desktop_paint import batched_paint
 from .windows_tk import prepare_tk
 prepare_tk()
 import tkinter as tk
@@ -24,7 +25,6 @@ from .vertical_text import (VerticalLabel, VerticalButton, VerticalCheckbutton,
 from .i18n import (LANGUAGES, LocalizedText, Translator, get_translator,
                    load_language, save_language, set_translator, tr)
 from .startup_download import StartupDownloadPanel
-from .desktop_paint import batched_paint
 
 
 def _font_family(language=None):
@@ -206,8 +206,8 @@ class _RecoveryPhraseDialog(simpledialog.Dialog):
         from .hd import mnemonic_to_entropy
         phrase = self.phrase_text.get('1.0', 'end-1c')
         try:
-            if len(phrase) > 1024 or len(phrase.split()) != 24:
-                raise ValueError('Invalid recovery phrase')
+            from sumuww_pq.app_wallet import recovery_words
+            _,phrase=recovery_words(phrase)
             if len(mnemonic_to_entropy(phrase)) != 32:
                 raise ValueError('Invalid recovery phrase')
         except ValueError:
@@ -234,23 +234,30 @@ class _RecoveryPhraseDialog(simpledialog.Dialog):
 
 
 def _settings_form(master):
-    if get_translator().language != 'mn-Mong':
-        return master
-
-    # Vertical captions can make a form taller than the screen. Keep the
-    # dialog's action buttons outside the scrollable fields.
-    canvas = tk.Canvas(master, highlightthickness=0,
-                       width=min(640, master.winfo_screenwidth() - 100),
-                       height=min(500, max(200, master.winfo_screenheight() - 320)))
+    # Size the fields to their content, leaving the action row visible on small displays.
+    owner = master.winfo_toplevel().master
+    width_limit = max(220, min(owner.winfo_width(), master.winfo_screenwidth()) - 64)
+    height_limit = max(180, min(owner.winfo_height(), master.winfo_screenheight()) - 150)
+    canvas = tk.Canvas(master, highlightthickness=0, width=1, height=1)
     vertical = ttk.Scrollbar(master, orient='vertical', command=canvas.yview)
     horizontal = ttk.Scrollbar(master, orient='horizontal', command=canvas.xview)
     canvas.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
     canvas.grid(row=0, column=0, sticky='nsew')
-    vertical.grid(row=0, column=1, sticky='ns')
-    horizontal.grid(row=1, column=0, sticky='ew')
     form = ttk.Frame(canvas)
     canvas.create_window(0, 0, anchor='nw', window=form)
-    form.bind('<Configure>', lambda event: canvas.configure(scrollregion=canvas.bbox('all')))
+    def fit(event):
+        width, height = event.width, event.height
+        canvas.configure(width=min(width, width_limit), height=min(height, height_limit),
+                         scrollregion=(0, 0, width, height))
+        if height > height_limit:
+            vertical.grid(row=0, column=1, sticky='ns')
+        else:
+            vertical.grid_remove()
+        if width > width_limit:
+            horizontal.grid(row=1, column=0, sticky='ew')
+        else:
+            horizontal.grid_remove()
+    form.bind('<Configure>', fit)
     return form
 
 
@@ -331,13 +338,9 @@ class _PrivacyDialog(simpledialog.Dialog):
     def body(self, master):
         master = _settings_form(master)
         self.mode = tk.StringVar(master, value=self.options.get('mode', 'direct'))
-        picker = ttk.Combobox(master, textvariable=self.mode, values=('direct', 'tor', 'i2p'), state='readonly')
+        picker = ttk.Combobox(master, textvariable=self.mode, values=('direct', 'tor'), state='readonly')
         picker.pack(fill='x')
         picker.bind('<<ComboboxSelected>>', lambda _: self.ok())
-        if self.options.get('i2p_address'):
-            _label(master, text='I2P').pack(anchor='w')
-            address = tk.StringVar(master, value=self.options['i2p_address']+':18444')
-            ttk.Entry(master, textvariable=address, state='readonly', width=65).pack(fill='x')
 
     def buttonbox(self):
         box = ttk.Frame(self, padding=10)
@@ -366,8 +369,8 @@ class _PrivacyHelpDialog(simpledialog.Dialog):
         super().__init__(parent, tr('IP protection')+' · '+mode.upper())
 
     def body(self, master):
-        from .privacy import NOTICE_DIRECT, NOTICE_TOR, NOTICE_I2P
-        key = {'direct': NOTICE_DIRECT, 'tor': NOTICE_TOR, 'i2p': NOTICE_I2P}[self.mode]
+        from .privacy import NOTICE_DIRECT, NOTICE_TOR
+        key = {'direct': NOTICE_DIRECT, 'tor': NOTICE_TOR}[self.mode]
         _label(master, text=tr(key), wraplength=500, justify='left').pack(fill='x', pady=14)
         self.hide_help = tk.BooleanVar(master, value=False)
         _checkbutton(master, text=tr('Do not show this help again.'), variable=self.hide_help).pack(anchor='w', pady=(0, 10))
@@ -736,6 +739,8 @@ class SumuwwApp:
         self._history_dialog = None
         self._blocks_dialog = None
         self._update_dialog = None
+        self._update_available = False
+        self._update_inflight = False
         self._connection_snapshot = None
         self._rpc_snapshot = None
         self._wallet = None
@@ -753,6 +758,7 @@ class SumuwwApp:
         self.root.after(40, self._pump)
         self.root.after(10, self._start)
         self.root.after(1000, self._poll_status)
+        self.root.after(1500, self._poll_updates)
 
     def _build(self):
         self.root.title(tr('SUMUWW'))
@@ -920,9 +926,10 @@ class SumuwwApp:
         self.seed_create_button = _button(controls, text=tr('Seed wallet'), command=self._create_seed_wallet)
         self.seed_show_button = _button(controls, text=tr('Recovery phrase'), command=self._show_seed_wallet)
         self.seed_recover_button = _button(controls, text=tr('Recover from phrase'), command=self._recover_seed_wallet)
+        self.migrate_button = _button(controls, text=tr('Send')+' → PQ', command=self._migrate_wallet)
         self._wallet_buttons = (self.create_button, self.open_button, self.lock_button, self.backup_button,
                                 self.restore_button, self.seed_create_button, self.seed_show_button,
-                                self.seed_recover_button)
+                                self.seed_recover_button, self.migrate_button)
         for column, button in enumerate(self._wallet_buttons):
             button.grid(row=0, column=column, padx=(0, 7), sticky='w')
         address_row = ttk.Frame(wallet_card, style='Card.TFrame')
@@ -1110,6 +1117,7 @@ class SumuwwApp:
             return
         if original:
             return
+        pixel_size = 12 if self._body_font_size <= 12 else 14
         self._mongolian_pack_order={}
         def remember(widget):
             if widget not in original:
@@ -1124,7 +1132,7 @@ class SumuwwApp:
         p = self._mongolian_panels
         for widget in self._walk_widgets(self._outer):
             if hasattr(widget,'refresh_vertical') and not isinstance(widget.master,ttk.Treeview):
-                widget._vertical_compact=True;widget._vertical_inline=48;widget._vertical_pixel_size=14
+                widget._vertical_compact=True;widget._vertical_inline=48;widget._vertical_pixel_size=pixel_size
                 widget.refresh_vertical()
         self._mongolian_columns = {p[name]: {col:p[name].columnconfigure(col) for col in range(8)}
                                    for name in ('wallet','send','mining','peers','balance')}
@@ -1133,14 +1141,14 @@ class SumuwwApp:
         for title in p['titles'].pack_slaves():title.pack_configure(padx=(0,4))
         for widget in self._walk_widgets(self.appearance.panels['header']):
             if hasattr(widget,'refresh_vertical'):
-                widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+                widget._vertical_inline=48;widget._vertical_pixel_size=pixel_size;widget.refresh_vertical()
         # Preserve the same dashboard sections and align vertical captions
         # beside their values, rather than stacking several tall text images.
         for frame in self._metric_frames:
             children=frame.winfo_children()
             for widget in children:remember(widget)
             for widget in children:
-                widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+                widget._vertical_inline=48;widget._vertical_pixel_size=pixel_size;widget.refresh_vertical()
             frame.configure(padding=(2,2))
             children[2].grid(row=0,column=0,sticky='w',padx=(0,2))
             children[1].grid(row=1,column=0,sticky='w',padx=0)
@@ -1155,7 +1163,7 @@ class SumuwwApp:
         h.hero_more.grid(row=1,column=2,sticky='ew',padx=(8,0),pady=(6,0))
         hero.columnconfigure(0,weight=0);hero.columnconfigure(1,weight=1);hero.columnconfigure(2,weight=0)
         for widget in (h.hero_title,h.hero_description,h.hero_open,h.hero_receive,h.hero_wallet,h.hero_backup,h.hero_restore):
-            widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+            widget._vertical_inline=48;widget._vertical_pixel_size=pixel_size;widget.refresh_vertical()
         self.footer._vertical_pixel_size=12;self.footer._vertical_inline=48;self.footer.refresh_vertical()
         # Keep each caption beside its value; a vertical caption above a number
         # leaves a tall empty band across the entire four-column card.
@@ -1201,7 +1209,7 @@ class SumuwwApp:
             self.fee_entry.grid_remove()
             self.fee_preset.grid(row=1,column=3,sticky='ew',padx=6,pady=6)
             for widget in labels[:4]:
-                widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+                widget._vertical_inline=48;widget._vertical_pixel_size=pixel_size;widget.refresh_vertical()
         p['send'].columnconfigure(0,weight=0)
         p['send'].columnconfigure(1,weight=1)
         if self.appearance.page=='wallet':
@@ -1229,13 +1237,13 @@ class SumuwwApp:
             for widget,(row,col,span) in zip(children,placements):
                 if name=='mining' and widget is children[6] and not self.appearance.mining_help_visible:continue
                 if isinstance(widget,ttk.Label):
-                    widget._vertical_compact=True;widget._vertical_inline=48;widget._vertical_pixel_size=14;widget.refresh_vertical()
+                    widget._vertical_compact=True;widget._vertical_inline=48;widget._vertical_pixel_size=pixel_size;widget.refresh_vertical()
                 widget.grid(row=row,column=col,columnspan=span,sticky='nw' if isinstance(widget,ttk.Label) else 'ew',padx=4,pady=0 if name=='mining' else 2)
             for col in range(3): p[name].columnconfigure(col,weight=1)
             if name=='mining':p[name].columnconfigure(3,weight=1)
         for widget in self._walk_widgets(p['mining']):
             if hasattr(widget,'refresh_vertical'):
-                widget._vertical_inline=40;widget._vertical_pixel_size=14;widget.refresh_vertical()
+                widget._vertical_inline=40;widget._vertical_pixel_size=pixel_size;widget.refresh_vertical()
         self.transaction_table.configure(height=1)
 
     def _configure_fonts(self):
@@ -1279,7 +1287,7 @@ class SumuwwApp:
 
     @staticmethod
     def _walk_widgets(parent):
-        for child in parent.winfo_children():
+        for child in tuple(parent.children.values()):
             yield child
             yield from SumuwwApp._walk_widgets(child)
 
@@ -1308,13 +1316,23 @@ class SumuwwApp:
                    appearance.mode if appearance else '', appearance.page if appearance else '',
                    appearance.mining_help_visible if appearance else False)
         if fit_key != getattr(self, '_page_fit_key', None):
+            previous_key = getattr(self, '_page_fit_key', None)
+            if not hasattr(self, '_page_fit_cache'):
+                self._page_fit_cache = {}
+            if previous_key:
+                self._page_fit_cache[previous_key[2:]] = (previous_key[:2], self._page_font_reduction)
+            last_size, reduction = self._page_fit_cache.get(fit_key[2:], (None, 0))
             self._page_fit_key = fit_key
-            self._page_font_reduction = 0
+            self._page_font_reduction = reduction if last_size == fit_key[:2] else 0
             self._page_blocked_font = 99
         self._configure_fonts()
         if self.translator.language != 'mn-Mong':
             available = max(100, self._titles.winfo_width()-8)
-            title_font = tkfont.Font(root=self.root, font=self._style.lookup('Title.TLabel', 'font'))
+            specification = self._style.lookup('Title.TLabel', 'font')
+            if specification != getattr(self, '_title_font_specification', None):
+                self._title_font_specification = specification
+                self._title_measure_font = tkfont.Font(root=self.root, font=specification)
+            title_font = self._title_measure_font
             size = int(title_font.cget('size'))
             measured = max(1, title_font.measure(self.page_title.get()))
             fitted = max(12, min(size, int(size * available / measured)))
@@ -1522,7 +1540,6 @@ class SumuwwApp:
             self._update_dialog.lift();return
         from . import __version__
         from . import updates
-        import threading
         dialog=tk.Toplevel(self.root);self._update_dialog=dialog
         dialog.title(tr('Check for updates'));dialog.transient(self.root)
         box=ttk.Frame(dialog,padding=20);box.pack(fill='both',expand=True)
@@ -1530,25 +1547,46 @@ class SumuwwApp:
         message=LocalizedStringVar(dialog,value=tr('Checking for updates…'))
         dialog._update_message=message
         _label(box,textvariable=message,wraplength=480).pack(anchor='w',pady=12)
-        target={'url':updates.RELEASES_URL}
-        _button(box,text=tr('Open download page'),command=lambda:self._open_github(target['url'])).pack(side='left',padx=(0,10))
+        dialog._download_url = updates.RELEASES_URL
+        _button(box,text=tr('Open download page'),command=lambda:self._open_github(dialog._download_url)).pack(side='left',padx=(0,10))
         _button(box,text=tr('Close'),command=dialog.destroy).pack(side='right')
         def gone(event):
             if event.widget is dialog and self._update_dialog is dialog:
                 self._update_dialog=None
                 dialog._update_message=None
         dialog.bind('<Destroy>',gone)
-        future=Future()
+        self._request_update_status()
+
+    def _poll_updates(self):
+        if not self._closing:
+            self._request_update_status()
+            self.root.after(60 * 60 * 1000, self._poll_updates)
+
+    def _request_update_status(self):
+        if self._closing or self._update_inflight:
+            return
+        import threading
+        from . import __version__, updates
+        self._update_inflight = True
+        future = Future()
         def query():
             try:future.set_result(updates.check(__version__))
             except Exception:future.set_exception(RuntimeError('Update lookup failed'))
-        def usable():return not self._closing and self._update_dialog is dialog and dialog.winfo_exists()
         def done(result):
-            if not usable():return
-            target['url']=result['url']
-            message.set(str(tr('An update is available.' if result['available'] else 'No newer release is available.'))+'\nGitHub '+result['version'])
-        def failed(error):
-            if usable():message.set(tr('Could not check for updates. Open GitHub to check directly.'))
+            self._update_inflight = False
+            if self._closing:
+                return
+            self._update_available = result['available']
+            self.appearance.update_indicator()
+            dialog = self._update_dialog
+            if dialog is not None:
+                dialog._download_url = result['url']
+                status = tr('An update is available.' if result['available'] else 'No newer release is available.')
+                dialog._update_message.set(str(status) + '\nGitHub ' + result['version'])
+        def failed(_error):
+            self._update_inflight = False
+            if not self._closing and self._update_dialog is not None:
+                self._update_dialog._update_message.set(tr('Could not check for updates. Open GitHub to check directly.'))
         self._watch(future,done,failed)
         threading.Thread(target=query,name='sumuww-update-check',daemon=True).start()
 
@@ -1856,6 +1894,7 @@ class SumuwwApp:
             self._set_control_state(button, 'normal' if ready and not unlocked else 'disabled')
         self._set_control_state(self.seed_show_button, 'normal' if ready and wallet and self._wallet.get('kind') == 'hd' else 'disabled')
         self._set_control_state(self.lock_button, 'normal' if ready and unlocked else 'disabled')
+        self._set_control_state(self.migrate_button, 'normal' if ready and unlocked else 'disabled')
         self._set_control_state(self.send_button, 'normal' if payment_ready and unlocked else 'disabled')
         for entry in (self.send_to_entry, self.amount_entry):
             self._set_control_state(entry, 'normal' if payment_ready else 'disabled')
@@ -2133,7 +2172,16 @@ class SumuwwApp:
             self.root.clipboard_append(address)
             self._message(tr('Receive address copied.'))
 
-    def _send(self):
+    def _migrate_wallet(self):
+        def action():
+            path=self._choose_file(save=True,initialfile='wallet-pq.json')
+            if path is None:return
+            password=self._password(creating=not Path(path).exists())
+            if password is None:return
+            self.root.after(0,lambda:self._send(migration=(path,password,True)))
+        self._dialog_action(action)
+
+    def _send(self,migration=None):
         if not self._payment_can_act() or not self._wallet or (not self._wallet.get('unlocked')):
             return
         address = self.send_address.get().strip()
@@ -2142,10 +2190,10 @@ class SumuwwApp:
         try:
             from .address import decode_address
             from .primitives import parse_amount
-            decode_address(address, network=getattr(self.service, 'network', self.network_name))
-            if parse_amount(amount) <= 0:
+            if migration is None:decode_address(address, network=getattr(self.service, 'network', self.network_name))
+            if migration is None and parse_amount(amount) <= 0:
                 raise ValueError('Payment amount must be positive')
-            if self.manual_fee.get() and not self.send_fee.get().strip():
+            if migration is None and self.manual_fee.get() and not self.send_fee.get().strip():
                 raise ValueError('Enter a fee rate in yugeon/vB with at most three decimals')
         except (ValueError, TypeError) as error:
             messagebox.showerror(tr('Confirm transfer'), _error_message(error), parent=self.root)
@@ -2180,7 +2228,7 @@ class SumuwwApp:
             self._dialog_open = True
             self._sync_controls()
             confirmation = tr('Send this transaction?\n\nRecipient address\n{0}\n\nAmount: {1} SMW\nFee: {2} SMW\nTotal debit: {3} SMW',
-                              address, quote['amount_smw'], quote['fee_smw'], quote['total_smw'])
+                              quote.get('address',address), quote['amount_smw'], quote['fee_smw'], quote['total_smw'])
             if quote.get('capped'):
                 confirmation += '\n\n' + tr('The automatic fee cap was applied. Confirmation time is not guaranteed.')
             try:
@@ -2200,7 +2248,8 @@ class SumuwwApp:
                 self._watch(future, submitted, failed)
 
         try:
-            future = self.service.prepare_payment(address, amount, fee)
+            future = (self.service.prepare_migration(*migration) if migration is not None else
+                      self.service.prepare_payment(address, amount, fee))
         except Exception as error:
             failed(error)
         else:
@@ -2483,6 +2532,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=tr('SMW private-key wallet, transfers, and mining'))
     parser.add_argument('--directory', type=Path, default=None, help=tr('Wallet node data folder; omitted uses the existing SMW data location'))
     parser.add_argument('--network', choices=NETWORK_NAMES, default='dora', help=tr('Development network; select regtest explicitly for quick tests'))
+    parser.add_argument('--pq-upgrade',type=Path,default=None,help='Coordinated, network-bound PQ activation schedule')
     parser.add_argument('--listen', default=None, help=tr('Listening IPv4:port; omitted uses saved settings'))
     parser.add_argument('--advertise', default=None, help=tr('Public IPv4:port to advertise; requires internet permission and a non-loopback listener'))
     parser.add_argument('--allow-lan', action='store_true', default=None, help=tr('Allow manual RFC1918 LAN connections'))
@@ -2496,7 +2546,13 @@ def main(argv=None):
         root._sumuww_full_node_taskbar = True
     try:
         directory = options.directory if options.directory is not None else default_directory()
-        service = DesktopService(directory, network=options.network, listen=options.listen, allow_lan=options.allow_lan, allow_internet=options.allow_internet, peers=options.peer, bootstrap=options.network == 'dora', advertise=options.advertise)
+        pq_options={}
+        if options.pq_upgrade is not None:
+            from sumuww_pq.upgrade import Upgrade
+            from .profiles import get_network
+            pq_options['pq_upgrade']=Upgrade.load(options.pq_upgrade,get_network(options.network))
+        elif options.network=='pq-lab':pq_options['pq_link_activation']=101
+        service = DesktopService(directory, network=options.network, listen=options.listen, allow_lan=options.allow_lan, allow_internet=options.allow_internet, peers=options.peer, bootstrap=options.network == 'dora', advertise=options.advertise,**pq_options)
     except Exception as error:
         service = _FailedStartupService(options.directory or Path.cwd(), options.network, error)
     SumuwwApp(root, service)

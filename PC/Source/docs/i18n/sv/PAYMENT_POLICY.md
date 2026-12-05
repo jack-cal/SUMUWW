@@ -18,4 +18,6 @@ Plånbokens filformat, adresser och befintliga mynt har inte ändrats. Den tidig
 
 <!-- /payment-policy-20261116 -->
 
-När noden har fått ett giltigt versionssvar får motparten tid att skicka en bekräftelse. Om två utgående anslutningar leder till samma nod hålls en tillgänglig väg öppen tills synkroniseringen är klar via en av dem. 
+När noden har fått ett giltigt versionssvar får motparten tid att skicka en bekräftelse. Om två utgående anslutningar leder till samma nod hålls en tillgänglig väg öppen tills synkroniseringen är klar via en av dem.
+
+Om du anger hela det tillgängliga saldot drar datorplånboken av avgiften och visar hur mycket mottagaren får. Send → PQ tillåter högst 100 000 vB och 5 000 indata per transaktion.

@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "Bảo vệ IP",
   "Local router port": "Cổng bộ định tuyến cục bộ",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor và I2P là tùy chọn tích hợp trong SUMUWW. Chỉ tính năng đã chọn chạy; Direct không chạy cả hai. Không cần cài riêng hay đặt cổng. Kết nối riêng tư thất bại không chuyển sang Direct. I2P cần nút b32.i2p.",
   "Every block": "Mỗi khối",
   "ASERT from block {0:,}": "ASERT từ khối {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 từ khối {0:,}",
   "Run": "Chạy",
   "Do not show this help again.": "Không hiện trợ giúp này nữa.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Kết nối trực tiếp không dùng Tor hay I2P. Thường kết nối nhanh hơn và dùng ít tài nguyên hơn. Nút khác có thể thấy IP kết nối của bạn.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nƯu điểm: giúp ẩn IP thật của bạn với các nút khác.\n\nNhược điểm: kết nối và đồng bộ có thể chậm hơn, tốn thêm pin và dữ liệu. Lịch sử giao dịch vẫn công khai. Nếu kết nối thất bại, kết nối trực tiếp vẫn bị tắt.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nƯu điểm: giúp ẩn IP thật của bạn với các nút khác.\n\nNhược điểm: kết nối và đồng bộ có thể chậm hơn, tốn thêm pin và dữ liệu. Lịch sử giao dịch vẫn công khai. Nếu kết nối thất bại, kết nối trực tiếp vẫn bị tắt.\n\nCần có các nút I2P.",
   "This node": "Nút này",
   "Other node": "Nút khác",
   "Producer unavailable": "Không rõ nút tạo",
@@ -310,5 +307,6 @@
   "Issuance limit (block)": "Giới hạn phát hành của khối",
   "Available fees (block)": "Phí khả dụng của khối",
   "Unclaimed reward": "Phần thưởng chưa nhận",
-  "Reward not fully claimed": "Chỉ nhận một phần thưởng"
+  "Reward not fully claimed": "Chỉ nhận một phần thưởng",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Thường kết nối nhanh hơn và dùng ít tài nguyên hơn. Nút khác có thể thấy IP kết nối của bạn."
 }

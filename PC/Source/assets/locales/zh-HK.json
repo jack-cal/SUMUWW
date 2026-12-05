@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "IP保護",
   "Local router port": "本機路由器連接埠",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor 和 I2P 是 SUMUWW 內置的可選功能，只執行所選功能，直接連線時均不執行。毋須另外安裝或設定連接埠。匿名連線失敗時不會切換至直接連線。I2P 需要 b32.i2p 節點。",
   "Every block": "每個區塊",
   "ASERT from block {0:,}": "從區塊{0:,}起使用ASERT",
   "DGW v3 from block {0:,}": "從區塊{0:,}起使用DGW v3",
   "Run": "執行",
   "Do not show this help again.": "下次不再顯示此說明。",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "直接連線不使用 Tor 或 I2P，通常連線較快、資源消耗較少。其他節點可看見你的連線 IP。",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\n優點：有助向其他節點隱藏你的真實 IP。\n\n缺點：連線與同步可能變慢，電池及數據用量可能增加。交易紀錄仍然公開。此連線失敗時不會切換至直接連線。",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\n優點：有助向其他節點隱藏你的真實 IP。\n\n缺點：連線與同步可能變慢，電池及數據用量可能增加。交易紀錄仍然公開。此連線失敗時不會切換至直接連線。\n\n需要 I2P 節點。",
   "Responding addresses: {0} | Distinct nodes: {1} | No valid response: {2} | Checked addresses: {3}": "回應位址: {0} | 不同節點: {1} | 無有效回應: {2} | 已查詢位址: {3}",
   "Node ID": "節點識別碼",
   "Direction": "方向",
@@ -383,5 +380,6 @@
   "Blocks verified": "已驗證區塊",
   "Node status": "節點狀態",
   "Stop mining before changing connection settings.": "更改連線設定前，請先停止挖礦。",
-  "Block download": "區塊下載"
+  "Block download": "區塊下載",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "通常連線較快、資源消耗較少。其他節點可看見你的連線 IP。"
 }

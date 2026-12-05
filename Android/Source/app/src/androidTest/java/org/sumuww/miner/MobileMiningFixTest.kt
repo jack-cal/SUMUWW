@@ -34,9 +34,10 @@ class MobileMiningFixTest {
        unittest.defaultTestLoader.loadTestsFromTestCase(sys.modules['pc_tests.test_mining_actor_fairness_v39'].MiningActorFairnessTests),
        unittest.defaultTestLoader.loadTestsFromTestCase(sys.modules['pc_tests.test_link_proof_responsiveness'].ProofResponsivenessTests),
        unittest.defaultTestLoader.loadTestsFromTestCase(sys.modules['pc_tests.test_links_transport'].LinkTransportTests)])
+   expected=suite.countTestCases()
    output=io.StringIO();result=unittest.TextTestRunner(stream=output,verbosity=2).run(suite)
    report=output.getvalue()
-   assert result.testsRun==38 and result.wasSuccessful(),report
+   assert result.testsRun==expected and expected>=38 and result.wasSuccessful(),report
    import pc_runtime,mobile_controls_selftest
    pc_runtime.keystore._publish_no_replace=pc_runtime._publish_android
    controls=json.loads(mobile_controls_selftest.run())

@@ -30,17 +30,23 @@ def _rounded_png(fill,outline,radius,background):
         distance=math.hypot(max(abs(x-half)-(half-.5-radius),0),max(abs(y-half)-(half-.5-radius),0))-radius
         coverage=min(1,max(0,.5-distance));blend=min(1,max(0,-distance-.5))
         return tuple(round((edge[i]*(1-blend)+inside[i]*blend)*coverage+bg[i]*(1-coverage)) for i in range(3))
-    raw=bytearray();border=radius+2
-    for row in range(size):
+    border=radius+2
+    def scanline(row):
         y=row+.5
         left=[bytes(pixel(x+.5,y)) for x in range(border)]
-        raw.extend(b'\0'+b''.join(left)+bytes(pixel(half,y))*(size-2*border)+b''.join(reversed(left)))
+        return b'\0'+b''.join(left)+bytes(pixel(half,y))*(size-2*border)+b''.join(reversed(left))
+    corners=[scanline(row) for row in range(border)]
+    raw=b''.join(corners)+scanline(border)*(size-2*border)+b''.join(reversed(corners))
     return _encode(size,raw,3)
 
 def rounded(master,fill,outline,background,radius=10):
     # Tk tiles the image centre. A broad opaque centre avoids thousands of
     # tiny alpha-blended tiles whenever a large card is exposed or scrolled.
-    return tk.PhotoImage(master=master,data=_rounded_png(fill,outline,radius,background),format='png')
+    cache=master.__dict__.setdefault('_sumuww_rounded_images',{})
+    key=(fill,outline,radius,background)
+    if key not in cache:
+        cache[key]=tk.PhotoImage(master=master,data=_rounded_png(*key),format='png')
+    return cache[key]
 
 def install_theme(master,style,mode,colors):
     cache=master.__dict__.setdefault('_sumuww_theme_art',{})
@@ -106,13 +112,18 @@ def icon(master,name,color,size=24):
             points.append((12+radius*math.cos(angle),12+radius*math.sin(angle)))
         line(points+[points[0]]);circle(12,12,3.5)
     else:circle(12,12,10)
-    rgb=_rgb(color);segments=[];factor=size/24
+    rgb=_rgb(color);factor=size/24
+    bounds=[[] for _ in range(size)]
     for (ax,ay),(bx,by) in lines:
         ax*=factor;ay*=factor;bx*=factor;by*=factor;dx=bx-ax;dy=by-ay
-        segments.append((ax,ay,dx,dy,dx*dx+dy*dy))
+        # Pixels farther than the antialias radius have zero opacity.
+        segment=(ax,ay,dx,dy,dx*dx+dy*dy,min(ax,bx)-1.35,max(ax,bx)+1.35)
+        for row in range(max(0,math.ceil(min(ay,by)-1.85)),min(size,math.floor(max(ay,by)+.85)+1)):
+            bounds[row].append(segment)
     def pixel(x,y):
         distance=100
-        for ax,ay,dx,dy,length in segments:
+        for ax,ay,dx,dy,length,left,right in bounds[int(y)]:
+            if not left<=x<=right:continue
             fraction=min(1,max(0,((x-ax)*dx+(y-ay)*dy)/length)) if length else 0
             distance=min(distance,math.hypot(x-ax-fraction*dx,y-ay-fraction*dy))
         return (*rgb,round(255*min(1,max(0,1.35-distance))))

@@ -103,7 +103,13 @@ class AppearanceTests(unittest.TestCase):
                     self.assertTrue(self.app.set_appearance(mode))
                     self.root.update_idletasks()
                     self.assertEqual(self.app._style.lookup('CardMuted.TLabel','foreground'),PALETTES[mode]['muted'])
-                    self.assertEqual(len(self.app._wallet_buttons),8)
+                    buttons = self.app._wallet_buttons
+                    self.assertEqual(set(buttons), {
+                        self.app.create_button, self.app.open_button, self.app.lock_button,
+                        self.app.backup_button, self.app.restore_button, self.app.seed_create_button,
+                        self.app.seed_show_button, self.app.seed_recover_button, self.app.migrate_button,
+                    })
+                    self.assertTrue(all(button.winfo_manager() == 'grid' for button in buttons))
                     self.assertEqual(self.app.fee_preset.winfo_manager(),'grid')
         self.assertFalse(self.errors)
 

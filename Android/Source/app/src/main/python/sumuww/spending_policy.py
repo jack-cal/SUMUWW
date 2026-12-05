@@ -16,7 +16,7 @@ class SpendingPolicy:
         connection = chain.connection
         exists = connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='spending_config'").fetchone()
         if activation is None and not exists: return
-        connection.execute('BEGIN IMMEDIATE')
+        connection.execute('SAVEPOINT spending_config_setup')
         try:
             connection.execute('CREATE TABLE IF NOT EXISTS spending_config (one INTEGER PRIMARY KEY CHECK(one=1), config BLOB NOT NULL)')
             old = connection.execute('SELECT config FROM spending_config WHERE one=1').fetchone()
@@ -25,9 +25,10 @@ class SpendingPolicy:
                 connection.execute('INSERT INTO spending_config VALUES (1,?)', (config,))
             elif old[0] != config:
                 raise StorageError('Spending activation configuration mismatch')
-            connection.execute('COMMIT')
+            connection.execute('RELEASE spending_config_setup')
         except BaseException:
-            connection.execute('ROLLBACK')
+            connection.execute('ROLLBACK TO spending_config_setup')
+            connection.execute('RELEASE spending_config_setup')
             raise
 
     def active(self, height):

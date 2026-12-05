@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "IP-beskyttelse",
   "Local router port": "Lokal ruterport",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor og I2P er valgfrie og innebygd i SUMUWW. Bare den valgte ruteren kjører; Direct starter ingen. Separat installasjon eller portinnstilling er ikke nødvendig. Feil i privat tilkobling bytter ikke til Direct. I2P krever b32.i2p-noder.",
   "Every block": "Hver blokk",
   "ASERT from block {0:,}": "ASERT fra blokk {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 fra blokk {0:,}",
   "Run": "Start",
   "Do not show this help again.": "Ikke vis denne hjelpen igjen.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Direkte tilkobling bruker verken Tor eller I2P. Den er vanligvis raskere og bruker færre ressurser. Andre noder kan se tilkoblingens IP.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nFordel: bidrar til å skjule din virkelige IP for andre noder.\n\nUlemper: tilkobling og synkronisering kan bli tregere, og batteri- og databruk kan øke. Transaksjoner forblir offentlige. Ved feil forblir direkte tilkobling avslått.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nFordel: bidrar til å skjule din virkelige IP for andre noder.\n\nUlemper: tilkobling og synkronisering kan bli tregere, og batteri- og databruk kan øke. Transaksjoner forblir offentlige. Ved feil forblir direkte tilkobling avslått.\n\nI2P-noder er påkrevd.",
   "Fee rate (yugeon/vB)": "Gebyrsats (yugeon/vB)",
   "Slow": "Langsom",
   "Normal": "Normal",
@@ -301,5 +298,6 @@
   "Issuance limit (block)": "Blokkens utstedelsesgrense",
   "Available fees (block)": "Tilgjengelige blokkgebyrer",
   "Unclaimed reward": "Belønning som ikke er hentet",
-  "Reward not fully claimed": "Belønning delvis hentet"
+  "Reward not fully claimed": "Belønning delvis hentet",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Den er vanligvis raskere og bruker færre ressurser. Andre noder kan se tilkoblingens IP."
 }

@@ -34,8 +34,6 @@
   "Run": "Spustit",
   "Restore": "Obnovit",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nVýhoda: pomáhá skrýt skutečnou IP před ostatními uzly.\n\nNevýhody: spojení a synchronizace mohou být pomalejší a spotřeba baterie a dat vyšší. Transakce zůstávají veřejné. Při chybě se přímé spojení nezapne.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nVýhoda: pomáhá skrýt skutečnou IP před ostatními uzly.\n\nNevýhody: spojení a synchronizace mohou být pomalejší a spotřeba baterie a dat vyšší. Transakce zůstávají veřejné. Při chybě se přímé spojení nezapne.\n\nJsou potřeba uzly I2P.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Přímé spojení nepoužívá Tor ani I2P. Obvykle je rychlejší a spotřebuje méně prostředků. Ostatní uzly vidí IP vašeho připojení.",
   "Language": "Jazyk",
   "Startup error": "Chyba při spouštění",
   "The wallet could not start. Reopen the app.": "Peněženku nelze spustit. Znovu otevřete aplikaci.",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Nevyzvednutá odměna",
   "Reward not fully claimed": "Odměna vyzvednuta částečně",
   "Confirm": "Potvrdit",
-  "Net amount": "Změna zůstatku"
+  "Net amount": "Změna zůstatku",
+  "Startup block download": "Stahování bloků při spuštění",
+  "Opening local block data…": "Otevírání místních dat bloků…",
+  "Downloading block headers…": "Stahování hlaviček bloků…",
+  "Downloading and verifying block data…": "Stahování a ověřování dat bloků…",
+  "Block download complete": "Stahování bloků dokončeno",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "Stažené bloky: {0} · {1} MiB · Nové ověřené bloky: {2}",
+  "Node startup failed": "Spuštění uzlu selhalo",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Obvykle je rychlejší a spotřebuje méně prostředků. Ostatní uzly vidí IP vašeho připojení."
 }

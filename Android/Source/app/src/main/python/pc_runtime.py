@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import threading
 import time
-from sumuww.app_service import AppService
+from sumuww.app_service import AppService, AppServiceError
 from sumuww import keystore
 from sumuww.primitives import format_amount, subsidy
 from mobile_mining_metrics import metrics as mining_metrics, install as install_mining_metrics
@@ -52,11 +52,12 @@ def user_activity():
 def _security_check():
     # A mining session holds only the original service's existing key. The UI
     # gate blocks new spending; when the batch ends the original lock clears it.
-    with _security_guard:
+    with _guard, _security_guard:
         if time.monotonic()-_security['activity']>=_security['timeout']:
             _security['locked']=True
         with _batch_guard: running=_batch['running']
-        if _security['locked'] and not running and not _security['key_locked'] and _service is not None:
+        if (_security['locked'] and not running and not _security['key_locked']
+                and _service is not None and _runtime_state == 'running'):
             _result(_service.lock_wallet(),30)
             _security['key_locked']=True
         return {'locked':_security['locked'],'timeout':_security['timeout'],
@@ -119,19 +120,27 @@ def _result(future, timeout=120):
 def _json(value):
     from sumuww.compatibility import public_view
     return json.dumps(public_view(value),ensure_ascii=False)
-def start(directory):
+def install_platform():
+    install_mining_metrics()
+    if os.name=='posix':
+        if os.environ.get('SUMUWW_MOBILE_PEER_TRACE') == '1':
+            from mobile_peer_trace import install as install_peer_trace
+            install_peer_trace()
+        from mobile_interfaces import install as install_interfaces
+        install_interfaces()
+        keystore._publish_no_replace=_publish_android
+
+def start(directory, *, network='dora', bootstrap=True, allow_lan=True,
+          allow_internet=True, pq_link_activation=None, pq_upgrade=None):
     global _service,_runtime_state,_runtime_error
     with _guard:
         if _service is None:
-            install_mining_metrics()
-            if os.name=='posix':
-                if os.environ.get('SUMUWW_MOBILE_PEER_TRACE') == '1':
-                    from mobile_peer_trace import install as install_peer_trace
-                    install_peer_trace()
-                from mobile_interfaces import install as install_interfaces
-                install_interfaces()
-                keystore._publish_no_replace=_publish_android
-            service=AppService(directory,network='dora',bootstrap=True,allow_lan=True,allow_internet=True)
+            install_platform()
+            from mobile_interfaces import network_identity
+            service=AppService(directory,network=network,bootstrap=bootstrap,
+                allow_lan=allow_lan,allow_internet=allow_internet,
+                pq_link_activation=pq_link_activation,pq_upgrade=pq_upgrade,
+                network_provider=network_identity if os.name=='posix' else None)
             _runtime_state='starting'
             _runtime_error=None
             try:
@@ -156,17 +165,26 @@ def start(directory):
             raise RuntimeError('Previous SUMUWW node must finish shutdown before restarting')
     return status()
 def status():
-    service=_service
-    if service is None:
+    # Submit to the current actor under the lifecycle lock, then release it
+    # during the query so a slow status read cannot block a stop request.
+    with _guard:
+        security = _security_check()
+        service, state, error = _service, _runtime_state, _runtime_error
+        pending = service.status() if service is not None and state != 'stopping' else None
+    value = None
+    if pending is not None:
+        try:
+            value = _result(pending,30)
+        except AppServiceError:
+            if _service is service and _runtime_state not in ('stopping', 'stopped'):
+                raise
+            state = 'stopping' if _service is service and _runtime_state == 'stopping' else 'stopped'
+    if value is None:
         value={'node':{'running':False,'peers':0,'height':-1,'mining_ready':False,
-                       'sync_state':_runtime_state},'wallet':None,'transactions':[]}
-    else:
-        value=_result(service.status(),30)
-    value['security']=_security_check()
-    if _security['key_locked'] and service is not None:
-        value=_result(service.status(),30)|{'security':value['security']}
-    value['runtime_state']=_runtime_state
-    value['runtime_error']=_runtime_error
+                       'sync_state':state},'wallet':None,'transactions':[]}
+    value['security']=security
+    value['runtime_state']=state
+    value['runtime_error']=error
     value['current_subsidy_smw']=format_amount(subsidy(max(0,value['node'].get('height',-1)+1)))+' SUMUWW'
     with _batch_guard:
         value['mobile_batch']=dict(_batch)
@@ -192,7 +210,8 @@ def create_seed_wallet(password):
     _session_opened()
     return _json(value)
 def open_wallet(password):
-    value=_result(_get().open_wallet('wallet.json',password))
+    from sumuww_pq.mobile_wallet import selected
+    value=_result(_get().open_wallet(selected(_get().directory),password))
     _session_opened()
     return _json(value)
 def lock_wallet():
@@ -216,7 +235,32 @@ def prepare_payment(address,amount,fee=""):
 def submit_payment(quote):
     with _security_guard:
         _require_spending()
-        return _json(_result(_get().submit_payment(quote)))
+        result=_result(_get().submit_payment(quote))
+        if result.get('wallet'):
+            from sumuww_pq.mobile_wallet import select
+            select(_get().directory,Path(result['wallet']['path']).name)
+        return _json(result)
+
+def prepare_migration(password):
+    with _security_guard:
+        _require_spending()
+        # Authenticate the source before generating the separately backed-up key.
+        current=_result(_get().status()).get('wallet')
+        if not current:raise ValueError('Select a wallet first')
+        keystore.load_wallet(current['path'],password,network=_get().network)
+        return _json(_result(_get().prepare_migration('wallet-pq.json',password,True)))
+
+def open_original_wallet(password):
+    from sumuww_pq.mobile_wallet import select
+    value=_result(_get().open_wallet('wallet.json',password))
+    select(_get().directory,'wallet.json');_session_opened()
+    return _json(value)
+
+def open_pq_wallet(password):
+    from sumuww_pq.mobile_wallet import select
+    value=_result(_get().open_wallet('wallet-pq.json',password))
+    select(_get().directory,'wallet-pq.json');_session_opened()
+    return _json(value)
 def submit_payment_result(quote):
     from sumuww.app_service import AppServiceError
     from sumuww.errors import ValidationError

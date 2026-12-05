@@ -18,4 +18,6 @@ Muundo wa faili za pochi, anwani na sarafu zilizopo havijabadilika. Nakala fiche
 
 <!-- /payment-policy-20261116 -->
 
-Baada ya kupokea jibu halali la toleo, nodi huipa nodi nyingine muda wa kutuma uthibitisho. Ikiwa miunganisho miwili inayotoka inafika kwenye nodi ileile, njia inayopatikana hubaki wazi hadi usawazishaji ukamilike kupitia mojawapo. 
+Baada ya kupokea jibu halali la toleo, nodi huipa nodi nyingine muda wa kutuma uthibitisho. Ikiwa miunganisho miwili inayotoka inafika kwenye nodi ileile, njia inayopatikana hubaki wazi hadi usawazishaji ukamilike kupitia mojawapo.
+
+Ukiweka salio lote linaloweza kutumika, pochi ya kompyuta itakata ada na kuonyesha kiasi ambacho mpokeaji atapata. Send → PQ inaruhusu hadi vB 100,000 na ingizo 5,000 kwa kila muamala.

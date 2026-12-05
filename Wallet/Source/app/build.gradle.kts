@@ -10,7 +10,7 @@ android {
     namespace = "org.sumuww.wallet"
     compileSdk = 35
     ndkVersion = "27.2.12479018"
-    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += setOf("**/libtor.so", "**/libi2pd_exec.so") } }
+    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += setOf("**/libtor.so") } }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     defaultConfig {
@@ -19,8 +19,8 @@ android {
         applicationId = "org.sumuww.wallet.current"
         minSdk = 26
         targetSdk = 35
-        versionCode=25
-        versionName = "1.1.14"
+        versionCode=26
+        versionName = "1.1.15"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

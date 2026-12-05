@@ -18,10 +18,11 @@ from tkinter import font as tkfont, ttk
 
 
 _word_rasters = OrderedDict()
+_mongolian_chars = re.compile('[\u1800-\u18af]')
 
 
 def contains_mongolian(text):
-    return any('\u1800' <= char <= '\u18af' for char in str(text))
+    return _mongolian_chars.search(str(text)) is not None
 
 
 class _BitmapHeader(c.Structure):
@@ -106,11 +107,24 @@ def render_vertical_ppm(text, pixel_size=20, foreground=(30, 47, 67), background
             rect=w.RECT(4,4,tw,th); user.DrawTextW(dc,value,-1,c.byref(rect),0x20|0x800)
             gdi.GdiFlush(); source=c.string_at(pixels,len(blank))
             gdi.SelectObject(dc,old);gdi.DeleteObject(bitmap)
-            background_word=background[2]|(background[1]<<8)|(background[0]<<16)
-            ink=[i for i,pixel in enumerate(memoryview(source).cast('I')) if pixel&0xffffff!=background_word]
+            # Find the ink in bulk across the three colour planes. GDI's
+            # unused fourth byte is excluded from the bounds calculation.
+            ink=0
+            for channel,bg in enumerate(reversed(background)):
+                mask=bytes([1])*bg+b'\0'+bytes([1])*(255-bg)
+                ink |= int.from_bytes(source[channel::4].translate(mask),'little')
             if not ink:return 1,1,bytes(background)
-            left=max(0,min(i%tw for i in ink)-2);right=min(tw,max(i%tw for i in ink)+3)
-            top=max(0,ink[0]//tw-2);bottom=min(th,ink[-1]//tw+3)
+            mask=ink.to_bytes(tw*th,'little')
+            top=mask.find(b'\1')//tw
+            bottom=mask.rfind(b'\1')//tw+1
+            left,right=tw,0
+            for y in range(top,bottom):
+                row=mask[y*tw:(y+1)*tw]
+                first=row.find(b'\1')
+                if first>=0:
+                    left=min(left,first);right=max(right,row.rfind(b'\1')+1)
+            left=max(0,left-2);right=min(tw,right+2)
+            top=max(0,top-2);bottom=min(th,bottom+2)
             cropped=bytearray()
             for y in range(top,bottom):
                 cropped.extend(source[(y*tw+left)*4:(y*tw+right)*4])
@@ -249,24 +263,29 @@ class _VerticalCaption:
         bg = bg or style.lookup(style_name, 'background', state) or '#ffffff'
         color = lambda value: tuple(channel // 257 for channel in self.winfo_rgb(value))
         font_name = style.lookup(style_name, 'font') or 'TkDefaultFont'
-        font = tkfont.Font(self, font=font_name)
-        size = font.actual('size')
+        size = int(self.tk.call('font', 'actual', font_name, '-size'))
         pixels = max(18, abs(size) if size < 0 else round(size * float(self.tk.call('tk', 'scaling'))))
         pixels = getattr(self,'_vertical_pixel_size',
                          max(min(pixels, 18), round(getattr(self._root(), '_sumuww_body_pixels', pixels)*.8)))
-        bold = font.actual('weight') == 'bold'
+        bold = str(self.tk.call('font', 'actual', font_name, '-weight')) == 'bold'
         inline = self._vertical_inline if len(text) < 120 or getattr(self,'_vertical_compact',False) else max(130,self._vertical_inline)
         available = getattr(self, '_vertical_max_width', 32768)
-        ppm, width, _ = render_vertical_ppm(text,pixels,color(fg),color(bg),inline,bold,available)
+        color_fg, color_bg = color(fg), color(bg)
+        request = text, pixels, color_fg, color_bg, inline, bold, available
+        if self._vertical_image is not None and request == getattr(self, '_vertical_request', None):
+            if str(self._vertical_image) not in str(self.cget('image')) or str(self.cget('compound')) != 'none':
+                super().configure(image=self._vertical_image,compound='none')
+            return
+        ppm, width, _ = render_vertical_ppm(*request)
         while width > available and inline < 8000:
             inline = int(inline * 1.4)
-            ppm, width, _ = render_vertical_ppm(text,pixels,color(fg),color(bg),inline,bold,available)
-        key = text, pixels, color(fg), color(bg), inline, bold, available
+            ppm, width, _ = render_vertical_ppm(text,pixels,color_fg,color_bg,inline,bold,available)
+        key = text, pixels, color_fg, color_bg, inline, bold, available
+        self._vertical_request = request
         if key == self._vertical_key:
             if str(self._vertical_image) not in str(self.cget('image')) or str(self.cget('compound'))!='none':
                 super().configure(image=self._vertical_image,compound='none')
             return
-        ppm, _, _ = render_vertical_ppm(*key)
         image = tk.PhotoImage(master=self, data=ppm, format='PPM')
         super().configure(image=image, compound='none')
         self._vertical_image, self._vertical_key = image, key
@@ -291,6 +310,8 @@ class VerticalMenubutton(_VerticalCaption, ttk.Menubutton):
 class VerticalTreeview(ttk.Treeview):
     """Keep native rows/selection/scrollbars; paint Mongolian cells vertically."""
     def __init__(self, *args, **kwargs):
+        self._fit_content_columns = kwargs.pop('fit_content_columns', False)
+        self._column_content_changed = True
         self._heading_images = {}
         self._cell_labels = []
         self._cell_signature = None
@@ -309,6 +330,7 @@ class VerticalTreeview(ttk.Treeview):
 
     def heading(self, column, option=None, **kwargs):
         if 'text' in kwargs:
+            self._column_content_changed = True
             value = str(kwargs['text'])
             if contains_mongolian(value):
                 background = ttk.Style(self).lookup('Treeview.Heading','background') or '#dcdad5'
@@ -332,11 +354,13 @@ class VerticalTreeview(ttk.Treeview):
 
     def insert(self, *args, **kwargs):
         result = super().insert(*args, **kwargs)
+        self._column_content_changed = True
         self._schedule_cells()
         return result
 
     def delete(self, *args):
         result = super().delete(*args)
+        self._column_content_changed = True
         self._schedule_cells()
         return result
 
@@ -358,6 +382,27 @@ class VerticalTreeview(ttk.Treeview):
 
     def _paint_cells(self):
         self._paint_job = None
+        if self._fit_content_columns and self._column_content_changed:
+            self._column_content_changed = False
+            style = ttk.Style(self)
+            body = style.lookup('Treeview', 'font') or 'TkDefaultFont'
+            heading = style.lookup('Treeview.Heading', 'font') or 'TkHeadingFont'
+            for column in self.cget('columns'):
+                image = self._heading_images.get(column)
+                caption = self.heading(column, 'text')
+                width = image.width() if image else int(self.tk.call('font', 'measure', heading, caption))
+                values = {self.set(item, column) for item in self.get_children()}
+                for value in values:
+                    if contains_mongolian(value):
+                        _, pixels, _ = render_vertical_ppm(value, pixel_size=18, inline=80)
+                    else:
+                        pixels = int(self.tk.call('font', 'measure', body, value))
+                    width = max(width, pixels)
+                minimum = max(70, width + 14)
+                if self.column(column, 'minwidth') != minimum:
+                    self.column(column, minwidth=minimum, width=minimum)
+        if not self._heading_images and not self._cell_labels:
+            return
         signature = (tuple(self.selection()), self.yview(), self.xview(), bool(self._heading_images),
             ttk.Style(self).lookup('Treeview', 'background'), ttk.Style(self).lookup('Treeview', 'foreground'),
             tuple((item, self.item(item, 'values'), tuple(self.bbox(item, column) for column in self.cget('columns')))

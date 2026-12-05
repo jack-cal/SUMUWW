@@ -1085,8 +1085,7 @@ class AppService:
                               allow_internet=settings['allow_internet'], for_listen=True)
         peers = [endpoint(item, allow_zero=False, allow_lan=settings['allow_lan'],
                           allow_internet=settings['allow_internet']) for item in settings['peers']]
-        if self._privacy_options['mode'] == 'i2p':
-            peers = [peer for peer in peers if peer[0].endswith('.b32.i2p')]
+        peers = [peer for peer in peers if not peer[0].lower().endswith('.i2p')]
         # Initial contacts are independent of saved manual peers. Existing empty
         # settings gain provider discovery without rewriting any preference or
         # overriding an explicit internet opt-out.
@@ -1267,7 +1266,6 @@ class AppService:
         listener = snapshot.get('listen') or {}
         return {'listen': self.listen, 'peers': list(self._settings['peers']),
                 'privacy': dict(self._privacy_options,
-                                i2p_address=(snapshot.get('privacy') or {}).get('i2p_address'),
                                 router=(snapshot.get('privacy') or {}).get('router'),
                                 router_error=(snapshot.get('privacy') or {}).get('router_error')),
                 'allow_internet': self.allow_internet, 'allow_lan': self.allow_lan,

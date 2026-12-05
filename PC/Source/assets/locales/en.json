@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "IP protection",
   "Local router port": "Local router port",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor and I2P are optional and bundled with SUMUWW. Only the selected router runs; Direct runs neither. No separate router installation or port setting is needed. If a private connection fails, it does not switch to Direct. I2P requires b32.i2p peers.",
   "Every block": "Every block",
   "ASERT from block {0:,}": "ASERT from block {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 from block {0:,}",
   "Run": "Run",
   "Do not show this help again.": "Do not show this help again.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nBenefit: Helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If this connection fails, direct connections stay disabled.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nBenefit: Helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If this connection fails, direct connections stay disabled.\n\nI2P peers are required.",
   "Responding addresses: {0} | Distinct nodes: {1} | No valid response: {2} | Checked addresses: {3}": "Responding addresses: {0} | Distinct nodes: {1} | No valid response: {2} | Checked addresses: {3}",
   "Node ID": "Node ID",
   "Direction": "Direction",
@@ -383,5 +380,6 @@
   "Blocks verified": "Blocks verified",
   "Node status": "Node status",
   "Stop mining before changing connection settings.": "Stop mining before changing connection settings.",
-  "Block download": "Block download"
+  "Block download": "Block download",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP."
 }

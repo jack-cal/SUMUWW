@@ -1,3 +1,7 @@
+SUMUWW 0.57.77
+
+Removed I2P from connection settings and from the application package. Direct and Tor remain available. Existing I2P settings use Tor after the update.
+
 SUMUWW 0.57.72
 Fixed clipped text and table columns by adjusting page layouts, text sizes and wrapping to the window size.
 

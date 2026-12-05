@@ -22,11 +22,10 @@ install()
 from sumuww.managed_privacy import ManagedRouter
 report={'cwd':os.getcwd(),'routers':{}}
 with tempfile.TemporaryDirectory(prefix='wallet-router-diagnostic-') as folder:
-    for mode in ('tor','i2p'):
+    for mode in ('tor',):
         router=ManagedRouter(mode,folder)
         binary,kind=router._binary()
         command=router._command(binary,kind)
-        if mode=='i2p':command+=['--log=stdout','--loglevel=debug']
         args=jclass('java.util.ArrayList')()
         for arg in command:args.add(str(arg))
         output=Path(folder)/(mode+'-output.txt')

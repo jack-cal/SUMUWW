@@ -34,8 +34,6 @@
   "Run": "চালু করুন",
   "Restore": "পুনরুদ্ধার করুন",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nসুবিধা: অন্য নোড থেকে আপনার আসল IP লুকাতে সাহায্য করে।\n\nঅসুবিধা: সংযোগ ও সিঙ্ক ধীর হতে পারে এবং ব্যাটারি ও ডেটার ব্যবহার বাড়তে পারে। লেনদেনের রেকর্ড প্রকাশ্য থাকে। সংযোগ ব্যর্থ হলে সরাসরি সংযোগ চালু হবে না।",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nসুবিধা: অন্য নোড থেকে আপনার আসল IP লুকাতে সাহায্য করে।\n\nঅসুবিধা: সংযোগ ও সিঙ্ক ধীর হতে পারে এবং ব্যাটারি ও ডেটার ব্যবহার বাড়তে পারে। লেনদেনের রেকর্ড প্রকাশ্য থাকে। সংযোগ ব্যর্থ হলে সরাসরি সংযোগ চালু হবে না।\n\nI2P নোড প্রয়োজন।",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "সরাসরি সংযোগ Tor বা I2P ব্যবহার করে না। সাধারণত এটি দ্রুত এবং কম সম্পদ ব্যবহার করে। অন্য নোড আপনার সংযোগের IP দেখতে পারে।",
   "Language": "ভাষা",
   "Startup error": "স্টার্টআপ ত্রুটি",
   "The wallet could not start. Reopen the app.": "ওয়ালেটটি শুরু করা যায়নি। অ্যাপটি আবার খুলুন।",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "দাবি না করা পুরস্কার",
   "Reward not fully claimed": "পুরস্কারের আংশিক দাবি",
   "Confirm": "নিশ্চিত করুন",
-  "Net amount": "ব্যালেন্সের পরিবর্তন"
+  "Net amount": "ব্যালেন্সের পরিবর্তন",
+  "Startup block download": "শুরুতে ব্লক ডাউনলোড",
+  "Opening local block data…": "স্থানীয় ব্লকের তথ্য খোলা হচ্ছে…",
+  "Downloading block headers…": "ব্লক হেডার ডাউনলোড হচ্ছে…",
+  "Downloading and verifying block data…": "ব্লকের তথ্য ডাউনলোড ও যাচাই হচ্ছে…",
+  "Block download complete": "ব্লক ডাউনলোড সম্পূর্ণ",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "{0}টি ব্লক ডাউনলোড হয়েছে · {1} MiB · {2}টি নতুন ব্লক যাচাই হয়েছে",
+  "Node startup failed": "নোড স্টার্টআপ ব্যর্থ হয়েছে৷",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "সাধারণত এটি দ্রুত এবং কম সম্পদ ব্যবহার করে। অন্য নোড আপনার সংযোগের IP দেখতে পারে।"
 }

@@ -32,6 +32,8 @@ def batched_paint(function):
             root._sumuww_paint_batch = False
             if root.winfo_exists():
                 user.SendMessageW(window, 0x000B, 1, 0)
-                # Invalidate the completed layout including child controls.
-                user.RedrawWindow(window, None, None, 0x0485)
+                # Repaint the completed client area and its controls. Erasing
+                # the background or redrawing the window frame exposes blank
+                # pixels before the newly positioned controls are painted.
+                user.RedrawWindow(window, None, None, 0x00A1)  # INVALIDATE | NOERASE | ALLCHILDREN
     return change

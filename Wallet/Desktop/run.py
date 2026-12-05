@@ -19,9 +19,10 @@ from sumuww.brand import apply_window_icon, artwork
 from sumuww.vertical_text import VerticalLabel, VerticalButton
 from sumuww.primitives import format_amount
 from sumuww import __version__ as CORE_VERSION
+from sumuww.startup_download import StartupDownloadPanel
 import wallet_runtime as runtime
 
-VERSION = '1.0.15'
+VERSION = '1.0.17'
 
 
 class WalletDialog(simpledialog.Dialog):
@@ -210,6 +211,8 @@ class WalletApp:
         self.button(nav, 'Lock', lambda: self.call('lock', done=self.update), side='right')
         self.status_label = self.label(frame, text=self.t('Starting your wallet…'), wraplength=800)
         self.status_label.pack(fill='x', pady=(0, 12))
+        self.startup_download = StartupDownloadPanel(frame, self.t)
+        self.startup_download.pack(fill='x', pady=(0, 12))
         area = ttk.Frame(frame)
         area.pack(fill='both', expand=True)
         self.body_canvas = tk.Canvas(area, background='#f4f7fb', highlightthickness=0)
@@ -358,6 +361,8 @@ class WalletApp:
                 else:
                     self.set_busy(False)
                 if error is not None:
+                    if not self.started:
+                        self.startup_download.display(failed=True)
                     self.notice(self.t('Check'), self.friendly(error))
                 elif done:
                     done(value)
@@ -390,6 +395,7 @@ class WalletApp:
 
     def update_status(self):
         node = self.state.get('node') or {}
+        self.startup_download.display(node.get('startup_download'))
         peers = node.get('peers', [])
         count = len(peers) if isinstance(peers, list) else peers if isinstance(peers, int) else 0
         sync = node.get('sync_state')

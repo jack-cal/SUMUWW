@@ -36,9 +36,9 @@ Withdrawing required consent stops the node and mining and returns to the consen
 
 ## IP protection
 
-Tor and I2P are optional and bundled with SUMUWW. Only the selected router runs; Direct runs neither. No separate router installation or port setting is needed. If a private connection fails, it does not switch to Direct. I2P requires b32.i2p peers.
+Tor is bundled with SUMUWW. If Tor fails, the node does not switch to a direct connection.
 
-Local router port: Tor SOCKS5 `127.0.0.1:9050`; I2P SAM `127.0.0.1:7656`.
+Tor uses a local SOCKS5 proxy.
 
 <!-- payment-policy-20261116 -->
 

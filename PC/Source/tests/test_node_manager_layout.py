@@ -41,6 +41,21 @@ class MonitorLocaleLayoutTests(unittest.TestCase):
                  'advertised_tip':'a'*64,'latency_ms':n+1,
                  'reason':'SUMUWW identity handshake passed','discovered_peers':[]}for n in range(count)]
 
+    def test_result_columns_reveal_complete_status_and_tip(self):
+        self.root.geometry('1100x600')
+        self.root.deiconify()
+        self.monitor.results=self.results()
+        self.app._show_results()
+        self.root.update()
+        table=self.app.table
+        row=table.get_children()[0]
+        body=ttk.Style(self.root).lookup('Treeview','font') or 'TkDefaultFont'
+        for col in ('status','tip','reason'):
+            text=table.set(row,col)
+            width=int(self.root.tk.call('font','measure',body,text))
+            self.assertGreaterEqual(table.column(col,'width'),width+12,col)
+        self.assertEqual(table.set(row,'tip'),'a'*64)
+
     def test_every_language_switch_away_back_preserves_pending_state_and_fits_controls(self):
         self.root.deiconify()
         future=Future();self.app._future=future

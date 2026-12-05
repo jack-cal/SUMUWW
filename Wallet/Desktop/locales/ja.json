@@ -34,8 +34,6 @@
   "Run": "実行",
   "Restore": "復元",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\n利点：他のノードから実際のIPを隠すのに役立ちます。\n\n欠点：接続や同期が遅くなり、電池やデータの使用量が増える場合があります。取引記録は公開されたままです。接続に失敗しても直接接続には切り替わりません。",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\n利点：他のノードから実際のIPを隠すのに役立ちます。\n\n欠点：接続や同期が遅くなり、電池やデータの使用量が増える場合があります。取引記録は公開されたままです。接続に失敗しても直接接続には切り替わりません。\n\nI2Pノードが必要です。",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "TorもI2Pも使用しません。通常は接続が速く、資源の使用も少なくなります。他のノードに接続元IPが見えます。",
   "Language": "言語",
   "Startup error": "起動エラー",
   "The wallet could not start. Reopen the app.": "ウォレットを開始できませんでした。アプリを再度開きます。",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "未請求の報酬",
   "Reward not fully claimed": "報酬の一部のみ請求",
   "Confirm": "確認する",
-  "Net amount": "残高の増減"
+  "Net amount": "残高の増減",
+  "Startup block download": "起動時のブロックダウンロード",
+  "Opening local block data…": "保存済みのブロックデータを開いています…",
+  "Downloading block headers…": "ブロックヘッダーをダウンロード中…",
+  "Downloading and verifying block data…": "ブロックデータをダウンロード・検証中…",
+  "Block download complete": "ブロックのダウンロード完了",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "{0} ブロックをダウンロード · {1} MiB · 新たに {2} ブロックを検証済み",
+  "Node startup failed": "ノードの起動に失敗しました",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "通常は接続が速く、資源の使用も少なくなります。他のノードに接続元IPが見えます。"
 }

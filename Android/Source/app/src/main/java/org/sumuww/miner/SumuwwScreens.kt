@@ -28,7 +28,8 @@ internal class SumuwwScreens(
         val targetDraft: String, val sendAddress: String, val sendAmount: String,
         val error: String?, val tour: Boolean, val dark: Boolean,
         val palette: SumuwwTheme.Palette, val themeMode: String, val languageName: String,
-        val manualFee: Boolean = false, val feeDraft: String = "1", val historySearch: String = "", val statusUnavailable: Boolean = false, val blocks: JSONObject? = null, val blockSearch: String = "", val feeMode: Int = 1
+        val manualFee: Boolean = false, val feeDraft: String = "1", val historySearch: String = "", val statusUnavailable: Boolean = false, val blocks: JSONObject? = null, val blockSearch: String = "", val feeMode: Int = 1,
+        val updateAvailable: Boolean = false
     )
 
     val appRoot = FrameLayout(activity)
@@ -455,8 +456,6 @@ internal class SumuwwScreens(
 
     private fun security(p: LinearLayout) {
         setting(p,R.drawable.ic_security,"IP 보호","privacy",value=state.status?.optJSONObject("connection")?.optJSONObject("privacy")?.optString("mode") ?: "direct")
-        val i2p=state.status?.optJSONObject("connection")?.optJSONObject("privacy")?.optString("i2p_address")?:""
-        if(i2p.isNotBlank()&&i2p!="null")setting(p,R.drawable.ic_copy,"I2P","copyI2p",value=i2p)
         val prefs=activity.getSharedPreferences("sumuww-ui",0)
         setting(p,R.drawable.ic_security,"자동 보안 잠금","autoLock",value="${prefs.getInt("auto-lock-seconds",300)/60} min").tag="sumuww-auto-lock"
         p.addView(ui.label(tr("채굴 중에는 송금을 잠그고, 채굴 종료 후 지갑 키를 잠급니다."),14f,ui.muted),ui.params(bottom=16))
@@ -508,7 +507,8 @@ internal class SumuwwScreens(
         p.addView(ui.label(tr("SUMUWW"), 32f, ui.ink, true).apply { gravity = Gravity.CENTER }, ui.params(bottom = 8))
         p.addView(ui.label("Open Connections\nGreater Tomorrow.", 14f, ui.muted).apply { gravity = Gravity.CENTER }, ui.params(bottom = 32))
         metric(p, tr("앱 버전"), activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: "—")
-        setting(p, R.drawable.ic_info, "업데이트 확인", "checkUpdates").tag = "sumuww-update-check"
+        setting(p, R.drawable.ic_info, "업데이트 확인", "checkUpdates",
+            value = if (state.updateAvailable) "!" else "").tag = "sumuww-update-check"
         metric(p, tr("네트워크"), tr("SUMUWW"))
         metric(p, tr("블록 높이"), node()?.optInt("height")?.toString() ?: "—")
         setting(p, R.drawable.ic_info, "도움말", "help")

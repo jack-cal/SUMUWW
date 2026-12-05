@@ -85,8 +85,15 @@ def _guard_paths(args):
     # node filenames in each referenced directory, without looking up or reading
     # a user's active data directory. An explicit database also reserves its
     # custom-named sidecars and policy files.
-    databases = ([args.database] if args.database is not None else
-                 [Path(path).absolute().parent / 'node.sqlite' for _, path in files])
+    if args.database is not None:
+        databases = [args.database]
+    else:
+        databases = []
+        for _, path in files:
+            directory = Path(path).resolve().parent
+            if os.path.normcase(directory.name) == 'pq-identity':
+                directory = directory.parent
+            databases.append(directory / 'node.sqlite')
     reserved = [item for database in databases for item in reserved_node_paths(database)]
     for _, path in files:
         if (any(is_managed_privacy_path(path, database) for database in databases)
@@ -178,6 +185,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=f'SUMUWW v{__version__} local chain tools and encrypted wallet; networking uses the node command.')
     parser.add_argument('--database', type=Path, help='Explicit SQLite path')
     parser.add_argument('--network', choices=NETWORK_NAMES, default='regtest', help='Select sumuww explicitly for the independent coin')
+    parser.add_argument('--pq-upgrade',type=Path,help='Coordinated network-bound PQ activation schedule')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('info')
     commands.add_parser('verify')
@@ -201,6 +209,7 @@ def main(argv=None):
         command.add_argument('--wallet', type=Path, required=True, help='Encrypted wallet path')
         command.add_argument('--password-file', type=Path, help='Optional automation input; otherwise password is prompted without echo')
         if name == 'wallet-create':
+            command.add_argument('--post-quantum', action='store_true', help='Create an ML-DSA wallet for the scheduled PQ rules')
             command.add_argument('--hd', action='store_true', help='Create a 24-word seed wallet; export its words explicitly with wallet-export-seed')
         if name == 'wallet-recover-seed':
             command.add_argument('--phrase-file', type=Path, help='Private recovery input file; otherwise words are prompted without echo')
@@ -234,10 +243,26 @@ def main(argv=None):
             submitted_object = Transaction.deserialize(_hex_input(args.hex_file))
         elif args.command == 'submit-block':
             submitted_object = Block.deserialize(_hex_input(args.hex_file))
+        pq_options = {}
+        schedule = args.pq_upgrade
+        if schedule is None and args.database is not None:
+            candidate = args.database.resolve().parent / 'pq-upgrade.json'
+            if candidate.is_file():
+                schedule = candidate
+        if schedule is not None:
+            from sumuww_pq.upgrade import Upgrade
+            pq_options['pq_upgrade'] = Upgrade.load(schedule, network)
+        elif network.name == 'pq-lab':
+            pq_options['pq_link_activation'] = 101
         if args.command.startswith('wallet-'):
             password = _password(args, creating=args.command in ('wallet-create', 'wallet-recover-seed'))
             if args.command == 'wallet-create':
-                key = (create_hd_wallet if args.hd else create_wallet)(args.wallet, password, network=network)
+                use_pq = True if args.post_quantum else None
+                if not use_pq and network.name != 'dora' and schedule is not None and args.database is not None:
+                    with Chain(args.database, network=network, **pq_options) as chain:
+                        use_pq = chain.info()['height'] + 1 >= chain.pq_policy.activation
+                key = (create_hd_wallet if args.hd else create_wallet)(
+                    args.wallet, password, network=network, post_quantum=use_pq)
             elif args.command == 'wallet-recover-seed':
                 phrase = _phrase_input(args.phrase_file)
                 key = recover_hd_wallet(args.wallet, password, phrase, network=network)
@@ -282,7 +307,10 @@ def main(argv=None):
         else:
             if args.database is None:
                 parser.error('--database is required for chain commands')
-            with Chain(args.database, network=network, full_verification=args.command == 'verify') as chain:
+            with Chain(args.database, network=network, full_verification=args.command == 'verify',**pq_options) as chain:
+                if pq_options.get('pq_link_activation') is not None and args.command=='mine':
+                    from sumuww_pq.system_identity import load_or_create
+                    chain.boundary.set_identity(load_or_create(args.database.resolve().parent/'pq-identity',network.genesis.block_hash().hex()))
                 if args.command in ('info', 'verify'):
                     result = chain.info()
                     if args.command == 'verify':

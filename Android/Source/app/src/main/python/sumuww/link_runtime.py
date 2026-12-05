@@ -352,6 +352,7 @@ class LinkRuntime:
                 else:require(not self.state.selection_required(ar[2]),'Active candidate certificate is required')
                 require(proof_selected(random) and m==message(self.network,ar[0].hex(),br[0].hex(),ar[2],ar[1].hex(),m['signers'],m['beacon'],selection_id),'Unselected or mismatched signature request')
                 lock=selection.witness_lock(m) if certificate is not None else expected
+                self.state.check_signing_target(br[0])
                 signature=bytes.fromhex(self.keys.sign_once(lock,m));value={'left':signature[:32].hex(),'right':signature[32:].hex()}
             elif method=='attach':
                 m=body['message'];a=self.node.chain.get_block(bytes.fromhex(m['source']));b=self.node.chain.get_block(bytes.fromhex(m['target']))
@@ -371,6 +372,7 @@ class LinkRuntime:
                     ctx=body['selection']['proposal']['context']
                     require(ctx['source']==m['source'] and ctx['target']==m['target'] and m.get('selection')==digest(body['selection']),'Attachment selection binding')
                 else:require(not self.state.selection_required(m['height']),'Active candidate certificate is required')
+                self.state.check_signing_target(b.block_hash())
                 value=self.keys.sign({'domain':'sumuww-target-attachment-v1','source_attachment':digest(source_body),'source_receipt':body['source_receipt']})
             else:raise ValueError('Unknown link request method')
             reply={'request':key,'ok':True,'value':value}
@@ -478,6 +480,7 @@ class LinkRuntime:
             proof={'message':m,'left':compress(b''.join(bytes.fromhex(p['left']) for p in ordered)),
                    'right':compress(b''.join(bytes.fromhex(p['right']) for p in ordered))}
             source_body={'domain':'sumuww-source-attachment-v1',**proof}
+            self.state.check_signing_target(b)
             proof['source_receipt']=self.keys.sign(source_body)
             if 'selection' in m:proof['selection']=saved['selection']
             persist('target_receipt')
@@ -534,9 +537,11 @@ class LinkRuntime:
                 self.metrics['rejected']+=1;self.last_error=str(error);self.deferred.pop(key,None)
         path=self.node.chain._path(self.node.chain.tip_hash);root=self.state.root(path)
         if root is None:return
-        self.recovery.schedule(path)
+        end_height=getattr(self.state,'end_height',None)
+        if end_height is None or len(path)<end_height:
+            self.recovery.schedule(path)
         # Discovery continues regardless of activation, setup and job progress.
-        rows=self.node.chain.connection.execute('SELECT hash FROM blocks WHERE height>=? ORDER BY height',(self.state.activation,)).fetchall()
+        rows=self.node.chain.connection.execute('SELECT hash FROM blocks WHERE height>=? AND (? IS NULL OR height<?) ORDER BY height',(self.state.activation,end_height,end_height)).fetchall()
         for (a,) in rows:
             # Let TCP readers, keepalives and mining control run between jobs.
             await asyncio.sleep(0)
@@ -551,6 +556,7 @@ class LinkRuntime:
             if not children:continue
             # Persist the exact A/B target. A late reply never moves to a later block.
             b=bytes.fromhex(saved['target']) if saved else children[0][0]
+            if end_height is not None and self.node.chain._row(b)[2]>=end_height:continue
             self.jobs[a]=self.spawn(self.link(a,b))
     def pending_candidate(self):return None
     async def close(self):

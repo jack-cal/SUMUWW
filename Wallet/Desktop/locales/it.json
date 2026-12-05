@@ -34,8 +34,6 @@
   "Run": "Avvia",
   "Restore": "Ripristina",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nVantaggio: aiuta a nascondere il tuo vero IP agli altri peer.\n\nSvantaggi: connessione e sincronizzazione possono rallentare e il consumo di batteria e dati aumentare. Le transazioni restano pubbliche. In caso di errore la connessione diretta resta disabilitata.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nVantaggio: aiuta a nascondere il tuo vero IP agli altri peer.\n\nSvantaggi: connessione e sincronizzazione possono rallentare e il consumo di batteria e dati aumentare. Le transazioni restano pubbliche. In caso di errore la connessione diretta resta disabilitata.\n\nServono peer I2P.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "La connessione diretta non usa Tor né I2P. Di solito è più veloce e usa meno risorse. Gli altri peer vedono l’IP della connessione.",
   "Language": "Lingua",
   "Startup error": "Errore di avvio",
   "The wallet could not start. Reopen the app.": "Impossibile avviare il portafoglio. Riapri l'app.",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Ricompensa non riscossa",
   "Reward not fully claimed": "Ricompensa riscossa in parte",
   "Confirm": "Conferma",
-  "Net amount": "Variazione del saldo"
+  "Net amount": "Variazione del saldo",
+  "Startup block download": "Download dei blocchi all’avvio",
+  "Opening local block data…": "Apertura dei dati locali dei blocchi…",
+  "Downloading block headers…": "Download delle intestazioni dei blocchi…",
+  "Downloading and verifying block data…": "Download e verifica dei dati dei blocchi…",
+  "Block download complete": "Download dei blocchi completato",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "{0} blocchi scaricati · {1} MiB · {2} nuovi blocchi verificati",
+  "Node startup failed": "L'avvio del nodo non è riuscito",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Di solito è più veloce e usa meno risorse. Gli altri peer vedono l’IP della connessione."
 }

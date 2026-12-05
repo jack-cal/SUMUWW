@@ -34,8 +34,6 @@
   "Run": "چلائیں",
   "Restore": "بحال کریں۔",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nفائدہ: دوسرے نوڈز سے آپ کا اصل IP چھپانے میں مدد کرتا ہے۔\n\nنقصانات: رابطہ اور ہم وقت سازی سست ہو سکتے ہیں اور بیٹری و ڈیٹا کا استعمال بڑھ سکتا ہے۔ لین دین کا ریکارڈ عوامی رہتا ہے۔ رابطہ ناکام ہو تو براہ راست رابطہ بند رہتا ہے۔",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nفائدہ: دوسرے نوڈز سے آپ کا اصل IP چھپانے میں مدد کرتا ہے۔\n\nنقصانات: رابطہ اور ہم وقت سازی سست ہو سکتے ہیں اور بیٹری و ڈیٹا کا استعمال بڑھ سکتا ہے۔ لین دین کا ریکارڈ عوامی رہتا ہے۔ رابطہ ناکام ہو تو براہ راست رابطہ بند رہتا ہے۔\n\nI2P نوڈز درکار ہیں۔",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "براہ راست رابطہ Tor یا I2P استعمال نہیں کرتا۔ عموماً یہ تیز اور کم وسائل استعمال کرتا ہے۔ دوسرے نوڈ آپ کے رابطے کا IP دیکھ سکتے ہیں۔",
   "Language": "زبان",
   "Startup error": "آغاز کی خرابی۔",
   "The wallet could not start. Reopen the app.": "پرس شروع نہیں ہو سکا۔ ایپ کو دوبارہ کھولیں۔",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "غیر وصول شدہ انعام",
   "Reward not fully claimed": "انعام جزوی طور پر وصول ہوا",
   "Confirm": "تصدیق کریں۔",
-  "Net amount": "بیلنس میں تبدیلی"
+  "Net amount": "بیلنس میں تبدیلی",
+  "Startup block download": "شروع ہوتے وقت بلاکس کا ڈاؤن لوڈ",
+  "Opening local block data…": "مقامی بلاک ڈیٹا کھولا جا رہا ہے…",
+  "Downloading block headers…": "بلاک ہیڈر ڈاؤن لوڈ ہو رہے ہیں…",
+  "Downloading and verifying block data…": "بلاک ڈیٹا ڈاؤن لوڈ اور تصدیق کیا جا رہا ہے…",
+  "Block download complete": "بلاکس کا ڈاؤن لوڈ مکمل",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "{0} بلاکس ڈاؤن لوڈ ہوئے · {1} MiB · {2} نئے بلاکس کی تصدیق ہوئی",
+  "Node startup failed": "نوڈ اسٹارٹ اپ ناکام ہوگیا۔",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "عموماً یہ تیز اور کم وسائل استعمال کرتا ہے۔ دوسرے نوڈ آپ کے رابطے کا IP دیکھ سکتے ہیں۔"
 }

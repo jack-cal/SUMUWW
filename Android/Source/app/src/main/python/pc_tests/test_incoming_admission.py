@@ -203,7 +203,10 @@ class IncomingAdmissionTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(.01)
         clients = await burst
         self.writers.extend(writer for _, writer in clients)
-        await asyncio.sleep(.05)
+        # Client connect completion does not mean all server callbacks ran.
+        # Observe actual admission completion instead of assuming 50 ms is enough.
+        await self.wait(lambda: server._stats['peer_limit_rejections'] >=
+                        32 - server._stats['incoming_probes'])
         self.assertGreaterEqual(server._stats['incoming_probes'], 1)
         self.assertLessEqual(len(server._sessions), server.max_peers + 1)
         self.assertEqual(identities, {s.nonce for s in server._healthy_sessions()})

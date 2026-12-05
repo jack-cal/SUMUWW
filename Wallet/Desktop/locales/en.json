@@ -112,8 +112,6 @@
   "Check the amount. Up to eight decimal places are supported.": "Check the amount. Up to eight decimal places are supported.",
   "The transfer review expired. Review it again.": "The transfer review expired. Review it again.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.",
   "Peers: {0} · Block: {1} · ": "Peers: {0} · Block: {1} · ",
   "{0} confirmations": "{0} confirmations",
   "Language": "Language",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Unclaimed reward",
   "Reward not fully claimed": "Reward not fully claimed",
   "Confirm": "Confirm",
-  "Net amount": "Net amount"
+  "Net amount": "Net amount",
+  "Startup block download": "Startup block download",
+  "Opening local block data…": "Opening local block data…",
+  "Downloading block headers…": "Downloading block headers…",
+  "Downloading and verifying block data…": "Downloading and verifying block data…",
+  "Block download complete": "Block download complete",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "Downloaded {0} blocks · {1} MiB · {2} new blocks verified",
+  "Node startup failed": "Node startup failed",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP."
 }

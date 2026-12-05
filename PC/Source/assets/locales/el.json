@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "Προστασία IP",
   "Local router port": "Θύρα τοπικού δρομολογητή",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Τα Tor και I2P είναι προαιρετικά και ενσωματωμένα στο SUMUWW. Εκτελείται μόνο το επιλεγμένο· το Direct δεν εκτελεί κανένα. Δεν απαιτείται ξεχωριστή εγκατάσταση ή ρύθμιση θύρας. Αποτυχία ιδιωτικής σύνδεσης δεν ενεργοποιεί το Direct. Το I2P απαιτεί κόμβους b32.i2p.",
   "Every block": "Κάθε μπλοκ",
   "ASERT from block {0:,}": "ASERT από το μπλοκ {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 από το μπλοκ {0:,}",
   "Run": "Εκτέλεση",
   "Do not show this help again.": "Να μην εμφανιστεί ξανά αυτή η βοήθεια.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Η άμεση σύνδεση δεν χρησιμοποιεί Tor ή I2P. Συνήθως είναι ταχύτερη και χρησιμοποιεί λιγότερους πόρους. Άλλοι κόμβοι βλέπουν την IP της σύνδεσής σας.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nΠλεονέκτημα: βοηθά να κρύβεται η πραγματική IP σας από άλλους κόμβους.\n\nΜειονεκτήματα: η σύνδεση και ο συγχρονισμός μπορεί να επιβραδυνθούν, με αυξημένη χρήση μπαταρίας και δεδομένων. Οι συναλλαγές παραμένουν δημόσιες. Σε αποτυχία η άμεση σύνδεση παραμένει απενεργοποιημένη.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nΠλεονέκτημα: βοηθά να κρύβεται η πραγματική IP σας από άλλους κόμβους.\n\nΜειονεκτήματα: η σύνδεση και ο συγχρονισμός μπορεί να επιβραδυνθούν, με αυξημένη χρήση μπαταρίας και δεδομένων. Οι συναλλαγές παραμένουν δημόσιες. Σε αποτυχία η άμεση σύνδεση παραμένει απενεργοποιημένη.\n\nΑπαιτούνται κόμβοι I2P.",
   "Responding addresses: {0} | Distinct nodes: {1} | No valid response: {2} | Checked addresses: {3}": "Διευθύνσεις που απάντησαν: {0} | Διαφορετικοί κόμβοι: {1} | Χωρίς έγκυρη απάντηση: {2} | Ελεγμένες διευθύνσεις: {3}",
   "Node ID": "ID κόμβου",
   "Direction": "Κατεύθυνση",
@@ -383,5 +380,6 @@
   "Blocks verified": "Επαληθευμένα μπλοκ",
   "Node status": "Κατάσταση κόμβου",
   "Stop mining before changing connection settings.": "Σταματήστε την εξόρυξη πριν αλλάξετε τις ρυθμίσεις σύνδεσης.",
-  "Block download": "Λήψη μπλοκ"
+  "Block download": "Λήψη μπλοκ",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Συνήθως είναι ταχύτερη και χρησιμοποιεί λιγότερους πόρους. Άλλοι κόμβοι βλέπουν την IP της σύνδεσής σας."
 }

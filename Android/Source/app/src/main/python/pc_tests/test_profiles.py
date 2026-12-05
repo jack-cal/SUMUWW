@@ -8,7 +8,7 @@ from sumuww.profiles import NetworkProfile, REGTEST, RETARGET_LAB, NETWORK_NAMES
 
 class NetworkProfileTests(unittest.TestCase):
     def test_registered_names_and_identity(self):
-        self.assertEqual(NETWORK_NAMES, ('regtest', 'retarget-lab', 'dora', 'sumuww'))
+        self.assertEqual(NETWORK_NAMES, ('regtest', 'retarget-lab', 'dora', 'pq-lab', 'sumuww'))
         self.assertIs(get_network('sumuww'), get_network('dora'))
         self.assertEqual(get_network('sumuww').name, 'dora')
         self.assertIs(get_network(), REGTEST)

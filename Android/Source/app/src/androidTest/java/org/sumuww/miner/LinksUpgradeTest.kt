@@ -31,10 +31,11 @@ class LinksUpgradeTest {
        unittest.defaultTestLoader.loadTestsFromTestCase(LinkTransportTests),
        unittest.defaultTestLoader.loadTestsFromTestCase(LegacyLinkTransportTests),
        unittest.defaultTestLoader.loadTestsFromModule(test_p20_dgw10)])
+   expected = suite.countTestCases()
    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
    report = stream.getvalue()
    if not result.wasSuccessful(): raise AssertionError(report)
-   assert result.testsRun == 27, report
+   assert result.testsRun == expected and expected >= 27, report
   """.trimIndent(),globals)
   File(context.getExternalFilesDir(null),"links-upgrade-test.txt").writeText(globals.callAttr("get","report").toString())
  }

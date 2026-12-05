@@ -34,8 +34,6 @@
   "Run": "Starten",
   "Restore": "Wiederherstellen",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nVorteil: hilft, Ihre echte IP vor anderen Peers zu verbergen.\n\nNachteile: Verbindung und Synchronisierung können langsamer werden, Akku- und Datenverbrauch steigen. Transaktionen bleiben öffentlich. Bei einem Fehler bleibt die direkte Verbindung deaktiviert.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nVorteil: hilft, Ihre echte IP vor anderen Peers zu verbergen.\n\nNachteile: Verbindung und Synchronisierung können langsamer werden, Akku- und Datenverbrauch steigen. Transaktionen bleiben öffentlich. Bei einem Fehler bleibt die direkte Verbindung deaktiviert.\n\nI2P-Peers sind erforderlich.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Die direkte Verbindung nutzt weder Tor noch I2P. Sie ist meist schneller und benötigt weniger Ressourcen. Andere Peers sehen Ihre Verbindungs-IP.",
   "Language": "Sprache",
   "Startup error": "Startfehler",
   "The wallet could not start. Reopen the app.": "Das Wallet konnte nicht gestartet werden. Öffnen Sie die App erneut.",
@@ -134,5 +132,6 @@
   "Issuance limit (block)": "Ausgabelimit des Blocks",
   "Available fees (block)": "Verfügbare Blockgebühren",
   "Unclaimed reward": "Nicht beanspruchte Belohnung",
-  "Reward not fully claimed": "Belohnung teilweise beansprucht"
+  "Reward not fully claimed": "Belohnung teilweise beansprucht",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Sie ist meist schneller und benötigt weniger Ressourcen. Andere Peers sehen Ihre Verbindungs-IP."
 }

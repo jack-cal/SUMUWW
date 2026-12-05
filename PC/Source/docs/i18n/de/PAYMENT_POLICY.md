@@ -18,4 +18,6 @@ Wallet-Dateiformate, Adressen und vorhandene Coins bleiben unverändert. Die vor
 
 <!-- /payment-policy-20261116 -->
 
-Nach einer gültigen Versionsantwort gibt der Knoten der Gegenstelle Zeit für die Bestätigung. Führen zwei ausgehende Verbindungen zum selben Knoten, bleibt ein Weg offen, bis die Synchronisierung über eine der Verbindungen abgeschlossen ist. 
+Nach einer gültigen Versionsantwort gibt der Knoten der Gegenstelle Zeit für die Bestätigung. Führen zwei ausgehende Verbindungen zum selben Knoten, bleibt ein Weg offen, bis die Synchronisierung über eine der Verbindungen abgeschlossen ist.
+
+Wenn Sie das gesamte verfügbare Guthaben eingeben, zieht die PC-Wallet die Gebühr ab und zeigt den Empfangsbetrag an. Bei Send → PQ gelten höchstens 100.000 vB und 5.000 Eingänge pro Transaktion.

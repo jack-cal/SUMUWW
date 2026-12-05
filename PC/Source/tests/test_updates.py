@@ -26,7 +26,9 @@ class UpdateUiTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(prefix='owned-update-ui-');self.root=tk.Tk();self.root.withdraw()
         self.service=AppService(Path(self.temp.name)/'node',network='regtest',peers=[],bootstrap=False)
-        self.app=SumuwwApp(self.root,self.service,language='ko',language_path=Path(self.temp.name)/'lang.json')
+        # Each test drives its own response. A startup lookup must not race it.
+        with patch.object(SumuwwApp,'_poll_updates'):
+            self.app=SumuwwApp(self.root,self.service,language='ko',language_path=Path(self.temp.name)/'lang.json')
         self.errors=[];self.root.report_callback_exception=lambda *e:self.errors.append(e)
         self.wait(lambda:self.app._started)
     def wait(self,predicate):
@@ -45,6 +47,31 @@ class UpdateUiTests(unittest.TestCase):
             except tk.TclError:pass
             result.append(self.labels(child))
         return '\n'.join(result)
+
+    def test_background_badge_tracks_version_without_opening_dialog(self):
+        def refresh(version):
+            result=updates.parse_manifest(manifest(version),'0.57.73')
+            with patch('sumuww.updates.check',return_value=result):
+                self.app._poll_updates()
+                self.wait(lambda:not self.app._update_inflight)
+        def check_badge(expected):
+            appearance=self.app.appearance
+            self.assertEqual(str(self.app.update_button.cget('text')).endswith('!'),expected)
+            self.assertEqual(appearance.settings_menu.entrycget('end','label').endswith('!'),expected)
+            self.assertEqual(appearance.dark_settings.cget('text'),'!' if expected else '')
+            self.assertIsNone(self.app._update_dialog)
+
+        refresh('0.57.74')
+        check_badge(True)
+        self.app.set_appearance('dark')
+        self.app.set_language('en')
+        check_badge(True)
+        with patch('sumuww.updates.check',side_effect=OSError('offline')):
+            self.app._request_update_status()
+            self.wait(lambda:not self.app._update_inflight)
+        check_badge(True)
+        refresh('0.57.73')
+        check_badge(False)
     def test_real_button_background_result_download_and_close(self):
         with patch('sumuww.updates.check',return_value=updates.parse_manifest(manifest(),'0.57.25')) as check:
             check.assert_not_called();self.app.update_button.invoke()

@@ -54,14 +54,14 @@ class HelpTests(unittest.TestCase):
         change,help_dialog=self.dispatch(hidden=True)
         change.assert_called_once_with(mode='tor',port=9050); help_dialog.assert_not_called()
 
-    def test_tor_preference_does_not_hide_i2p_help(self):
+    def test_tor_preference_does_not_hide_direct_help(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'privacy-help.json'
             save_hidden('tor',True,path)
             self.assertTrue(load_hidden(path)['tor'])
-            self.assertFalse(load_hidden(path).get('i2p',False))
-            save_hidden('i2p',True,path); save_hidden('tor',False,path)
-            self.assertEqual({'tor':False,'i2p':True},load_hidden(path))
+            self.assertFalse(load_hidden(path).get('direct',False))
+            save_hidden('direct',True,path); save_hidden('tor',False,path)
+            self.assertEqual({'tor':False,'direct':True},load_hidden(path))
 
     def test_corrupt_help_preference_shows_help_again(self):
         with tempfile.TemporaryDirectory() as directory:

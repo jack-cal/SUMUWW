@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "Ochrona IP",
   "Local router port": "Port lokalnego routera",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor i I2P są opcjonalne i dołączone do SUMUWW. Działa tylko wybrany; Direct nie uruchamia żadnego. Nie trzeba osobnej instalacji ani ustawiania portu. Błąd prywatnego połączenia nie włącza Direct. I2P wymaga węzłów b32.i2p.",
   "Every block": "Każdy blok",
   "ASERT from block {0:,}": "ASERT od bloku {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 od bloku {0:,}",
   "Run": "Uruchom",
   "Do not show this help again.": "Nie pokazuj ponownie tej pomocy.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Połączenie bezpośrednie nie używa Tor ani I2P. Zwykle jest szybsze i zużywa mniej zasobów. Inne węzły widzą IP połączenia.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nZaleta: pomaga ukryć prawdziwy IP przed innymi węzłami.\n\nWady: połączenie i synchronizacja mogą zwolnić, a zużycie baterii i danych wzrosnąć. Transakcje pozostają publiczne. Przy błędzie połączenie bezpośrednie pozostaje wyłączone.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nZaleta: pomaga ukryć prawdziwy IP przed innymi węzłami.\n\nWady: połączenie i synchronizacja mogą zwolnić, a zużycie baterii i danych wzrosnąć. Transakcje pozostają publiczne. Przy błędzie połączenie bezpośrednie pozostaje wyłączone.\n\nWymagane są węzły I2P.",
   "This node": "Ten węzeł",
   "Other node": "Inny węzeł",
   "Producer unavailable": "Twórca nieznany",
@@ -310,5 +307,6 @@
   "Issuance limit (block)": "Limit emisji bloku",
   "Available fees (block)": "Dostępne opłaty bloku",
   "Unclaimed reward": "Nieodebrana nagroda",
-  "Reward not fully claimed": "Nagroda odebrana częściowo"
+  "Reward not fully claimed": "Nagroda odebrana częściowo",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Zwykle jest szybsze i zużywa mniej zasobów. Inne węzły widzą IP połączenia."
 }

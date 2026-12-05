@@ -100,16 +100,18 @@ class StartupDownloadPanel(ttk.Frame):
             widget.pack_forget();widget.grid_forget()
         for col in range(3):self.columnconfigure(col,weight=1 if col==2 else 0)
         dark = self.dashboard_mode == 'dark'
-        self.heading.grid(row=0,column=0,sticky='w',padx=(0,14))
-        self.phase_label.grid(row=0,column=1,sticky='w',padx=(0,14),pady=(0,4))
+        gap = 3 if vertical else 14
+        self.heading.grid(row=0,column=0,sticky='w',padx=(0,gap))
+        self.phase_label.grid(row=0,column=1,sticky='w',padx=(0,gap),pady=(0,4))
         self.progress.grid(row=1,column=0,columnspan=3,sticky='ew',pady=(4,4))
         self.statistics.grid(row=0 if vertical else 2,column=2 if vertical else 0,columnspan=1 if vertical else 3,sticky='ew',pady=(4,0))
         for column,(number,caption) in enumerate(self.stat_labels):
             self.statistics.columnconfigure(column,uniform='' if vertical else 'download')
+            number.master.grid_configure(padx=(0, (2 if vertical else 8) if column < 2 else 0))
             number.configure(font='',style='DownloadMetric.TLabel')
             number.pack_forget();caption.pack_forget();number.grid_forget();caption.grid_forget()
             if vertical:
-                number.grid(row=0,column=1,sticky='w',padx=(6,0));caption.grid(row=0,column=0,sticky='w')
+                number.grid(row=0,column=1,sticky='w',padx=(2,0));caption.grid(row=0,column=0,sticky='w')
             else:
                 frame=number.master
                 frame.columnconfigure(0,weight=1);frame.columnconfigure(1,weight=1)

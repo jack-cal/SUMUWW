@@ -18,4 +18,6 @@ Formát souborů peněženky, adresy ani stávající mince se nezměnily. Dosav
 
 <!-- /payment-policy-20261116 -->
 
-Po přijetí platné odpovědi s verzí dá uzel protistraně čas na odeslání potvrzení. Pokud dvě odchozí spojení vedou ke stejnému uzlu, zůstane dostupná cesta otevřená, dokud přes jedno z nich neskončí synchronizace. 
+Po přijetí platné odpovědi s verzí dá uzel protistraně čas na odeslání potvrzení. Pokud dvě odchozí spojení vedou ke stejnému uzlu, zůstane dostupná cesta otevřená, dokud přes jedno z nich neskončí synchronizace.
+
+Po zadání celého dostupného zůstatku peněženka na počítači odečte poplatek a zobrazí částku pro příjemce. Send → PQ umožňuje nejvýše 100 000 vB a 5 000 vstupů na transakci.

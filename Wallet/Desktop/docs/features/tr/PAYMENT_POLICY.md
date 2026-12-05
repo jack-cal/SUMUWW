@@ -12,6 +12,9 @@ Cüzdan girdileri ve çıktıları bir kez seçer, ardından aynı işlem planı
 
 Normal P2WPKH ödemelerinde cüzdan, SIGHASH_ALL baytı dahil en fazla 71 baytlık low-R ve low-S imzalar üretir. Bu bir imzalama ve boyut tahmini politikasıdır; diğer geçerli imzalara getirilen yeni bir mutabakat sınırı değildir. Daha kısa bir imza gerçek sanal boyutu azaltabilir. 
 
+
+
+
 ## Android imza uyumluluğu
 
 Cüzdan dosya biçimleri, adresler ve mevcut coinler değişmedi. Eski şifrelenmiş cüzdan yedeği yeni uygulamada geri yüklenerek aynı cüzdan kullanılabilir. Android düğümü 0.6.103 ve cüzdan 1.1.14 yeni bir sürüm imzalama anahtarı kullanır. Başka anahtarla imzalanmış bir kurulumun yerine yüklenemezler. Şifrelenmiş cüzdan yedeği ve çalışan bir kurtarma yöntemi edinene kadar eski uygulamayı ve verilerini saklayın. Güncellemeyi zorla yüklemek için eski uygulamayı kaldırmayın.

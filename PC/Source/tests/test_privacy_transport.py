@@ -109,41 +109,15 @@ class PrivacyTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(writer.closed)
         self.assertFalse(node._cooling_down('127.0.0.1'))
 
-    async def test_i2p_sam_session_lookup_stream_and_accept(self):
-        destination = base64.b64encode(bytes(387)).decode().replace('+','-').replace('/','~')
-        host = Transport._destination_address(destination)
-        commands = []
-        async def sam(reader,writer):
-            self.writers.append(writer)
-            while raw := await reader.readline():
-                command = raw.decode().strip(); commands.append(command)
-                if command.startswith('HELLO'):
-                    reply = 'HELLO REPLY RESULT=OK VERSION=3.1'
-                elif command.startswith('SESSION CREATE'):
-                    reply = 'SESSION STATUS RESULT=OK DESTINATION='+destination
-                elif command.startswith('NAMING'):
-                    reply = 'NAMING REPLY RESULT=OK VALUE='+destination
-                elif command.startswith('STREAM CONNECT'):
-                    reply = 'STREAM STATUS RESULT=OK'
-                else:
-                    reply = 'STREAM STATUS RESULT=OK\n'+destination
-                writer.write((reply+'\n').encode()); await writer.drain()
-                if command.startswith('STREAM'):
-                    writer.write(b'peer-data'); await writer.drain()
-                    await reader.read(); break
-        port = await self.server(sam)
-        transport = Transport(settings('i2p',port))
-        with patch('socket.getaddrinfo', side_effect=AssertionError('I2P DNS leak')):
-            r,w = await transport.open((host,18444)); self.writers.append(w)
-            self.assertEqual(b'peer-data', await r.readexactly(9))
-            r,w = await transport.accept(); self.writers.append(w)
-            self.assertEqual(host,w._sumuww_peer_identity)
-            self.assertEqual(b'peer-data', await r.readexactly(9))
-        self.assertEqual(host,transport.address)
-        self.assertEqual(1,sum(c.startswith('SESSION CREATE') for c in commands))
+    def test_removed_mode_is_rejected_and_saved_private_mode_uses_tor(self):
+        from sumuww.privacy import load, overlay_host
         with self.assertRaises(ValueError):
-            await transport.open(('example.com',18444))
-        await transport.stop()
+            settings('i2p')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'privacy-settings.json'
+            path.write_text('{"mode":"i2p","port":7656}')
+            self.assertEqual(load(directory), settings('tor'))
+            self.assertTrue(overlay_host('example.b32.i2p'))
 
     async def test_service_settings_persist_and_corruption_does_not_enable_direct_mode(self):
         service = AppService(self.directory.name,network='regtest',listen='127.0.0.1:0')

@@ -296,13 +296,9 @@ class _PrivacyDialog(simpledialog.Dialog):
 
     def body(self, master):
         self.mode = tk.StringVar(master, value=self.options.get('mode', 'direct'))
-        picker = ttk.Combobox(master, textvariable=self.mode, values=('direct', 'tor', 'i2p'), state='readonly')
+        picker = ttk.Combobox(master, textvariable=self.mode, values=('direct', 'tor'), state='readonly')
         picker.pack(fill='x')
         picker.bind('<<ComboboxSelected>>', lambda _: self.ok())
-        if self.options.get('i2p_address'):
-            _label(master, text='I2P').pack(anchor='w')
-            address = tk.StringVar(master, value=self.options['i2p_address']+':18444')
-            ttk.Entry(master, textvariable=address, state='readonly', width=65).pack(fill='x')
 
     def buttonbox(self):
         box = ttk.Frame(self, padding=10)
@@ -331,8 +327,8 @@ class _PrivacyHelpDialog(simpledialog.Dialog):
         super().__init__(parent, tr('IP protection')+' · '+mode.upper())
 
     def body(self, master):
-        from .privacy import NOTICE_DIRECT, NOTICE_TOR, NOTICE_I2P
-        key = {'direct': NOTICE_DIRECT, 'tor': NOTICE_TOR, 'i2p': NOTICE_I2P}[self.mode]
+        from .privacy import NOTICE_DIRECT, NOTICE_TOR
+        key = {'direct': NOTICE_DIRECT, 'tor': NOTICE_TOR}[self.mode]
         _label(master, text=tr(key), wraplength=500, justify='left').pack(fill='x', pady=14)
         self.hide_help = tk.BooleanVar(master, value=False)
         _checkbutton(master, text=tr('Do not show this help again.'), variable=self.hide_help).pack(anchor='w', pady=(0, 10))

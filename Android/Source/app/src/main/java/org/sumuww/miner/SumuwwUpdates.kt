@@ -13,7 +13,7 @@ import java.net.URL
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 
-/** Explicit, read-only GitHub lookup. Installation remains a user action. */
+/** Read-only GitHub version lookup. */
 internal object SumuwwUpdateSource {
  const val MANIFEST="https://raw.githubusercontent.com/jack-cal/SUMUWW/main/updates.json"
  const val RELEASES="https://github.com/jack-cal/SUMUWW/releases"
@@ -39,15 +39,38 @@ internal object SumuwwUpdateSource {
  }
 }
 
-internal class SumuwwUpdates(private val activity:Activity,private val visible:()->Boolean) {
+internal class SumuwwUpdates(private val activity:Activity, private val visible:()->Boolean,
+                             private val onAvailabilityChanged:()->Unit) {
  private var dialog:AlertDialog?=null
  private val main=Handler(Looper.getMainLooper())
  private val worker=Executors.newSingleThreadExecutor{r->Thread(r,"sumuww-update-check").apply{isDaemon=true}}
  @Volatile private var connection:HttpURLConnection?=null
  @Volatile private var generation=0
+ var available=false
+  private set
+ private var checking=false
+ private var showResult=false
+ private val interval=60L*60*1000
+ private var nextCheck=0L
+ private val poll=object:Runnable {
+  override fun run(){
+   val now=android.os.SystemClock.elapsedRealtime()
+   if(now>=nextCheck)request()
+   main.postDelayed(this,(nextCheck-now).coerceAtLeast(1000))
+  }
+ }
+ fun resume(){
+  main.removeCallbacks(poll)
+  main.post(poll)
+ }
+ fun pause(){
+  main.removeCallbacks(poll)
+  if(checking)nextCheck=0
+  cancel()
+ }
  private fun tr(s:String)=UiLanguage.text(activity,s)
- fun cancel(){generation++;connection?.disconnect();connection=null;dialog?.dismiss();dialog=null}
- fun close(){cancel();worker.shutdownNow()}
+ fun cancel(){generation++;checking=false;showResult=false;connection?.disconnect();connection=null;dialog?.dismiss();dialog=null}
+ fun close(){pause();worker.shutdownNow()}
  private fun message(text:String,url:String?=null){
   if(!visible()||activity.isDestroyed||activity.isFinishing)return
   dialog?.dismiss()
@@ -60,9 +83,16 @@ internal class SumuwwUpdates(private val activity:Activity,private val visible:(
    }.create().apply{setOnCancelListener{cancel()};show()}
  }
  fun check(){
-  cancel();if(worker.isShutdown)return
-  val epoch=generation
+  if(worker.isShutdown)return
+  showResult=true
   message(tr("업데이트 확인 중…"),SumuwwUpdateSource.RELEASES)
+  request()
+ }
+ private fun request(){
+  if(checking||worker.isShutdown)return
+  val epoch=generation
+  checking=true
+  nextCheck=android.os.SystemClock.elapsedRealtime()+interval
   worker.execute{
    var current:HttpURLConnection?=null
    try{
@@ -82,8 +112,21 @@ internal class SumuwwUpdates(private val activity:Activity,private val visible:(
     }
     val installed=activity.packageManager.getPackageInfo(activity.packageName,0).versionName?:error("Missing installed version")
     val release=SumuwwUpdateSource.parse(raw,installed)
-    main.post{if(generation==epoch)message(tr(if(release.available)"새 버전이 있습니다." else "새 업데이트가 없습니다.")+"\nSUMUWW "+installed+"\nGitHub "+release.version,release.url)}
-   }catch(_:Exception){main.post{if(generation==epoch)message(tr("업데이트 정보를 가져올 수 없습니다."),SumuwwUpdateSource.RELEASES)}}
+    main.post{
+     if(generation==epoch){
+      checking=false
+      if(available!=release.available){available=release.available;onAvailabilityChanged()}
+      if(showResult)message(tr(if(release.available)"새 버전이 있습니다." else "새 업데이트가 없습니다.")+"\nSUMUWW "+installed+"\nGitHub "+release.version,release.url)
+      showResult=false
+     }
+    }
+   }catch(_:Exception){main.post{
+    if(generation==epoch){
+     checking=false
+     if(showResult)message(tr("업데이트 정보를 가져올 수 없습니다."),SumuwwUpdateSource.RELEASES)
+     showResult=false
+    }
+   }}
    finally{current?.disconnect();if(connection===current)connection=null}
   }
  }

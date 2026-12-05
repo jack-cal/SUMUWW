@@ -3,24 +3,27 @@ $ErrorActionPreference = 'Stop'
 function Save-SumuwwFirewallRecord {
     param([string]$Path, [string]$RuleName)
 
-    # This optional record is created once. Never truncate an existing file:
-    # it may be a legacy wallet, a link to one, or a file created concurrently.
+    # Publish without overwriting or following an existing link at the destination.
+    $temporaryPath = [IO.Path]::Combine([IO.Path]::GetDirectoryName($Path), [IO.Path]::GetRandomFileName())
+    $sumuwwStream = [IO.File]::Open($temporaryPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
     try {
-        $sumuwwStream = [IO.File]::Open($Path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-    } catch [IO.IOException] {
-        $sumuwwErrorCode = $_.Exception.HResult -band 0xffff
-        if ($sumuwwErrorCode -eq 80 -or $sumuwwErrorCode -eq 183) {
-            return
+        try {
+            $sumuwwJson = @{ rule = $RuleName; tcp_port = 18444; enabled_at = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json
+            $sumuwwBytes = [Text.UTF8Encoding]::new($false).GetBytes($sumuwwJson + [Environment]::NewLine)
+            $sumuwwStream.Write($sumuwwBytes, 0, $sumuwwBytes.Length)
+            $sumuwwStream.Flush($true)
+        } finally {
+            $sumuwwStream.Dispose()
         }
-        throw
-    }
-    try {
-        $sumuwwJson = @{ rule = $RuleName; tcp_port = 18444; enabled_at = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json
-        $sumuwwBytes = [Text.UTF8Encoding]::new($false).GetBytes($sumuwwJson + [Environment]::NewLine)
-        $sumuwwStream.Write($sumuwwBytes, 0, $sumuwwBytes.Length)
-        $sumuwwStream.Flush($true)
+        try {
+            [IO.File]::Move($temporaryPath, $Path)
+            $temporaryPath = $null
+        } catch [IO.IOException] {
+            $sumuwwErrorCode = $_.Exception.GetBaseException().HResult -band 0xffff
+            if ($sumuwwErrorCode -ne 80 -and $sumuwwErrorCode -ne 183) { throw }
+        }
     } finally {
-        $sumuwwStream.Dispose()
+        if ($temporaryPath) { [IO.File]::Delete($temporaryPath) }
     }
 }
 

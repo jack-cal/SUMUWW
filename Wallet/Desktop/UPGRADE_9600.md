@@ -10,3 +10,5 @@ Multipart messages are limited to 16 MiB each, 64 MiB of declared concurrent pay
 
 Versions: Windows node 0.57.47; Android node 0.6.96 (156); Windows wallet 1.0.8; Android Wallet Current 1.1.7 (18); P2P Full and Light 0.3.5. Explorer 0.4.11 fixes wrapped navigation and locale formatting; it remains a read-only chain browser.    
 
+
+

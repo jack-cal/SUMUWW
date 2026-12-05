@@ -34,8 +34,6 @@
   "Run": "Çalıştır",
   "Restore": "Geri yükle",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nAvantaj: gerçek IP'nizi diğer eşlerden gizlemeye yardımcı olur.\n\nDezavantajlar: bağlantı ve eşitleme yavaşlayabilir, pil ve veri kullanımı artabilir. İşlem kayıtları herkese açık kalır. Bağlantı başarısız olursa doğrudan bağlantı kapalı kalır.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nAvantaj: gerçek IP'nizi diğer eşlerden gizlemeye yardımcı olur.\n\nDezavantajlar: bağlantı ve eşitleme yavaşlayabilir, pil ve veri kullanımı artabilir. İşlem kayıtları herkese açık kalır. Bağlantı başarısız olursa doğrudan bağlantı kapalı kalır.\n\nI2P eşleri gerekir.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Doğrudan bağlantı Tor veya I2P kullanmaz. Genellikle daha hızlıdır ve daha az kaynak tüketir. Diğer eşler bağlantı IP'nizi görebilir.",
   "Language": "Dil",
   "Startup error": "Başlatma hatası",
   "The wallet could not start. Reopen the app.": "M-cüzdan başlatılamadı. Uygulamayı yeniden açın.",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Talep edilmeyen ödül",
   "Reward not fully claimed": "Ödül kısmen talep edildi",
   "Confirm": "Onayla",
-  "Net amount": "Bakiye değişimi"
+  "Net amount": "Bakiye değişimi",
+  "Startup block download": "Başlangıçta blok indirme",
+  "Opening local block data…": "Yerel blok verileri açılıyor…",
+  "Downloading block headers…": "Blok başlıkları indiriliyor…",
+  "Downloading and verifying block data…": "Blok verileri indiriliyor ve doğrulanıyor…",
+  "Block download complete": "Blok indirme tamamlandı",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "{0} blok indirildi · {1} MiB · {2} yeni blok doğrulandı",
+  "Node startup failed": "Düğüm başlatma başarısız oldu",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Genellikle daha hızlıdır ve daha az kaynak tüketir. Diğer eşler bağlantı IP'nizi görebilir."
 }

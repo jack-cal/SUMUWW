@@ -18,4 +18,6 @@ Il formato dei file del portafoglio, gli indirizzi e le monete esistenti non son
 
 <!-- /payment-policy-20261116 -->
 
-Dopo una risposta di versione valida, il nodo lascia al suo interlocutore il tempo di inviare la conferma. Se due connessioni in uscita raggiungono lo stesso nodo, un percorso disponibile resta aperto finché una delle due completa la sincronizzazione. 
+Dopo una risposta di versione valida, il nodo lascia al suo interlocutore il tempo di inviare la conferma. Se due connessioni in uscita raggiungono lo stesso nodo, un percorso disponibile resta aperto finché una delle due completa la sincronizzazione.
+
+Inserendo l'intero saldo disponibile, il portafoglio su PC detrae la commissione e mostra l'importo che riceverà il destinatario. Send → PQ consente al massimo 100.000 vB e 5.000 input per transazione.

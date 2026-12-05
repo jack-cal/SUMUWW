@@ -205,10 +205,12 @@ _MINING_CONTEXT = threading.local()
 class _MiningSession:
     """One fully validated Chain, created/used/closed by one hash thread."""
 
-    def __init__(self, database, network, *, boundary_activation=None):
+    def __init__(self, database, network, *, boundary_activation=None,pq_link_activation=None,pq_identity=None,pq_upgrade=None):
         self.database = Path(database).resolve()
         self.network = get_network(network)
         self.boundary_activation = boundary_activation
+        self.pq_link_activation=pq_link_activation;self.pq_identity=pq_identity
+        self.pq_upgrade=pq_upgrade
         self._owner = None
         self._chain = None
         self.hardware_settings = hardware_mining.validate_settings()
@@ -228,7 +230,8 @@ class _MiningSession:
             raise RuntimeError('Mining session database or network mismatch')
         if self._chain is None:
             # The worker resumes the same locally validated database as the node.
-            self._chain = Chain(self.database, network=self.network,boundary_activation=self.boundary_activation)
+            self._chain = Chain(self.database, network=self.network,boundary_activation=self.boundary_activation,pq_link_activation=self.pq_link_activation,pq_upgrade=self.pq_upgrade)
+            if self.pq_identity is not None:self._chain.boundary.set_identity(self.pq_identity)
         return self._chain
 
     def run(self, database, network, public_script, cancellation):
@@ -340,10 +343,21 @@ class AppService:
     def __init__(self, directory, network='dora', listen=None, allow_lan=None,
                  allow_internet=None, peers=None, bootstrap=False, advertise=None,
                  bootstrap_manifest=None, bootstrap_scope='public', auto_address=None,
-                 privacy_router_factory=ManagedRouter):
+                 privacy_router_factory=ManagedRouter,pq_link_activation=None,pq_identity=None,pq_auto=True,pq_upgrade=None):
         self.directory = Path(directory).expanduser().resolve()
         self.database = self.directory / 'node.sqlite'
         self.network = get_network(network)
+        if pq_upgrade is None and (self.directory/'pq-upgrade.json').exists():
+            from sumuww_pq.upgrade import Upgrade
+            pq_upgrade=Upgrade.load(self.directory/'pq-upgrade.json',self.network)
+        if self.network.name=='pq-lab' and pq_link_activation is None and pq_upgrade is None:
+            pq_link_activation=101
+        self._pq_link_activation=pq_link_activation;self._pq_identity=pq_identity;self._pq_auto=pq_auto
+        self._pq_upgrade=pq_upgrade
+        if pq_upgrade is not None:
+            pq_upgrade.validate(self.network)
+            if pq_link_activation is not None or pq_identity is not None:
+                raise ValueError('Wallet upgrade cannot change peer identity or connection proofs')
         self._privacy_options = privacy.load(self.directory)
         self._privacy_router_factory = privacy_router_factory
         if bootstrap_scope not in ('public', 'loopback') or (self.network.name == 'dora' and bootstrap_scope != 'public'):
@@ -492,6 +506,9 @@ class AppService:
     def submit_payment(self, quote_id):
         return self._submit('submit_payment', quote_id)
 
+    def prepare_migration(self, destination, password, create=False):
+        return self._submit('prepare_migration', destination, password, create)
+
     def backup_wallet(self, path, password):
         return self._submit('backup', path, password)
 
@@ -629,7 +646,8 @@ class AppService:
             self._node = self._make_node(self._settings)
             await self._node.start()
             self._mining_session = _MiningSession(self.database, self.network,
-                boundary_activation=self._node.chain.boundary.activation)
+                boundary_activation=self._node.chain.boundary.activation if self._pq_link_activation is None else None,
+                pq_link_activation=self._pq_link_activation,pq_identity=self._pq_identity,pq_upgrade=self._pq_upgrade)
             self._mining_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='sumuww-app-hash')
             if self._rpc_settings['enabled']:
                 try:
@@ -902,7 +920,10 @@ class AppService:
             else:
                 loader = {'create': keystore_create, 'open': keystore_load,
                           'create_seed': create_hd_wallet}[operation]
-                key = loader(path, password, network=self.network)
+                options={}
+                if operation!='open' and self.network.name!='dora' and self._node.chain.pq_policy is not None:
+                    options['post_quantum']=self._node.chain.info()['height']+1>=self._node.chain.pq_policy.activation
+                key = loader(path, password, network=self.network,**options)
             return self._select_wallet(key, path)
         if operation == 'recovery_phrase':
             if self._wallet_path is None or self._wallet_kind != 'hd':
@@ -929,7 +950,10 @@ class AppService:
             quote = self._prepare_payment(*arguments)
             return self._submit_payment(quote['quote_id'])
         if operation == 'prepare_payment':
-            return self._prepare_payment(*arguments)
+            return self._prepare_payment(*arguments, deduct_fee_at_full_balance=True)
+        if operation == 'prepare_migration':
+            await self._halt_wallet_mining()
+            return self._prepare_migration(*arguments)
         if operation == 'submit_payment':
             return self._submit_payment(*arguments)
         if operation == 'peer':
@@ -951,7 +975,7 @@ class AppService:
             return await self._configure_privacy(*arguments)
         raise AppServiceError('Unknown service command')
 
-    def _prepare_payment(self, address, amount_string, fee_string):
+    def _prepare_payment(self, address, amount_string, fee_string, *, deduct_fee_at_full_balance=False):
         # Only this actor retains signed bytes. A second quote replaces the first.
         self._payment_quote = None
         if self._key is None:
@@ -967,13 +991,15 @@ class AppService:
                 rate, fee_string = fee_string[5:], None
             fixed_fee = None if fee_string is None else parse_amount(fee_string)
             plan = plan_payment(self._node.chain, self._script, script, amount,
-                                mode=mode, rate=rate, fixed_fee=fixed_fee)
+                                mode=mode, rate=rate, fixed_fee=fixed_fee,
+                                deduct_fee_at_full_balance=deduct_fee_at_full_balance)
             estimate = plan.quote
             fee = estimate['fee_units']
             source, capped = estimate['source'], estimate['capped']
             estimated_vsize = estimate['estimated_vsize']
             transaction = plan.sign(self._key)
             self._node.chain.mempool_policy.check_fee(transaction, fee)
+        amount = transaction.outputs[0].value
         quote_id = secrets.token_hex(16)
         self._payment_quote = {'id': quote_id, 'transaction': transaction,
                                'key': self._key, 'node': self._node,
@@ -997,8 +1023,40 @@ class AppService:
             raise AppServiceError('Payment quote expired; prepare again')
         # The normal write-lock validation rejects a conflicting spend or reorg.
         digest = self._node.chain.submit_transaction(quote['transaction'], allow_replacement=quote.get('replacement', False))
-        return {'txid': hash_to_display(digest), 'fee_smw': format_amount(quote['fee']),
+        result={'txid': hash_to_display(digest), 'fee_smw': format_amount(quote['fee']),
                 'status': 'local mempool'}
+        if 'migration_key' in quote:
+            result['wallet']=self._select_wallet(quote['migration_key'],quote['migration_path'])
+        return result
+
+    def _prepare_migration(self, destination, password, create=False):
+        from sumuww_pq.migration import plan as migration_plan
+        from sumuww_pq.app_wallet import PQWalletKey
+        self._payment_quote=None
+        if self._key is None:raise AppServiceError('Unlock a wallet before sending')
+        policy=self._node.chain.pq_policy
+        if policy is None or not policy.active_at(self._node.chain._row(self._node.chain.tip_hash)[2]+1):
+            raise AppServiceError('Post-quantum payments have not activated on this network')
+        target=self._path(destination)
+        self._guard_paths(self._wallet_path,target)
+        if create and not os.path.lexists(target):
+            self._guard_paths(target,destination=target)
+            key=create_hd_wallet(target,password,network=self.network,post_quantum=True)
+        else:key=keystore_load(target,password,network=self.network)
+        if not isinstance(key,PQWalletKey):raise AppServiceError('Select a post-quantum wallet')
+        with self._node.chain.read_snapshot():
+            plan=migration_plan(self._node.chain,self._script,key.script_pubkey)
+            transaction=plan.sign(self._key)
+            fee=plan.quote['fee_units']
+            self._node.chain.mempool_policy.check_fee(transaction,fee)
+        quote_id=secrets.token_hex(16)
+        self._payment_quote={'id':quote_id,'transaction':transaction,'key':self._key,'node':self._node,
+            'expires':_quote_clock()+PAYMENT_QUOTE_TTL,'fee':fee,'migration_key':key,'migration_path':target}
+        amount=transaction.outputs[0].value
+        return {'quote_id':quote_id,'address':key.address,'destination_path':str(target),
+            'amount_smw':format_amount(amount),'fee_smw':format_amount(fee),'total_smw':format_amount(amount+fee),
+            'estimated_vsize':plan.quote['estimated_vsize'],'vsize':(transaction.weight()+3)//4,
+            'source':plan.quote['source'],'capped':plan.quote['capped'],'migration':True}
 
     @staticmethod
     def _requested_listener(value, automatic, *, allow_lan, allow_internet):
@@ -1066,8 +1124,7 @@ class AppService:
                               allow_internet=settings['allow_internet'], for_listen=True)
         peers = [endpoint(item, allow_zero=False, allow_lan=settings['allow_lan'],
                           allow_internet=settings['allow_internet']) for item in settings['peers']]
-        if self._privacy_options['mode'] == 'i2p':
-            peers = [peer for peer in peers if peer[0].endswith('.b32.i2p')]
+        peers = [peer for peer in peers if not peer[0].lower().endswith('.i2p')]
         # Initial contacts are independent of saved manual peers. Existing empty
         # settings gain provider discovery without rewriting any preference or
         # overriding an explicit internet opt-out.
@@ -1084,7 +1141,11 @@ class AppService:
                 # A corrupt optional address source must not disable the user's
                 # valid manual connections, chain, or wallet.
                 self._bootstrap_error = 'Invalid initial discovery configuration'
+        if self._pq_link_activation is not None and self._pq_identity is None:
+            from sumuww_pq.system_identity import load_or_create
+            self._pq_identity=load_or_create(self.directory/'pq-identity',self.network.genesis.block_hash().hex())
         return PeerNode(self.database, host=host, port=port, peers=peers,
+                        pq_link_activation=self._pq_link_activation,pq_identity=self._pq_identity,pq_auto=self._pq_auto,pq_upgrade=self._pq_upgrade,
                         public_peer_policy=True,
                         privacy=self._privacy_options,
                         privacy_router_factory=self._privacy_router_factory,
@@ -1247,7 +1308,6 @@ class AppService:
         listener = snapshot.get('listen') or {}
         return {'listen': self.listen, 'peers': list(self._settings['peers']),
                 'privacy': dict(self._privacy_options,
-                                i2p_address=(snapshot.get('privacy') or {}).get('i2p_address'),
                                 router=(snapshot.get('privacy') or {}).get('router'),
                                 router_error=(snapshot.get('privacy') or {}).get('router_error')),
                 'allow_internet': self.allow_internet, 'allow_lan': self.allow_lan,

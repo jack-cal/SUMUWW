@@ -9,7 +9,7 @@ from sumuww.app_service import AppService
 class ManagedPrivacyTests(unittest.IsolatedAsyncioTestCase):
     async def test_default_direct_never_constructs_or_starts_a_router(self):
         with tempfile.TemporaryDirectory() as folder:
-            factory=Mock(side_effect=AssertionError('Direct mode must not start Tor/I2P'))
+            factory=Mock(side_effect=AssertionError('Direct mode must not start Tor'))
             service=AppService(folder,network='regtest',peers=[],bootstrap=False,
                                allow_internet=True,allow_lan=False,privacy_router_factory=factory)
             try:

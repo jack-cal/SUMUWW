@@ -18,4 +18,6 @@ Hindi nagbago ang format ng wallet file, mga address, at umiiral na mga coin. Ma
 
 <!-- /payment-policy-20261116 -->
 
-Kapag nakatanggap ng wastong tugon tungkol sa bersyon, binibigyan ng node ng oras ang kabilang node na magpadala ng kumpirmasyon. Kung dalawang papalabas na koneksyon ang patungo sa iisang node, mananatiling bukas ang isang magagamit na ruta hanggang sa matapos ang pag-sync sa isa sa mga ito. 
+Kapag nakatanggap ng wastong tugon tungkol sa bersyon, binibigyan ng node ng oras ang kabilang node na magpadala ng kumpirmasyon. Kung dalawang papalabas na koneksyon ang patungo sa iisang node, mananatiling bukas ang isang magagamit na ruta hanggang sa matapos ang pag-sync sa isa sa mga ito.
+
+Kapag inilagay mo ang buong magagamit na balanse, ibabawas ng PC wallet ang bayad at ipapakita ang matatanggap ng padadalhan. Hanggang 100,000 vB at 5,000 input ang pinapayagan ng Send → PQ sa bawat transaksyon.

@@ -34,8 +34,6 @@
   "Run": "Käynnistä",
   "Restore": "Palauta",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nEtu: auttaa piilottamaan todellisen IP:si muilta solmuilta.\n\nHaitat: yhteys ja synkronointi voivat hidastua ja akun sekä datan kulutus kasvaa. Tapahtumat pysyvät julkisina. Virheen sattuessa suora yhteys pysyy poissa käytöstä.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nEtu: auttaa piilottamaan todellisen IP:si muilta solmuilta.\n\nHaitat: yhteys ja synkronointi voivat hidastua ja akun sekä datan kulutus kasvaa. Tapahtumat pysyvät julkisina. Virheen sattuessa suora yhteys pysyy poissa käytöstä.\n\nI2P-solmuja tarvitaan.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Suora yhteys ei käytä Toria eikä I2P:tä. Se on yleensä nopeampi ja käyttää vähemmän resursseja. Muut solmut näkevät yhteytesi IP:n.",
   "Language": "Kieli",
   "Startup error": "Käynnistysvirhe",
   "The wallet could not start. Reopen the app.": "Lompakko ei voinut käynnistyä. Avaa sovellus uudelleen.",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Lunastamaton palkkio",
   "Reward not fully claimed": "Palkkio lunastettu osittain",
   "Confirm": "Vahvista",
-  "Net amount": "Saldon muutos"
+  "Net amount": "Saldon muutos",
+  "Startup block download": "Lohkojen lataus käynnistettäessä",
+  "Opening local block data…": "Avataan paikallisia lohkotietoja…",
+  "Downloading block headers…": "Ladataan lohkojen otsakkeita…",
+  "Downloading and verifying block data…": "Ladataan ja tarkistetaan lohkotietoja…",
+  "Block download complete": "Lohkojen lataus valmis",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "{0} lohkoa ladattu · {1} MiB · {2} uutta lohkoa tarkistettu",
+  "Node startup failed": "Solmun käynnistys epäonnistui",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Se on yleensä nopeampi ja käyttää vähemmän resursseja. Muut solmut näkevät yhteytesi IP:n."
 }

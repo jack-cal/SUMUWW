@@ -93,9 +93,9 @@ class NetworkPathAuditTests(unittest.IsolatedAsyncioTestCase):
         await second.connect('::1', listener.address[1])
         await eventually(lambda: listener.info()['synchronized_peers'] == 2)
 
-    async def test_tor_i2p_without_contacts_cannot_discover_peers_or_enable_direct_fallback(self):
+    async def test_tor_without_contacts_cannot_discover_peers_or_enable_direct_fallback(self):
         # This is a mode/configuration test, not an operational overlay test.
-        for mode in ('tor', 'i2p'):
+        for mode in ('tor',):
             with self.subTest(mode=mode):
                 node = await self.node('empty-'+mode, allow_internet=True, allow_lan=True,
                                        auto_address=True, privacy=settings(mode),

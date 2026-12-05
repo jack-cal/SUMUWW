@@ -10,7 +10,7 @@ from sumuww.managed_privacy import ManagedRouter
 
 class PrivacyWalletPaths(unittest.TestCase):
     def test_legacy_wallet_in_router_config_is_preserved(self):
-        for mode,kind,name in [('tor','arti','arti.toml'),('tor','tor','torrc'),('i2p','i2pd','i2pd.conf')]:
+        for mode,kind,name in [('tor','arti','arti.toml'),('tor','tor','torrc')]:
             with self.subTest(mode=mode,kind=kind),tempfile.TemporaryDirectory() as directory:
                 router=ManagedRouter(mode,directory)
                 router.directory.mkdir(parents=True)

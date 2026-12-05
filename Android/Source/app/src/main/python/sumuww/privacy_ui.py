@@ -7,7 +7,7 @@ import tempfile
 from .i18n import preference_path
 from .wallet_paths import reject_wallet_overwrite
 
-MODES = ('direct', 'tor', 'i2p')
+MODES = ('direct', 'tor')
 
 
 def help_path():
@@ -20,8 +20,8 @@ def load_hidden(path=None):
         if path.is_symlink() or path.stat().st_size > 4096:
             return {}
         value = json.loads(path.read_text(encoding='utf-8'))
-        if type(value) is dict and all(k in MODES and type(v) is bool for k, v in value.items()):
-            return value
+        if type(value) is dict and all(type(v) is bool for v in value.values()):
+            return {k: v for k, v in value.items() if k in MODES}
     except (OSError, ValueError):
         pass
     return {}

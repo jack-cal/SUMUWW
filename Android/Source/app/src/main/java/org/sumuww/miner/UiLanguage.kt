@@ -52,7 +52,6 @@ object UiLanguage {
 
     private val mobileEnglish = mapOf(
         "IP 보호" to "IP protection", "로컬 서비스 포트" to "Local router port",
-        "Tor/I2P 로컬 서비스를 먼저 실행하세요. 연결 실패 시 직접 연결로 전환하지 않습니다. I2P는 b32.i2p 피어가 필요합니다." to "Tor and I2P are optional and bundled with SUMUWW. Only the selected router runs; Direct runs neither. No separate router installation or port setting is needed. If a private connection fails, it does not switch to Direct. I2P requires b32.i2p peers.",
         "복구 단어 표시" to "Show recovery words", "비밀번호가 일치하지 않습니다" to "The passwords do not match.",
         "연결된 노드" to "Connected peers", "지갑 잠금" to "Lock wallet",
         "업데이트 확인" to "Check for updates",

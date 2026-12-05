@@ -34,8 +34,6 @@
   "Run": "Uruchom",
   "Restore": "Przywróć",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nZaleta: pomaga ukryć prawdziwy IP przed innymi węzłami.\n\nWady: połączenie i synchronizacja mogą zwolnić, a zużycie baterii i danych wzrosnąć. Transakcje pozostają publiczne. Przy błędzie połączenie bezpośrednie pozostaje wyłączone.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nZaleta: pomaga ukryć prawdziwy IP przed innymi węzłami.\n\nWady: połączenie i synchronizacja mogą zwolnić, a zużycie baterii i danych wzrosnąć. Transakcje pozostają publiczne. Przy błędzie połączenie bezpośrednie pozostaje wyłączone.\n\nWymagane są węzły I2P.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Połączenie bezpośrednie nie używa Tor ani I2P. Zwykle jest szybsze i zużywa mniej zasobów. Inne węzły widzą IP połączenia.",
   "Language": "Język",
   "Startup error": "Błąd uruchamiania",
   "The wallet could not start. Reopen the app.": "Nie można uruchomić portfela. Otwórz ponownie aplikację.",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Nieodebrana nagroda",
   "Reward not fully claimed": "Nagroda odebrana częściowo",
   "Confirm": "Potwierdź",
-  "Net amount": "Zmiana salda"
+  "Net amount": "Zmiana salda",
+  "Startup block download": "Pobieranie bloków przy uruchomieniu",
+  "Opening local block data…": "Otwieranie lokalnych danych bloków…",
+  "Downloading block headers…": "Pobieranie nagłówków bloków…",
+  "Downloading and verifying block data…": "Pobieranie i weryfikowanie danych bloków…",
+  "Block download complete": "Pobieranie bloków zakończone",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "Pobrane bloki: {0} · {1} MiB · Nowe zweryfikowane bloki: {2}",
+  "Node startup failed": "Uruchomienie węzła nie powiodło się",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Zwykle jest szybsze i zużywa mniej zasobów. Inne węzły widzą IP połączenia."
 }

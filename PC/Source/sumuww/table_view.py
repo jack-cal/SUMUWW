@@ -48,6 +48,7 @@ class ResponsiveTreeview(VerticalTreeview):
         self.bind('<<TreeviewClose>>', lambda _: self._schedule_cells(), add='+')
         self.bind('<KeyRelease>', lambda _: self._schedule_cells(), add='+')
         self.bind('<Control-c>', self._copy_selected_value, add='+')
+        self.bind('<Button-1>', self._remember_native_column, add='+')
         self.bind('<Destroy>', self._close_value_dialog, add='+')
 
     def yview_scroll(self, *args):
@@ -101,7 +102,7 @@ class ResponsiveTreeview(VerticalTreeview):
         return str(self.item(item, 'text') if column == '#0' else self.set(item, column))
 
     def _wrap(self,text,font,width):
-        key=(str(text),font.cget('family'),font.cget('size'),font.cget('weight'),width)
+        key=(str(text),str(font),width)
         if key not in self._wrap_cache:
             if len(self._wrap_cache)>6000:self._wrap_cache.clear()
             self._wrap_cache[key]=wrap_text(text,font,width)
@@ -112,9 +113,14 @@ class ResponsiveTreeview(VerticalTreeview):
             return re.sub(r'[0-9a-fA-F]{40,}',lambda m:m[0][:8]+'…'+m[0][-8:],text)
         if column not in ('txid','hash','id') or font.measure(text)<=width:
             return text
-        count=min(12,(len(text)-1)//2)
-        while count>2 and font.measure(text[:count]+'…'+text[-count:])>width:
-            count-=1
+        upper=min(12,(len(text)-1)//2)
+        count=min(2,upper)
+        while count<upper:
+            middle=(count+upper+1)//2
+            if font.measure(text[:middle]+'…'+text[-middle:])<=width:
+                count=middle
+            else:
+                upper=middle-1
         return text[:count]+'…'+text[-count:]
 
     def _paint_cells(self):
@@ -126,13 +132,17 @@ class ResponsiveTreeview(VerticalTreeview):
         style = ttk.Style(self)
         columns = self._columns()
         available = max(1, self.winfo_width() - 4)
-        body = tkfont.Font(root=self, font=style.lookup('Treeview', 'font'))
-        # Tables have their own density, independent of large dashboard labels.
-        size = max(10, min(13, abs(int(body.cget('size')))))
-        self._cell_font = (body.cget('family'), size)
-        font = tkfont.Font(root=self, font=self._cell_font)
-        heading_font = tkfont.Font(root=self, font=(body.cget('family'), size, 'bold'))
-        items = tuple(self._items())
+        specification = style.lookup('Treeview', 'font')
+        if specification != getattr(self, '_body_specification', None):
+            self._body_specification = specification
+            body = tkfont.Font(root=self, font=specification)
+            size = max(10, min(13, abs(int(body.cget('size')))))
+            self._cell_font = (body.cget('family'), size)
+            self._measure_font = tkfont.Font(root=self, font=self._cell_font)
+            self._measure_heading = tkfont.Font(root=self, font=(*self._cell_font, 'bold'))
+        family, size = self._cell_font
+        font, heading_font = self._measure_font, self._measure_heading
+        items = tuple(self._items()) if '#0' in columns else self.get_children()
         bg = style.lookup('Treeview', 'background')
         fg = style.lookup('Treeview', 'foreground')
         selected_bg = style.lookup('Treeview', 'background', ('selected',))
@@ -144,9 +154,24 @@ class ResponsiveTreeview(VerticalTreeview):
             total = sum(self._fit_weights.get(c, 1) for c in columns)
             widths = [int(available * self._fit_weights.get(c, 1) / total) for c in columns]
             widths[-1] += available - sum(widths)
+            # Allow a whole heading word to use unused space from another column.
+            minimums = []
+            for column in columns:
+                caption = self._full_headings.get(column, '')
+                words = caption.split() if not contains_mongolian(caption) else []
+                minimums.append(12 + max((heading_font.measure(word) for word in words), default=0))
+            if sum(minimums) <= available:
+                for index, minimum in enumerate(minimums):
+                    while widths[index] < minimum:
+                        donor = max(range(len(widths)), key=lambda j: widths[j] - minimums[j])
+                        transfer = min(minimum - widths[index], widths[donor] - minimums[donor])
+                        widths[donor] -= transfer
+                        widths[index] += transfer
             self._wrapped_cells = {}
             self._abbreviated_cells = set()
-            row_height = font.metrics('linespace') + 6
+            self._overlay_cells = set()
+            line_height = font.metrics('linespace')
+            row_height = line_height + 6
             heading_height = 0
             for column, width in zip(columns, widths):
                 self.column(column, minwidth=1, width=width, stretch=False)
@@ -162,7 +187,7 @@ class ResponsiveTreeview(VerticalTreeview):
                     self._header_labels[column]=header
                 header._vertical_compact=True;header._vertical_inline=60;header._vertical_pixel_size=16
                 header._vertical_max_width=max(20,width-12)
-                header.configure(text=rendered_caption,font=(body.cget('family'),size,'bold'),
+                header.configure(text=rendered_caption,font=(family,size,'bold'),
                                  background=style.lookup('Treeview.Heading','background'),foreground=fg)
                 heading_height=max(heading_height,header.winfo_reqheight())
                 for item in items:
@@ -187,13 +212,15 @@ class ResponsiveTreeview(VerticalTreeview):
                     else:
                         inline = 0
                         rendered = self._wrap(text, font, bound)
-                        needed = (rendered.count('\n')+1) * font.metrics('linespace') + 6
+                        needed = (rendered.count('\n')+1) * line_height + 6
+                    if vertical or '\n' in rendered or (item,column) in self._abbreviated_cells:
+                        self._overlay_cells.add((item, column))
                     self._wrapped_cells[item, column] = (rendered, inset, vertical, inline)
                     row_height = max(row_height, needed)
             style.configure(self._fit_style, font=self._cell_font, rowheight=row_height,
                             background=bg, fieldbackground=bg, foreground=fg)
             style.map(self._fit_style, background=[('selected', selected_bg)], foreground=[('selected', selected_fg)])
-            style.configure(self._fit_style+'.Heading', font=(body.cget('family'), size, 'bold'),
+            style.configure(self._fit_style+'.Heading', font=(family, size, 'bold'),
                             padding=(4, max(5,(heading_height-heading_font.metrics('linespace')+1)//2)))
             self.configure(style=self._fit_style)
             self._fit_row_height = row_height
@@ -215,13 +242,15 @@ class ResponsiveTreeview(VerticalTreeview):
         selected = set(self.selection())
         for item in items:
             for column in columns:
+                key = (item, column)
+                if key not in self._overlay_cells:
+                    continue
                 box = self.bbox(item, column)
                 if not box:
                     continue
                 x, y, width, height = box
-                if y >= self.winfo_height():
+                if y + height > self.winfo_height() - 1:
                     continue
-                key = (item, column)
                 visible.add(key)
                 rendered, inset, vertical, inline = self._wrapped_cells[key]
                 color, ink = (selected_bg, selected_fg) if item in selected else (bg, fg)
@@ -247,6 +276,13 @@ class ResponsiveTreeview(VerticalTreeview):
         self.focus(item)
         self.selection_set(item)
         self.focus_set()
+
+    def _remember_native_column(self, event):
+        if self.identify_region(event.x, event.y) not in ('cell', 'tree'):
+            return
+        display = self.identify_column(event.x)
+        if display:
+            self._selected_column = str(self.column(display, 'id')) if display != '#0' else '#0'
 
     def _select_cell(self,item,column):
         self._selected_column=column

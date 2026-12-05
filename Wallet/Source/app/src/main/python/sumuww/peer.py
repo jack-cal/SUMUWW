@@ -258,8 +258,6 @@ class PeerNode:
         if private:
             host, allow_lan, auto_address, advertised_endpoint = '127.0.0.1', False, False, None
             bootstrap_seeds, dht_enabled = (), False
-        if self._privacy.mode == 'i2p':
-            discover_peers = False
         if type(auto_address) is not bool:
             raise ValueError('Automatic own-address flag must be a bool')
         self.auto_address = auto_address
@@ -324,7 +322,7 @@ class PeerNode:
         self._router_error = None
         self.poll_interval = float(poll_interval)
         self.timeout = float(timeout)
-        self._dial_timeout = 90 if self._privacy.mode == 'i2p' else 30 if private else self.timeout
+        self._dial_timeout = 30 if private else self.timeout
         self.max_peers = max_peers
         self.healthy_peer_target = outgoing_target or max_peers
         self._outgoing_target = outgoing_target
@@ -547,8 +545,6 @@ class PeerNode:
                 self._workers[target] = self._spawn(self._outgoing(target), f'outgoing:{target[1]}')
             if self.discover_peers:
                 self._spawn(self._discover(), 'discovery')
-            if self._privacy.mode == 'i2p' and self.allow_internet:
-                self._spawn(self._accept_i2p(), 'i2p-listener')
             return self
         except BaseException:
             # An external stop owns cleanup and waits for this cancelled start.
@@ -594,7 +590,6 @@ class PeerNode:
             await self._dht_discovery6.stop()
         if self._lan_discovery is not None:
             await self._lan_discovery.stop()
-        await self._privacy.stop()
         if self._managed_router is not None:
             await self._managed_router.stop()
         self._lan_interface_hosts = ()
@@ -1004,7 +999,6 @@ class PeerNode:
             'listener_active': self._listener_active(),
             'privacy': {'mode': self._privacy.mode,
                         'local_router_port': self._privacy.options['port'],
-                        'i2p_address': self._privacy.address,
                         'router': self._managed_router.info() if self._managed_router is not None else None,
                         'router_error': self._router_error,
                         'direct_fallback': False},
@@ -1758,17 +1752,6 @@ class PeerNode:
                 delay = min(30, max(5, delay*2))
             await asyncio.sleep(delay)
 
-    async def _accept_i2p(self):
-        while self._running:
-            try:
-                # Waiting for an incoming overlay stream does not block polling
-                # or other connections. Cancelling shutdown closes its socket.
-                await self._ensure_privacy_router()
-                reader, writer = await self._privacy.accept()
-                self._accepted(reader, writer)
-            except (OSError, ValueError, asyncio.IncompleteReadError, UnicodeError):
-                self._last_error = 'I2P router unavailable; no direct fallback'
-                await asyncio.sleep(5)
 
     def _remember_short_synced_close(self, session, transport_error=None):
         now = self._peer_clock()

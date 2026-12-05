@@ -33,7 +33,7 @@ class NetworkMonitorApp:
         table_frame=ttk.Frame(frame);table_frame.grid(row=3,column=0,columnspan=2,sticky='nsew')
         table_frame.columnconfigure(0,weight=1);table_frame.rowconfigure(0,weight=1)
         self.columns=('peer_id','addresses','height','tip','status','updates','seen','direction')
-        self.table=VerticalTreeview(table_frame,columns=self.columns,show='headings',height=12)
+        self.table=VerticalTreeview(table_frame,columns=self.columns,show='headings',height=12,fit_content_columns=True)
         for name,width in zip(self.columns,(155,300,90,165,150,90,95,130)):self.table.column(name,width=width,minwidth=70)
         self.table.grid(row=0,column=0,sticky='nsew')
         y=ttk.Scrollbar(table_frame,orient='vertical',command=self.table.yview);y.grid(row=0,column=1,sticky='ns')

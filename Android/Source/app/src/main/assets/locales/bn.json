@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "IP সুরক্ষা",
   "Local router port": "স্থানীয় রাউটার পোর্ট",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor ও I2P SUMUWW-তে অন্তর্ভুক্ত ঐচ্ছিক সুবিধা। কেবল নির্বাচিতটি চলে; Direct কোনোটি চালায় না। আলাদা ইনস্টল বা পোর্ট সেটিং লাগে না। ব্যক্তিগত সংযোগ ব্যর্থ হলে Direct চালু হয় না। I2P-তে b32.i2p নোড দরকার।",
   "Every block": "প্রতি ব্লক",
   "ASERT from block {0:,}": "ব্লক {0:,} থেকে ASERT",
   "DGW v3 from block {0:,}": "ব্লক {0:,} থেকে DGW v3",
   "Run": "চালু করুন",
   "Do not show this help again.": "এই সহায়তা আর দেখাবেন না।",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "সরাসরি সংযোগ Tor বা I2P ব্যবহার করে না। সাধারণত এটি দ্রুত এবং কম সম্পদ ব্যবহার করে। অন্য নোড আপনার সংযোগের IP দেখতে পারে।",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nসুবিধা: অন্য নোড থেকে আপনার আসল IP লুকাতে সাহায্য করে।\n\nঅসুবিধা: সংযোগ ও সিঙ্ক ধীর হতে পারে এবং ব্যাটারি ও ডেটার ব্যবহার বাড়তে পারে। লেনদেনের রেকর্ড প্রকাশ্য থাকে। সংযোগ ব্যর্থ হলে সরাসরি সংযোগ চালু হবে না।",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nসুবিধা: অন্য নোড থেকে আপনার আসল IP লুকাতে সাহায্য করে।\n\nঅসুবিধা: সংযোগ ও সিঙ্ক ধীর হতে পারে এবং ব্যাটারি ও ডেটার ব্যবহার বাড়তে পারে। লেনদেনের রেকর্ড প্রকাশ্য থাকে। সংযোগ ব্যর্থ হলে সরাসরি সংযোগ চালু হবে না।\n\nI2P নোড প্রয়োজন।",
   "This node": "এই নোড",
   "Other node": "অন্য নোড",
   "Producer unavailable": "নির্মাতার তথ্য নেই",
@@ -324,5 +321,6 @@
   "Automatic fee": "স্বয়ংক্রিয় ফি",
   "Manual fee rate (blank = automatic)": "নিজে দেওয়া ফি হার (ফাঁকা = স্বয়ংক্রিয়)",
   "Connection proofs": "সংযোগের প্রমাণ",
-  "Selected pending": "নির্বাচিত, অপেক্ষমাণ"
+  "Selected pending": "নির্বাচিত, অপেক্ষমাণ",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "সাধারণত এটি দ্রুত এবং কম সম্পদ ব্যবহার করে। অন্য নোড আপনার সংযোগের IP দেখতে পারে।"
 }

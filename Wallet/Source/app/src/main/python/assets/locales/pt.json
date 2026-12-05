@@ -276,15 +276,12 @@
   "SUMUWW": "SUMUWW",
   "IP protection": "Proteção de IP",
   "Local router port": "Porta do roteador local",
-  "Tor/I2P requires a running local router. No direct fallback. I2P uses b32.i2p peers.": "Tor e I2P são opcionais e integrados ao SUMUWW. Só o escolhido é executado; Direct não executa nenhum. Não exigem instalação separada nem ajuste de porta. Uma falha na conexão privada não ativa Direct. I2P exige pares b32.i2p.",
   "Every block": "Cada bloco",
   "ASERT from block {0:,}": "ASERT a partir do bloco {0:,}",
   "DGW v3 from block {0:,}": "DGW v3 a partir do bloco {0:,}",
   "Run": "Executar",
   "Do not show this help again.": "Não mostrar esta ajuda novamente.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "A conexão direta não usa Tor nem I2P. Geralmente é mais rápida e usa menos recursos. Outros pares podem ver seu IP de conexão.",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nVantagem: ajuda a ocultar seu IP real dos outros pares.\n\nDesvantagens: a conexão e a sincronização podem ficar mais lentas e o consumo de bateria e dados pode aumentar. As transações continuam públicas. Se esta conexão falhar, a conexão direta permanece desativada.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nVantagem: ajuda a ocultar seu IP real dos outros pares.\n\nDesvantagens: a conexão e a sincronização podem ficar mais lentas e o consumo de bateria e dados pode aumentar. As transações continuam públicas. Se esta conexão falhar, a conexão direta permanece desativada.\n\nSão necessários pares I2P.",
   "Fee rate (yugeon/vB)": "Taxa (yugeon/vB)",
   "Slow": "Lenta",
   "Normal": "Normal",
@@ -301,5 +298,6 @@
   "Issuance limit (block)": "Limite de emissão do bloco",
   "Available fees (block)": "Taxas disponíveis do bloco",
   "Unclaimed reward": "Recompensa não reivindicada",
-  "Reward not fully claimed": "Recompensa reivindicada parcialmente"
+  "Reward not fully claimed": "Recompensa reivindicada parcialmente",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Geralmente é mais rápida e usa menos recursos. Outros pares podem ver seu IP de conexão."
 }

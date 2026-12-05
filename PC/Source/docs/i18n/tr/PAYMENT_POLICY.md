@@ -18,4 +18,6 @@ Cüzdan dosya biçimleri, adresler ve mevcut coinler değişmedi. Eski şifrelen
 
 <!-- /payment-policy-20261116 -->
 
-Düğüm, geçerli bir sürüm yanıtı aldıktan sonra karşı düğüme onay göndermesi için süre tanır. İki giden bağlantı aynı düğüme ulaşıyorsa bunlardan biri eşitlemeyi tamamlayana kadar kullanılabilir bir yol açık kalır. 
+Düğüm, geçerli bir sürüm yanıtı aldıktan sonra karşı düğüme onay göndermesi için süre tanır. İki giden bağlantı aynı düğüme ulaşıyorsa bunlardan biri eşitlemeyi tamamlayana kadar kullanılabilir bir yol açık kalır.
+
+Kullanılabilir bakiyenin tamamını girdiğinizde bilgisayar cüzdanı işlem ücretini düşer ve alıcıya ulaşacak tutarı gösterir. Send → PQ işlem başına en fazla 100.000 vB ve 5.000 girdi kabul eder.

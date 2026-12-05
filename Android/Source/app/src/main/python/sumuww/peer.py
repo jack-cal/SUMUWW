@@ -240,7 +240,7 @@ class PeerNode:
                  dht_enabled=None, dht_scope='public', dht_routers=None,
                  dht_resolver=None, dht_interval=300, dht_query_timeout=2,
                  dht_round_timeout=20, dht_clock=None, privacy=None, privacy_router_factory=None,
-                 outgoing_target=None, boundary_activation=None, network_provider=None):
+                 outgoing_target=None, boundary_activation=None, network_provider=None, pq_link_activation=None, pq_identity=None, pq_auto=True, pq_upgrade=None):
         self._privacy = Transport(privacy_settings() if privacy is None else privacy)
         if network_provider is not None and not callable(network_provider):
             raise ValueError('Network provider must be callable')
@@ -250,8 +250,6 @@ class PeerNode:
         if private:
             host, allow_lan, auto_address, advertised_endpoint = '127.0.0.1', False, False, None
             bootstrap_seeds, dht_enabled = (), False
-        if self._privacy.mode == 'i2p':
-            discover_peers = False
         if type(auto_address) is not bool:
             raise ValueError('Automatic own-address flag must be a bool')
         self.auto_address = auto_address
@@ -315,7 +313,7 @@ class PeerNode:
         self._router_error = None
         self.poll_interval = float(poll_interval)
         self.timeout = float(timeout)
-        self._dial_timeout = 90 if self._privacy.mode == 'i2p' else 30 if private else self.timeout
+        self._dial_timeout = 30 if private else self.timeout
         self.max_peers = max_peers
         self.healthy_peer_target = outgoing_target or max_peers
         self._outgoing_target = outgoing_target
@@ -366,7 +364,14 @@ class PeerNode:
             validator=self._discovery_endpoint)
         if advertised_endpoint is not None:
             self.advertised_endpoint = self._addresses.validate(advertised_endpoint)
-        self.chain = Chain(self.database, clock=clock, network=self.network,boundary_activation=boundary_activation)
+        self.pq_identity = pq_identity
+        self.pq_auto = pq_auto
+        if pq_upgrade is not None and (pq_link_activation is not None or pq_identity is not None):
+            raise ValueError('Wallet upgrade cannot change peer identity or connection proofs')
+        if pq_link_activation is not None and pq_identity is None:
+            raise ValueError('Protected PQ identity required before starting the node')
+        self.chain = Chain(self.database, clock=clock, network=self.network, boundary_activation=boundary_activation,
+                           pq_link_activation=pq_link_activation, pq_upgrade=pq_upgrade)
         self.boundary_runtime = None
         self.nonce = secrets.randbits(64)
         self._configured = {target: asyncio.Event() for target in configured}
@@ -504,7 +509,10 @@ class PeerNode:
         self._running = True
         try:
             if self.chain.boundary.activation is not None:
-                from .boundary_runtime import BoundaryRuntime
+                if self.pq_identity is None:
+                    from .boundary_runtime import BoundaryRuntime
+                else:
+                    from sumuww_pq.peer_runtime import PQPeerRuntime as BoundaryRuntime
                 self.boundary_runtime=BoundaryRuntime(self)
             async with self._listener_lock:
                 try:
@@ -556,8 +564,6 @@ class PeerNode:
                 self._workers[target] = self._spawn(self._outgoing(target), f'outgoing:{target[1]}')
             if self.discover_peers:
                 self._spawn(self._discover(), 'discovery')
-            if self._privacy.mode == 'i2p' and self.allow_internet:
-                self._spawn(self._accept_i2p(), 'i2p-listener')
             return self
         except BaseException:
             # An external stop owns cleanup and waits for this cancelled start.
@@ -603,7 +609,6 @@ class PeerNode:
             await self._dht_discovery6.stop()
         if self._lan_discovery is not None:
             await self._lan_discovery.stop()
-        await self._privacy.stop()
         if self._managed_router is not None:
             await self._managed_router.stop()
         self._lan_interface_hosts = ()
@@ -631,6 +636,11 @@ class PeerNode:
                 await asyncio.wait_for(server6.wait_closed(), timeout=min(self.timeout, 1))
             except (OSError, TimeoutError):
                 pass
+        if self.pq_identity is not None:
+            for session in self._sessions.values():
+                channel = getattr(session, 'pq_channel', None)
+                if channel is not None:
+                    channel.close()
         self._sessions.clear()
         self._incoming_probe = None
         self._incoming_probe_sources.clear()
@@ -987,7 +997,6 @@ class PeerNode:
             'listener_active': self._listener_active(),
             'privacy': {'mode': self._privacy.mode,
                         'local_router_port': self._privacy.options['port'],
-                        'i2p_address': self._privacy.address,
                         'router': self._managed_router.info() if self._managed_router is not None else None,
                         'router_error': self._router_error,
                         'direct_fallback': False},
@@ -1716,17 +1725,6 @@ class PeerNode:
                 delay = min(30, max(5, delay*2))
             await asyncio.sleep(delay)
 
-    async def _accept_i2p(self):
-        while self._running:
-            try:
-                # Waiting for an incoming overlay stream does not block polling
-                # or other connections. Cancelling shutdown closes its socket.
-                await self._ensure_privacy_router()
-                reader, writer = await self._privacy.accept()
-                self._accepted(reader, writer)
-            except (OSError, ValueError, asyncio.IncompleteReadError, UnicodeError):
-                self._last_error = 'I2P router unavailable; no direct fallback'
-                await asyncio.sleep(5)
 
     def _remember_short_synced_close(self, session, transport_error=None):
         now = self._peer_clock()
@@ -2250,7 +2248,8 @@ class PeerNode:
 
     async def _verify_block_setup(self, block):
         parent=self.chain._row(block.header.previous_hash)
-        if not self.chain.boundary.enabled(parent[2]+1):return
+        legacy = getattr(self.chain.boundary, 'legacy', self.chain.boundary)
+        if legacy is None or not legacy.enabled(parent[2]+1):return
         from .link_crypto import block_beacon
         from .link_beacon import verify_setup
         try:
@@ -2410,6 +2409,11 @@ class PeerNode:
             if item.kind == INV_BLOCK and self.chain.has_block(item.digest):
                 block=self.chain.get_block(item.digest)
                 envelope=self.chain.boundary.proof(item.digest)
+                legacy = getattr(self.boundary_runtime, 'legacy', None)
+                if legacy is not None:
+                    from .link_crypto import POLICY as LEGACY_POLICY
+                    if session.boundary_policy == LEGACY_POLICY:
+                        envelope = legacy.state.proof(item.digest)
                 if envelope is not None and session.protocol>=BOUNDARY_PROTOCOL_VERSION:
                     from .boundary_runtime import encode_block
                     await self._send(session,'bblock',encode_block(block,envelope))

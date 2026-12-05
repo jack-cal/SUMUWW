@@ -73,7 +73,7 @@ print(json.dumps({'scale_language_cases':cases}))
 '''
         result = subprocess.run([sys.executable, '-B', '-c', code], cwd=source,
                                 env=dict(os.environ, PYTHONPATH=str(source)),
-                                capture_output=True, text=True, timeout=120)
+                                capture_output=True, text=True, timeout=420)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn('"scale_language_cases": 136', result.stdout)
 
@@ -102,7 +102,9 @@ with tempfile.TemporaryDirectory(prefix='sumuww-original-fonts-') as folder:
         app.set_language(language)
         root.update()
         requested=root.tk.splitlist(style.lookup('CardTitle.TLabel','font'))
-        assert requested==(_font_family(language),'14' if language=='ar' else '11','bold'),(language,requested)
+        expected_size = app._body_font_size + 2 + (2 if language=='ar' else 0)
+        assert requested==(_font_family(language),str(expected_size),'bold'),(language,requested)
+        assert int(requested[1])>app._body_font_size
         assert app.translator.language==language
         assert root.winfo_exists()
         assert not errors,(language,errors)

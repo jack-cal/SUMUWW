@@ -10,7 +10,7 @@ android {
 
     ndkVersion="27.2.12479018"
 
-    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += setOf("**/libtor.so", "**/libi2pd_exec.so") } }
+    packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += setOf("**/libtor.so") } }
 
     externalNativeBuild { cmake { path=file("src/main/cpp/CMakeLists.txt"); version="3.22.1" } }
 
@@ -20,7 +20,7 @@ android {
 
         applicationId="org.sumuww.miner"; minSdk=26; targetSdk=35
 
-        versionCode=172; versionName="0.7.8"
+        versionCode=175; versionName="0.7.11"
 
         ndk { abiFilters += listOf("arm64-v8a","x86_64") }
 

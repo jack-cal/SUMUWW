@@ -1,6 +1,7 @@
 """Startup uses a locally validated tip; stored history can still be audited explicitly."""
 from contextlib import closing
 from pathlib import Path
+import hashlib
 import sqlite3
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ from unittest.mock import patch
 from sumuww.chain import Chain
 from sumuww.errors import StorageError
 from sumuww.wallet import RegtestKey
+from sumuww.link_state import LinkState
 
 
 class StartupCheckpointTests(unittest.TestCase):
@@ -65,4 +67,46 @@ class StartupCheckpointTests(unittest.TestCase):
             db.commit()
         with self.assertRaises(StorageError):
             Chain(self.db)
+
+    def old_public_database(self, *, missing_guard=False):
+        path = self.db.with_name('public.sqlite')
+        with Chain(path, network='dora') as chain:
+            rules = ('resume-v1', chain.network, chain.boundary.activation,
+                     chain.boundary.selection_activation, chain.htlc_activation, None)
+            legacy = hashlib.sha256(repr(rules).encode()).digest()
+            tip = chain.tip_hash
+        with closing(sqlite3.connect(path)) as db:
+            db.execute('DROP TABLE link_finalized_prefix')
+            if missing_guard:
+                db.execute('DROP TRIGGER resume_guard_utxos_update')
+            cookie = db.execute('PRAGMA schema_version').fetchone()[0]
+            db.execute('UPDATE validation_checkpoint SET rules=?, schema_cookie=?', (legacy,cookie))
+            db.commit()
+        return path, tip
+
+    def test_legacy_receipt_migrates_atomically_and_normal_restart_reuses_it(self):
+        path, tip = self.old_public_database()
+        with patch.object(LinkState, 'restore_proven_chain', side_effect=StorageError('interrupted upgrade')):
+            with self.assertRaisesRegex(StorageError, 'interrupted upgrade'):
+                Chain(path, network='dora')
+        with closing(sqlite3.connect(path)) as db:
+            self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='link_finalized_prefix'").fetchone())
+        with patch.object(Chain, 'verify_persisted_state', side_effect=AssertionError('unexpected replay')):
+            for _ in range(2):
+                with Chain(path, network='dora') as chain:
+                    self.assertTrue(chain.resumed_from_checkpoint)
+                    self.assertEqual(chain.tip_hash, tip)
+
+    def test_legacy_receipt_requires_all_original_invalidation_guards(self):
+        path, _ = self.old_public_database(missing_guard=True)
+        with Chain(path, network='dora') as chain:
+            self.assertFalse(chain.resumed_from_checkpoint)
+
+    def test_changed_old_balance_is_still_rechecked(self):
+        path, _ = self.old_public_database()
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("INSERT INTO utxos VALUES(?,0,1,?,0,0)", (bytes(32),self.script))
+            db.commit()
+        with self.assertRaises(StorageError):
+            Chain(path, network='dora')
 

@@ -22,6 +22,26 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenAuditJvmTest {
     private fun views(v:View):List<View> = listOf(v) + if(v is ViewGroup) (0 until v.childCount).flatMap { views(v.getChildAt(it)) } else emptyList()
+    @Test fun updateButtonIndicatesNewerReleaseAndKeepsItsAction() {
+        val controller=Robolectric.buildActivity(Activity::class.java).setup()
+        try {
+            val activity=controller.get()
+            val actions=mutableListOf<String>()
+            val screens=SumuwwScreens(activity,{UiLanguage.text(activity,it)},{action,_,_->actions.add(action)})
+            activity.setContentView(screens.appRoot)
+            val model=SumuwwScreens.Model(14,null,null,0,"all",0,"00:00","1","","",null,false,false,
+                SumuwwThemeCalendar.resolve("default"),"light","English")
+            for (version in listOf("0.7.11","0.7.9","0.7.8")) {
+                val manifest="""{"schema_version":1,"android":{"version":"$version","release_url":"https://github.com/jack-cal/SUMUWW/releases"}}"""
+                val release=SumuwwUpdateSource.parse(manifest.toByteArray(),"0.7.9")
+                screens.render(model.copy(updateAvailable=release.available))
+                val button=screens.appRoot.findViewWithTag<View>("sumuww-update-check")
+                assertEquals(version=="0.7.11",views(button).filterIsInstance<TextView>().any{it.text.toString()=="!"})
+                button.performClick()
+            }
+            assertEquals(List(3){"checkUpdates"},actions)
+        } finally { controller.pause().stop().destroy() }
+    }
     @Test fun allRoutesRenderAndClickableControlsDispatchIn34Languages() {
         val controller=Robolectric.buildActivity(Activity::class.java).create()
         val activity=controller.get()

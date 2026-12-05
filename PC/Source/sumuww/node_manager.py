@@ -435,7 +435,7 @@ class NodeManagerApp:
         table_frame=ttk.Frame(frame)
         table_frame.grid(row=6,column=0,columnspan=2,sticky='nsew')
         table_frame.columnconfigure(0,weight=1);table_frame.rowconfigure(0,weight=1)
-        self.table=VerticalTreeview(table_frame,columns=columns,show='headings',height=8)
+        self.table=VerticalTreeview(table_frame,columns=columns,show='headings',height=8,fit_content_columns=True)
         for key,width in zip(columns,(220,155,115,180,80,250)):
             self.table.column(key,width=width,minwidth=70,stretch=True)
         self.table.grid(row=0,column=0,sticky='nsew')

@@ -28,6 +28,13 @@ class HistoryPrefixTests(unittest.TestCase):
         digest=self.tip_path[5][0][0]
         self.chain.connection.execute("UPDATE blocks SET work='0' WHERE hash=?",(digest,))
         with self.assertRaises(StorageError):self.chain._path(digest)
+    def test_verified_tip_serves_older_blocks_after_cold_restore(self):
+        tip = self.chain.tip_hash
+        self.assertIn(tip, self.chain._branch_entries())
+        self.chain._indexed_path_cache = None
+        with patch.object(self.chain, '_read_index_path', side_effect=AssertionError('reread')):
+            self.assertEqual(self.chain._path(tip), self.tip_path)
+            self.assertEqual(self.chain._path(self.tip_path[4][0][0]), self.tip_path[:5])
     def test_external_index_edit_invalidates_prefix(self):
         digest=self.tip_path[5][0][0]
         with closing(sqlite3.connect(self.path,isolation_level=None)) as other:

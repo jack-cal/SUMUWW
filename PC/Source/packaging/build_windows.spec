@@ -14,8 +14,10 @@ extra_data = [(str(SOURCE / 'assets' / 'sumuww_symbol.png'), 'assets'),
               (str(SOURCE / 'assets' / 'fonts'), 'assets/fonts'),
               (str(SOURCE / 'assets' / 'privacy'), 'assets/privacy'),
               (str(SOURCE / 'assets' / 'bip39'), 'assets/bip39')]
-extra_binaries = []
+extra_binaries = [(str(SOURCE/'sumuww_pq/sumuww_pq.dll'),'sumuww_pq')]
 extra_hidden = ['_cffi_backend', 'sqlite3', 'tkinter']
+from PyInstaller.utils.hooks import collect_submodules
+extra_hidden += collect_submodules('sumuww_pq')
 for package in ('coincurve', 'cryptography','py_ecc','nacl','eth_utils','eth_typing','eth_hash','cytoolz'):
     package_data, package_binaries, package_hidden = collect_all(package)
     extra_data += package_data

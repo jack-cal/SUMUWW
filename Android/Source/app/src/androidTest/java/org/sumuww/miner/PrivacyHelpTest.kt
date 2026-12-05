@@ -38,8 +38,8 @@ calls=[]
 bridge.configure_privacy=lambda mode,port=None: (calls.append(mode) or '{}')
 """.trimIndent())
   val prefs=context.getSharedPreferences("sumuww-ui",0)
-  val saved=listOf("language","privacy-help-hidden-tor","privacy-help-hidden-i2p").associateWith{prefs.all[it]}
-  prefs.edit().putString("language","en").remove("privacy-help-hidden-tor").remove("privacy-help-hidden-i2p").commit()
+  val saved=listOf("language","privacy-help-hidden-tor","privacy-help-hidden-direct").associateWith{prefs.all[it]}
+  prefs.edit().putString("language","en").remove("privacy-help-hidden-tor").remove("privacy-help-hidden-direct").commit()
   val activity=inst.startActivitySync(Intent(context,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
   val confirm=MainActivity::class.java.getDeclaredMethod("confirmPrivacy",String::class.java).apply{isAccessible=true}
   val field=MainActivity::class.java.getDeclaredField("privacyDialog").apply{isAccessible=true}
@@ -73,8 +73,8 @@ bridge.configure_privacy=lambda mode,port=None: (calls.append(mode) or '{}')
    };waitCalls(3)
    assertTrue(prefs.getBoolean("privacy-help-hidden-tor",false))
    inst.runOnMainSync{confirm.invoke(activity,"tor");assertTrue(current()?.isShowing!=true)};waitCalls(4)
-   // Hiding Tor help does not hide I2P help.
-   inst.runOnMainSync{confirm.invoke(activity,"i2p");assertTrue(current()!!.isShowing);current()!!.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()}
+   // Hiding Tor help does not hide Direct help.
+   inst.runOnMainSync{confirm.invoke(activity,"direct");assertTrue(current()!!.isShowing);current()!!.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()}
    assertEquals(4,builtins.callAttr("eval","len(calls)",globals).toInt())
    File(context.getExternalFilesDir(null),"privacy-help-test.json").writeText("""{"passed":true,"cancel_keeps_mode":true,"unchecked_repeats":true,"checked_skips_and_runs":true,"per_mode":true}""")
   }finally{
@@ -98,26 +98,19 @@ from sumuww.privacy import Transport,settings
 async def check():
     results={}
     with tempfile.TemporaryDirectory(prefix='owned-embedded-routers-') as folder:
-        for mode in ('tor','i2p'):
+        for mode in ('tor',):
             router=ManagedRouter(mode,folder)
-            transport=None
             child=None
             try:
                 port=await router.ensure_running()
                 child=router.process
                 assert await router.ensure_running()==port and router.process is child
-                if mode=='i2p':
-                    transport=Transport(settings(mode,port))
-                    r,w=await asyncio.wait_for(transport._hello(),5)
-                    w.close();await w.wait_closed()
-                else:
-                    r,w=await asyncio.open_connection('127.0.0.1',port)
-                    w.write(b'\x05\x01\x00');await w.drain()
-                    assert await asyncio.wait_for(r.readexactly(2),5)==b'\x05\x00'
-                    w.close();await w.wait_closed()
+                r,w=await asyncio.open_connection('127.0.0.1',port)
+                w.write(b'\x05\x01\x00');await w.drain()
+                assert await asyncio.wait_for(r.readexactly(2),5)==b'\x05\x00'
+                w.close();await w.wait_closed()
                 results[mode]={'native_start':True,'version':router.version,'local_protocol':True}
             finally:
-                if transport is not None:await transport.stop()
                 await router.stop()
                 if child is not None:
                     assert child.poll() is not None

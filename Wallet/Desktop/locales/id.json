@@ -34,8 +34,6 @@
   "Run": "Jalankan",
   "Restore": "Pulihkan",
   "Benefit: Tor helps hide your real IP from other peers.\n\nTrade-offs: Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If Tor fails, direct connections stay disabled.": "Tor\n\nKelebihan: membantu menyembunyikan IP asli Anda dari rekan lain.\n\nKekurangan: koneksi dan sinkronisasi dapat melambat serta penggunaan baterai dan data meningkat. Catatan transaksi tetap publik. Jika koneksi gagal, koneksi langsung tetap nonaktif.",
-  "Benefit: I2P helps hide your real IP from other I2P peers.\n\nTrade-offs: I2P peers are required. Connecting and syncing may be slower, and battery and data use may increase. Transaction records remain public. If I2P fails, direct connections stay disabled.": "I2P\n\nKelebihan: membantu menyembunyikan IP asli Anda dari rekan lain.\n\nKekurangan: koneksi dan sinkronisasi dapat melambat serta penggunaan baterai dan data meningkat. Catatan transaksi tetap publik. Jika koneksi gagal, koneksi langsung tetap nonaktif.\n\nRekan I2P diperlukan.",
-  "Direct connection uses neither Tor nor I2P. It usually connects faster and uses fewer resources. Other peers can see your connection IP.": "Koneksi langsung tidak menggunakan Tor maupun I2P. Biasanya lebih cepat dan memakai lebih sedikit sumber daya. Rekan lain dapat melihat IP koneksi Anda.",
   "Language": "Bahasa",
   "Startup error": "Kesalahan permulaan",
   "The wallet could not start. Reopen the app.": "Dompet tidak dapat dimulai. Buka kembali aplikasi.",
@@ -136,5 +134,13 @@
   "Unclaimed reward": "Imbalan belum diklaim",
   "Reward not fully claimed": "Imbalan diklaim sebagian",
   "Confirm": "Konfirmasikan",
-  "Net amount": "Perubahan saldo"
+  "Net amount": "Perubahan saldo",
+  "Startup block download": "Unduhan blok saat mulai",
+  "Opening local block data…": "Membuka data blok lokal…",
+  "Downloading block headers…": "Mengunduh header blok…",
+  "Downloading and verifying block data…": "Mengunduh dan memverifikasi data blok…",
+  "Block download complete": "Unduhan blok selesai",
+  "Downloaded {0} blocks · {1} MiB · {2} new blocks verified": "{0} blok diunduh · {1} MiB · {2} blok baru diverifikasi",
+  "Node startup failed": "Startup simpul gagal",
+  "Direct connections usually connect faster and use fewer resources. Other peers can see your connection IP.": "Biasanya lebih cepat dan memakai lebih sedikit sumber daya. Rekan lain dapat melihat IP koneksi Anda."
 }

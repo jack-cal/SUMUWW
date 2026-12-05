@@ -157,8 +157,33 @@ def _legacy_sigops(script: bytes) -> int:
 
 
 class Chain:
-    def __init__(self, database: str | Path, *, clock=None, fault_hook=None, network='regtest', boundary_activation=None, htlc_activation=None, mempool_policy=None, spending_activation=None, full_verification=False):
+    def __init__(self, database: str | Path, *, clock=None, fault_hook=None, network='regtest', boundary_activation=None, htlc_activation=None, mempool_policy=None, spending_activation=None, full_verification=False, pq_link_activation=None, pq_upgrade=None):
         self.network = get_network(network)
+        from sumuww_pq.consensus import Policy
+        self.pq_policy = Policy() if self.network.name == 'pq-lab' else None
+        if self.network.name == 'dora':
+            if pq_upgrade is not None:
+                raise StorageError('Public wallet signatures are enabled without an activation schedule')
+            self.pq_policy = Policy(self.network, activation=None, outputs_only=None)
+        self.pq_upgrade=pq_upgrade
+        if pq_upgrade is not None:
+            from sumuww_pq.upgrade import Upgrade
+            if type(pq_upgrade) is not Upgrade:raise StorageError('Explicit PQ upgrade schedule required')
+            pq_upgrade.validate(self.network)
+            if pq_link_activation is not None:
+                raise StorageError('Wallet upgrade cannot change connection proofs')
+            self.pq_policy=Policy(self.network,pq_upgrade.activation,pq_upgrade.outputs_only)
+        # Reject conflicting activation options before persisting any new rules.
+        legacy_activation=9000 if self.network.name=='dora' else boundary_activation
+        if self.network.name=='dora' and boundary_activation not in (None,9000):
+            raise StorageError('Public boundary activation is fixed at 9000')
+        if legacy_activation is not None and (type(legacy_activation) is not int or legacy_activation<1):
+            raise StorageError('Invalid isolated boundary activation')
+        if pq_link_activation is not None:
+            if pq_upgrade is None and (self.network.name!='pq-lab' or boundary_activation is not None):
+                raise StorageError('PQ connections require their coordinated network activation')
+            if legacy_activation is not None and pq_link_activation<=legacy_activation:
+                raise StorageError('PQ connections must follow the legacy connection activation')
         from .mempool_policy import MempoolPolicy
         self.mempool_policy = mempool_policy or MempoolPolicy(minimum_rate=0 if self.network.name == 'regtest' else 1000)
         from .htlc_policy import activation_for
@@ -181,6 +206,12 @@ class Chain:
             self.connection.execute('PRAGMA synchronous=FULL')
             self.connection.execute('PRAGMA foreign_keys=ON')
             self._initialize()
+            # Policy installation and history verification are one atomic change.
+            # A rejected option or failed replay must leave the prior rules usable.
+            self.connection.execute('SAVEPOINT chain_open')
+            if pq_upgrade is not None:pq_upgrade.persist(self)
+            elif self.connection.execute("SELECT 1 FROM sqlite_master WHERE name='pq_transaction_config'").fetchone():
+                raise StorageError('This database requires its persisted PQ upgrade schedule')
             self.connection.execute('CREATE TABLE IF NOT EXISTS block_reward_fees (blockhash BLOB PRIMARY KEY, fees INTEGER NOT NULL)')
             self.connection.execute('CREATE TABLE IF NOT EXISTS mempool_replacements (old_txid BLOB PRIMARY KEY, new_txid BLOB NOT NULL, reason TEXT NOT NULL, seen INTEGER NOT NULL)')
             self.connection.execute('CREATE TABLE IF NOT EXISTS mempool_replacement_effects (old_txid BLOB PRIMARY KEY, effects BLOB NOT NULL)')
@@ -190,17 +221,33 @@ class Chain:
                 boundary_activation=9000
             elif boundary_activation is not None and (type(boundary_activation) is not int or boundary_activation<1):
                 raise StorageError('Invalid isolated boundary activation')
-            self.boundary=BoundaryState(self,boundary_activation)
+            if pq_link_activation is not None:
+                if pq_upgrade is None and (self.network.name!='pq-lab' or boundary_activation is not None):
+                    raise StorageError('PQ connections require their coordinated network activation')
+                if boundary_activation is not None and pq_link_activation<=boundary_activation:
+                    raise StorageError('PQ connections must follow the legacy connection activation')
+                from sumuww_pq.chain_links import PQLinkState
+                legacy=BoundaryState(self,boundary_activation) if boundary_activation is not None else None
+                self.boundary=PQLinkState(self,pq_link_activation,legacy=legacy)
+            else:
+                if self.connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pq_link_config'").fetchone():
+                    raise StorageError('This database requires its existing PQ connection activation')
+                self.boundary=BoundaryState(self,boundary_activation)
             from .htlc_policy import HtlcPolicy
             self.htlc_policy=HtlcPolicy(self,self.htlc_activation)
             from .spending_policy import SpendingPolicy
             self.spending_policy = SpendingPolicy(self, spending_activation)
             # Change this format identifier whenever historical validation rules change.
-            rules = ('resume-v1', self.network, boundary_activation, self.boundary.selection_activation,
+            rules = ('resume-v3-proven-prefix', self.network, boundary_activation, pq_link_activation, pq_upgrade, self.boundary.selection_activation,
                      self.htlc_activation, self.spending_policy.activation)
             self._checkpoint_rules = hashlib.sha256(repr(rules).encode()).digest()
+            self._previous_wallet_rules = None
+            if self.network.name == 'dora':
+                self._previous_wallet_rules = self._checkpoint_rules
+                self._checkpoint_rules = hashlib.sha256(repr((*rules, 'pq-wallet-mldsa65')).encode()).digest()
             self._full_verification = full_verification
             self._restore_persisted_state()
+            self.connection.execute('RELEASE chain_open')
             self.connection.execute('PRAGMA busy_timeout=10000')
         except BaseException:
             self.connection.close()
@@ -213,6 +260,8 @@ class Chain:
         tables = ['blocks', 'utxos', 'metadata', 'block_reward_fees']
         if self.boundary.activation is not None:
             tables.append('link_proofs')
+        if self.boundary.finality is not None:
+            tables.append('link_finalized_prefix')
         for table in tables:
             for event in ('INSERT', 'UPDATE', 'DELETE'):
                 name = f'resume_guard_{table}_{event.lower()}'
@@ -230,7 +279,17 @@ class Chain:
 
     def _checkpoint_matches(self):
         saved = self.connection.execute('SELECT rules,tip,height,work,body_digest,schema_cookie FROM validation_checkpoint WHERE id=1').fetchone()
-        return saved is not None and saved == self._checkpoint_values()
+        if saved is None:
+            return False
+        current = self._checkpoint_values()
+        if saved == current:
+            return True
+        if self._previous_wallet_rules is None or saved != (self._previous_wallet_rules, *current[1:]):
+            return False
+        # Legacy-verified blocks remain valid. Only the new witness type gains
+        # spending authorization. Keep the verified tip and label the new rules.
+        self._save_checkpoint()
+        return True
 
     def _save_checkpoint(self):
         token = self._path_cache_token()
@@ -239,7 +298,7 @@ class Chain:
 
     def _restore_persisted_state(self):
         c = self.connection
-        c.execute('BEGIN IMMEDIATE')
+        c.execute('SAVEPOINT restore_state')
         try:
             self._install_checkpoint_guards()
             self.resumed_from_checkpoint = not self._full_verification and self._checkpoint_matches()
@@ -249,14 +308,16 @@ class Chain:
                 branches = dict(self._branch_entries())
                 c.executemany('INSERT OR REPLACE INTO block_reward_fees VALUES (?,?)', self._verified_reward_fees.items())
                 self._verified_reward_fees = {}
+                self.boundary.restore_proven_chain()
                 self._save_checkpoint()
             self._rebuild_mempool()
             token = self._path_cache_token()
-            c.execute('COMMIT')
+            c.execute('RELEASE restore_state')
             if not self.resumed_from_checkpoint:
                 self._publish_branches(token, branches, ())
         except BaseException:
-            c.execute('ROLLBACK')
+            c.execute('ROLLBACK TO restore_state')
+            c.execute('RELEASE restore_state')
             raise
 
     def _preflight_database(self):
@@ -483,6 +544,10 @@ class Chain:
                 return cached[1]
             branch = self._branch_entries(token).get(block_hash)
             if branch is not None:
+                # Cold verification can publish a validated tip before the
+                # general ancestry cache is filled for this database revision.
+                if block_hash == self.tip_hash:
+                    self._indexed_path_cache = (token, branch[1])
                 return branch[1]
             if cached is not None and cached[0] == token:
                 # Proof jobs revisit many old parents. Their exact ancestry is
@@ -648,7 +713,11 @@ class Chain:
         fee = _sum(coin.output.value for coin in coins) - _sum(o.value for o in transaction.outputs)
         if fee < 0:
             raise InvalidTransaction('Transaction creates value')
+        if self.pq_policy:
+            self.pq_policy.check_outputs(transaction.outputs, height)
         for index, coin in enumerate(coins):
+            if self.pq_policy and self.pq_policy.authorize(transaction, index, coins, height):
+                continue
             template = None
             if self.spending_policy.active(height) and coin.output.script_pubkey[:2] == b'\x00\x20':
                 from .spending import SpendingTemplate
@@ -706,6 +775,8 @@ class Chain:
             raise ValidationError('BIP30 live-output overwrite')
         coinbase = block.transactions[0]
         self._basic_transaction(coinbase)
+        if self.pq_policy:
+            self.pq_policy.check_outputs(coinbase.outputs, height)
         self._check_finality(coinbase, height, path)
         if not coinbase.inputs[0].script_sig.startswith(coinbase_height_prefix(height)):
             raise ValidationError('Coinbase height commitment mismatch')
@@ -1288,6 +1359,7 @@ class Chain:
                    str(int(path[-1][0][3])+block_work(staged_parent.header.bits,self.network.pow_limit)),
                    staged_parent.serialize())
             path = path + ((row,staged_parent),)
+        self.boundary.check_mining_parent(path)
         height = len(path)
         if transactions is None and (parent_hash == self.tip_hash or staged_parent is not None):
             txs, fees = self._select_mempool_transactions(pay_script, state, path, extra_nonce)

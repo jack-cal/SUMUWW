@@ -114,17 +114,91 @@ class LinkUpgradeTests(unittest.TestCase):
                 return
             self.chain.mine(self.miner.script_pubkey)
         self.fail('Test could not find a 20-to-50 percent beacon event')
-    def test_equal_work_choice_and_all_three_double_signing_neutralized(self):
-        parent,sig=self.selected_parent();one=self.pair(parent,11);two=self.pair(parent,22)
-        loser=one if self.chain.tip_hash!=one[1].block_hash() else two
-        other=two if loser is one else one
-        self.chain.boundary.add_proof(self.proof(loser,sig))
-        self.assertEqual(self.chain.tip_hash,loser[1].block_hash())
-        with self.assertRaises(ValueError):self.proof(other,sig)
-        self.chain.boundary.add_proof(self.proof(other,sig,locked=False))
-        self.assertEqual(1,self.chain.boundary.scores()[1]);self.assertEqual(0,self.chain.boundary.score(self.chain._path(loser[1].block_hash())))
-        self.chain.accept_block(self.chain.make_block(self.miner.script_pubkey,parent_hash=other[1].block_hash()))
-        self.assertEqual(self.chain.get_block(self.chain.tip_hash).header.previous_hash,other[1].block_hash())
+    def test_late_connection_proof_overrides_heavier_branch_and_survives_restart(self):
+        import sqlite3
+        parent, signature = self.selected_parent()
+        source, target = self.pair(parent, 31)
+        proof = self.proof((source, target), signature)
+        a, b = source.block_hash(), target.block_hash()
+        different = self.chain.make_block(self.miner.script_pubkey, parent_hash=a, extra_nonce=32)
+        self.chain.accept_block(different)
+        heavier = self.chain.make_block(self.miner.script_pubkey, parent_hash=different.block_hash())
+        self.chain.accept_block(heavier)
+        further = self.chain.make_block(self.miner.script_pubkey, parent_hash=heavier.block_hash())
+        self.assertEqual(self.chain.tip_hash, heavier.block_hash())
+        self.assertGreater(int(self.chain._row(heavier.block_hash())[3]), int(self.chain._row(b)[3]))
+
+        # An independent node receives the proof first, then the heavier branch.
+        from sumuww.link_crypto import POLICY
+        with Chain(self.path.with_name('peer.sqlite'), boundary_activation=3) as peer:
+            envelope = json.loads(json.dumps({'policy': POLICY, 'links': [proof]}))
+            for row, block in self.chain._path(b)[1:]:
+                peer.accept_block(Block.deserialize(block.serialize()),
+                                  boundary_envelope=envelope if row[0] == b else None)
+            for block in (different, heavier, further):
+                self.assertFalse(peer.accept_block(Block.deserialize(block.serialize())))
+            self.assertEqual(peer.tip_hash, b)
+            self.assertEqual(peer.boundary.finality.current().target, b)
+
+        # A pre-update database has a valid saved proof but selected the heavier side.
+        migrated = self.path.with_name('migrated.sqlite')
+        with closing(sqlite3.connect(migrated)) as db:
+            self.chain.connection.backup(db)
+            db.execute('INSERT INTO link_proofs VALUES (?,?,?,?,?)',
+                       (digest(proof), a, b, proof['message']['slot'], canonical(proof)))
+            db.commit()
+        with Chain(migrated, boundary_activation=3) as restored:
+            self.assertEqual(restored.tip_hash, b)
+            self.assertEqual(restored.boundary.all_proofs(), [proof])
+
+        with Chain(self.path, boundary_activation=3) as miner:
+            self.assertIsNone(miner.boundary.finality.current())
+            self.chain.boundary.add_proof(proof)
+            self.assertEqual(self.chain.tip_hash, b)
+            self.assertFalse(miner.accept_block(further))
+            self.assertEqual(miner.tip_hash, b)
+            self.assertFalse(miner.boundary.add_proof(proof))
+            with self.assertRaisesRegex(ValueError,'conflicts with proven history'):
+                miner.boundary.check_signing_target(different.block_hash())
+            # Both competing continuations here descend from B.
+            d = miner.mine(self.miner.script_pubkey, 1)[0]
+            e = miner.make_block(self.miner.script_pubkey, parent_hash=b, extra_nonce=301)
+            miner.accept_block(e)
+            f = miner.make_block(self.miner.script_pubkey, parent_hash=e.block_hash(), extra_nonce=302)
+            miner.accept_block(f)
+            self.assertNotEqual(d.block_hash(), e.block_hash())
+            self.assertEqual(miner.tip_hash, f.block_hash())
+            expected_state = miner.state_commitment()
+        with Chain(self.path, boundary_activation=3, full_verification=True) as restored:
+            self.assertEqual(restored.tip_hash, f.block_hash())
+            self.assertEqual(restored.state_commitment(), expected_state)
+            self.assertEqual(restored.boundary.finality.current().target, b)
+    def test_successive_checkpoints_survive_out_of_order_proof_delivery(self):
+        parent, signature = self.selected_parent()
+        first = self.pair(parent, 401)
+        first_proof = self.proof(first, signature)
+        self.chain.boundary.add_proof(first_proof)
+        self.assertEqual(self.chain.boundary.finality.current().target, first[1].block_hash())
+
+        parent, signature = self.selected_parent()
+        second = self.pair(parent, 402)
+        second_proof = self.proof(second, signature)
+        self.chain.boundary.add_proof(second_proof)
+        last = second[1].block_hash()
+        self.assertEqual(self.chain.boundary.finality.current().target, last)
+
+        peer_path = self.path.with_name('out-of-order.sqlite')
+        with Chain(peer_path, boundary_activation=3) as peer:
+            for _, block in self.chain._path(last)[1:]:
+                peer.accept_block(Block.deserialize(block.serialize()))
+            self.assertTrue(peer.boundary.add_proof(second_proof))
+            self.assertTrue(peer.boundary.add_proof(first_proof))
+            self.assertEqual(peer.boundary.finality.current().target, last)
+        with Chain(peer_path, boundary_activation=3) as peer:
+            child = peer.mine(self.miner.script_pubkey, 1)[0]
+            self.assertEqual(child.header.previous_hash, last)
+            self.assertEqual(peer.boundary.finality.current().target, last)
+
     def test_activation_rejects_uncommitted_old_block_without_rewriting_history(self):
         block=self.chain.make_block(self.miner.script_pubkey)
         cb=replace(block.transactions[0],outputs=(block.transactions[0].outputs[0],));txs=(cb,)+block.transactions[1:]

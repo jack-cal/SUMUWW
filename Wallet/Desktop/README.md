@@ -1,4 +1,6 @@
-# SUMUWW Wallet 1.0.15
+# SUMUWW Wallet 1.0.16
+
+The startup screen now shows block downloads, received block counts and data size, and newly verified blocks.
 
 The node normally opens 10 outbound connections, mostly to relay blocks and transactions. It can use a verified backup for blocks and briefly open an 11th connection to discover peers. The overall limit is 125. Up to 117 inbound connections are possible, or 115 with 10 outbound connections.
 
@@ -6,7 +8,7 @@ Core version label now reads the bundled runtime version. Release 1.0.8: https:/
 
 SUMUWW 1.0.8 — update before block 9,600. See UPGRADE_9600.md and the local 34-language upgrade9600 guide.
 
-# SUMUWW Wallet for Windows 1.0.15
+# SUMUWW Wallet for Windows 1.0.16
 
 An ordinary wallet with receive, send, activity, encrypted backup, recovery,
 automatic lock and 34 offline interface languages. English is the first-launch
@@ -18,7 +20,7 @@ run alongside it. Import an encrypted wallet backup or restore its recovery
 words to use an existing address. Originals are never overwritten. Keep both the
 encrypted backup and its password. Recovery words are displayed only on request.
 
-This wallet synchronizes and validates the chain locally with core 0.57.47. It
+This wallet synchronizes and validates the chain locally with core 0.57.62. It
 does not offer mining controls or depend on a remote server to sign payments.
 It is not a lightweight/SPV client. Initial synchronization requires peers and
 storage for the blockchain. Settings allows adding a reachable peer address.
@@ -51,5 +53,8 @@ The fee is the sum of inputs minus the sum of outputs. A payment quote includes 
 The wallet selects the inputs and outputs once and signs that same payment plan. Confirmation submits the stored signed transaction without rebuilding it or recalculating its fee. An expired quote or inputs spent in the meantime require a new review. Submission to the local queue is not confirmation in a block.
 
 For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate. 
+
+
+
 
 <!-- /payment-policy-20261116 -->
