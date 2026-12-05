@@ -2,7 +2,7 @@
 
 Validating full nodes and ordinary wallets enforce the connection-proof candidate certificate and renewal rules from **block 9,600**.
 
-SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connection proofs. Valid cumulative work remains the primary chain-selection rule. Existing wallets, valid chain history, issuance and halvings are preserved.
+SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connection proofs. Nodes select the chain with the most cumulative work that preserves verified connection checkpoints. Existing wallets, valid chain history, issuance and halvings are preserved.
 
 ## Donations
 
@@ -14,29 +14,26 @@ SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connectio
 
 [Download](https://github.com/jack-cal/SUMUWW/releases/download/exchange-v0.1.0/SUMUWW-Exchange-0.1.0.zip) · [Source and setup](Exchange) · [Release](https://github.com/jack-cal/SUMUWW/releases/tag/exchange-v0.1.0)
 
-## Current downloads — 29 November 2026
+## Current downloads — 5 December 2026
 
 | Component | Version | Download | Source |
 |---|---|---|---|
-| Windows full node, wallet and miner | 0.57.72 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261129/SUMUWW-PC-0.57.72.zip) | [Source](PC/Source) |
-| Android full node, wallet and miner — new signing identity | 0.7.8 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261122/SUMUWW-Android-0.7.8.apk) | [Source](Android/Source) |
+| Windows full node, wallet and miner | 0.57.75 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261205/SUMUWW-PC-0.57.75.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261205/SUMUWW-Windows-Source-0.57.75.zip) |
+| Android full node, wallet and miner — new signing identity | 0.7.10 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261205/SUMUWW-Android-0.7.10.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261205/SUMUWW-Android-Source-0.7.10.zip) |
 | Windows ordinary wallet | 1.0.15 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Wallet-PC-1.0.15-Windows.zip) | [Source](Wallet/Desktop) |
 | Android ordinary wallet — new signing identity | 1.1.14 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Wallet-Android-1.1.14.apk) | [Source](Wallet/Source) |
 | Local block explorer | 0.4.11 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/explorer-v0.4.11) | [Source](Explorer/Source) |
 | P2P Full — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-full-v0.3.6) | [Source](P2P/Source) |
 | P2P Light — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-light-v0.3.6) | [Source](P2P/Source) |
 
-[Release notes](Documentation/RELEASE_NOTES_20261116.md) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.4](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
+[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261205) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.4](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
 
 ## Latest changes
 
-- **Design:** White and Dark modes, responsive pages, readable text and compact tables. Interface delays, disabled payment fields during mining and connection-settings access are fixed.
-
-- **Android mining:** starting before synchronization could stop mining immediately. Mining now waits for a verified connection. Connection-proof verification and history queries no longer block network processing or wake-lock renewal.
-- **Fee quotes:** an extra change output was counted even when no change was created. Quotes now count only the outputs the wallet creates.
-- **Payment confirmation:** the reviewed transaction could be rebuilt before submission. Confirmation now submits the same signed inputs, outputs and fee shown for review.
-- **P2WPKH signatures:** the size limit is 71 bytes including the hash-type byte, matching the size used for the fee quote.
-- **Peer connections:** connections could close before acknowledgment or synchronization finished. The node now waits for acknowledgment and retains a usable route while synchronization completes.
+- New wallets use ML-DSA-65 post-quantum signatures. Existing wallets can send SMW to a new wallet, and the new wallet can receive transfers and mining rewards immediately.
+- On Android, Send → PQ prepares a transfer to a separate post-quantum wallet and shows the amount and fee before confirmation.
+- A verified connection proof fixes the link between two consecutive blocks as a checkpoint. A competing chain cannot replace that link even with more cumulative work.
+- The desktop node reuses compatible verification records when opening existing block data. The update button indicates when a newer desktop version is available.
 
 **Android signing compatibility:** the node 0.6.103 and wallet 1.1.14 APKs use a new release key. They cannot update installations signed with a different certificate. Preserve the installed app and its data until an encrypted wallet backup and a working recovery method are secured.
 

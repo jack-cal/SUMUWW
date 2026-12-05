@@ -1,4 +1,4 @@
-# SUMUWW 0.57.72
+# SUMUWW 0.57.75
 
 [Create a wallet and move SMW in PC 0.57.75](WALLET_GUIDE.md)
 
@@ -8,7 +8,7 @@ Update every validating full node and ordinary wallet before **block 9,600**. Th
 
 The Windows full node and both ordinary wallets aim for 10 outbound peers. Most connections relay blocks and transactions. A verified backup can relay blocks, and a spare slot can briefly check an 11th peer. Up to 117 inbound connections are possible, or 115 with 10 outbound. The default limit is 125 in total.
 
-On restart, the Windows node resumes from the last locally verified block and validates new blocks. The first upgrade from an older database performs a full local check. The node also checks the stored history if its verification record is missing or inconsistent.
+On restart, the Windows node resumes from the last locally verified block and validates new blocks. Upgrades reuse compatible local verification records. The node also checks the stored history if its verification record is missing or inconsistent.
 
 The Windows node mines locally, validates completed blocks received from peers and relays them. It rejects mobile mining work requests and solution submissions.
 
@@ -22,7 +22,7 @@ All 34 UI languages remain available. Preserve encrypted wallets and valid chain
 
 Extract the complete Windows ZIP and run SUMUWW.exe.
 
-[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261129) · [Source](Source) · [Current specification](Source/NODE_FEATURES.md)
+[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261205) · [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261205/SUMUWW-Windows-Source-0.57.75.zip) · [Current specification](Source/NODE_FEATURES.md)
 
 <!-- payment-policy-20261116 -->
 
