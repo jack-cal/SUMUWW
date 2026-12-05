@@ -1,4 +1,4 @@
-# PC wallet guide · SUMUWW 0.57.77
+# PC wallet guide · SUMUWW 0.57.78
 
 ## Create a wallet
 

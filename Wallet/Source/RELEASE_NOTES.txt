@@ -1,3 +1,7 @@
+SUMUWW 1.1.16
+
+Wallet payments compare input combinations by transaction fee and the future cost of spending change.
+
 SUMUWW Wallet 1.1.15
 
 Removed I2P support. Existing I2P settings use Tor after the update.

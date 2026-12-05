@@ -84,20 +84,24 @@ class FeeEstimationTests(unittest.TestCase):
         self.assertEqual(980, minimum_viable_change(change))
         self.assertEqual(294, minimum_viable_change(change, long_term_rate=Fraction(1)))
         self.assertEqual(490, minimum_viable_change(change, long_term_rate=Fraction(5)))
+        sender = RegtestKey.from_int(3)
+        deposit = create_payment(self.chain, self.alice, sender.script_pubkey, 50 * COIN, 1000)
+        self.chain.submit_transaction(deposit)
+        self.chain.mine(self.alice.script_pubkey)
         for rate, remainder, expected_change in (
                 ('1', 142, 0), ('1', 1120, 0), ('1', 1121, 980),
                 ('2', 1261, 0), ('2', 1262, 980), ('5', 1685, 980)):
             amount = 50 * COIN - remainder
-            plan = plan_payment(self.chain, self.alice.script_pubkey, self.bob.script_pubkey,
+            plan = plan_payment(self.chain, sender.script_pubkey, self.bob.script_pubkey,
                                 amount, rate=rate)
-            tx = plan.sign(self.alice)
+            tx = plan.sign(sender)
             self.assertEqual(plan.transaction.outputs, tx.outputs)
             self.assertEqual(expected_change, tx.outputs[1].value if len(tx.outputs) == 2 else 0)
             self.assertEqual(50 * COIN - sum(o.value for o in tx.outputs), plan.quote['fee_units'])
         # A user-specified fee is also reviewed with the signed set of outputs.
-        plan = plan_payment(self.chain, self.alice.script_pubkey, self.bob.script_pubkey,
+        plan = plan_payment(self.chain, sender.script_pubkey, self.bob.script_pubkey,
                             50 * COIN - 142, fixed_fee=141)
-        self.assertEqual((1, 142), (len(plan.sign(self.alice).outputs), plan.quote['fee_units']))
+        self.assertEqual((1, 142), (len(plan.sign(sender).outputs), plan.quote['fee_units']))
 
     def test_multi_input_wallet_size_matches_low_r_witness_bound(self):
         from sumuww.fees import plan_payment

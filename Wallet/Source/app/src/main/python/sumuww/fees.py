@@ -218,71 +218,29 @@ def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
         else:
             chosen_rate, source, samples = parse_rate(rate, chain), 'manual_rate', 0
 
-        def requested_fee(size):
-            return fixed_fee if fixed_fee is not None else ceil(chosen_rate * size)
-
+        from .coinselection import fund_payment
         recipient = TxOutput(amount_units, recipient_script)
-        change_template = TxOutput(0, wallet_script)
-        minimum_change = minimum_viable_change(change_template, discard_rate=discard_rate)
-        change_bytes = len(change_template.serialize())
-        pending = {i.outpoint() for tx in chain.mempool_transactions() for i in tx.inputs}
+        minimum_change = minimum_viable_change(TxOutput(0, wallet_script), discard_rate=discard_rate)
+        pending = {(i.prev_txid, i.prev_index) for tx in chain.mempool_transactions() for i in tx.inputs}
         height = chain.info()['height'] + 1
-        inputs, prevouts = [], []
-        total = 0
-        for outpoint, coin in chain.list_utxos(wallet_script):
-            txin = TxInput(*outpoint)
-            if txin.outpoint() in pending or (coin.coinbase and not coinbase_is_mature(coin.height, height)):
-                continue
-            inputs.append(txin)
-            prevouts.append(coin.output)
-            total = checked_amount_sum((total, coin.output.value))
-            available = total - amount_units
-            if available < 0:
-                continue
-            # A signed input's maximum witness is used for the estimate only.
-            witness = (bytes(LOW_R_SIGNATURE_WITH_HASHTYPE_SIZE), bytes(33))
-            padded = tuple(TxInput(i.prev_txid, i.prev_index, witness=witness) for i in inputs)
-            size = virtual_size(Transaction(2, padded, (recipient,)))
-            single_requested = requested_fee(size)
-            if not automatic and single_requested > cap:
-                raise ValueError('Manual fee exceeds the wallet fee limit')
-            # Core selects on effective input values: size each P2WPKH input
-            # separately, then charge the non-input part and change output.
-            # Keep the signed-size bound for the fee finally shown to the user.
-            selection_fee = fixed_fee
-            change_creation_fee = 0
-            if fixed_fee is None:
-                selection_fee = (len(inputs) * requested_fee(68)
-                                 + requested_fee(11 + len(recipient.serialize())))
-                change_creation_fee = requested_fee(change_bytes)
-            if available < min(max(single_requested, selection_fee), cap):
-                continue
-            change_requested = requested_fee(size + change_bytes)
-            change_fee = min(change_requested, cap)
-            selection_change = available - min(selection_fee + change_creation_fee, cap)
-            change = available - change_fee
-            if min(selection_change, change) >= minimum_change:
-                outputs = (recipient, TxOutput(change, wallet_script))
-                fee, requested = change_fee, change_requested
-                size += change_bytes
-            else:
-                outputs = (recipient,)
-                fee, requested = available, single_requested
-            if fee > cap:
-                # Another input can make viable change without exceeding the cap.
-                continue
-            if not automatic and requested > cap:
-                raise ValueError('Manual fee exceeds the wallet fee limit')
-            if fixed_fee is None and fee < chain.mempool_policy.required_fee(size):
-                raise ValueError('Relay minimum exceeds the automatic fee limit')
-            quote = {'fee_units': fee, 'estimated_vsize': size, 'source': source,
-                     'capped': requested > cap, 'sample_count': samples,
-                     'auto_fee_cap_units': MAX_AUTO_FEE_UNITS,
-                     'rate_yugeon_per_vb': rate_text(Fraction(fee, size)),
-                     'mode': mode, 'amount_unit': 'yugeon',
-                     'target_blocks': TARGET_BLOCKS.get(mode) if automatic else None}
-            return PaymentPlan(Transaction(2, tuple(inputs), outputs), tuple(prevouts), quote)
-        raise ValueError('Insufficient mature confirmed funds after pending spends')
+        coins = [(point, coin) for point, coin in chain.list_utxos(wallet_script)
+                 if point not in pending and (not coin.coinbase or coinbase_is_mature(coin.height, height))]
+        witness = (bytes(LOW_R_SIGNATURE_WITH_HASHTYPE_SIZE), bytes(33))
+        selected, terms = fund_payment(
+            coins, recipient, wallet_script, witness, chosen_rate, fixed_fee, cap, automatic,
+            minimum_change, max(discard_rate, DUST_RELAY_RATE), chain.mempool_policy.required_fee)
+        inputs = tuple(TxInput(*point) for point, _ in selected)
+        prevouts = tuple(coin.output for _, coin in selected)
+        outputs = (recipient,)
+        if terms.change:
+            outputs += (TxOutput(terms.change, wallet_script),)
+        quote = {'fee_units': terms.fee, 'estimated_vsize': terms.vsize, 'source': source,
+                 'capped': terms.requested_fee > cap, 'sample_count': samples,
+                 'auto_fee_cap_units': MAX_AUTO_FEE_UNITS,
+                 'rate_yugeon_per_vb': rate_text(Fraction(terms.fee, terms.vsize)),
+                 'mode': mode, 'amount_unit': 'yugeon',
+                 'target_blocks': TARGET_BLOCKS.get(mode) if automatic else None}
+        return PaymentPlan(Transaction(2, inputs, outputs), prevouts, quote)
 
 
 def estimate_payment_fee(chain, wallet_script, recipient_script, amount_units, *, mode='normal', rate=None):

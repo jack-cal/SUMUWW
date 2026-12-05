@@ -31,12 +31,12 @@ class ScreenAuditJvmTest {
             activity.setContentView(screens.appRoot)
             val model=SumuwwScreens.Model(14,null,null,0,"all",0,"00:00","1","","",null,false,false,
                 SumuwwThemeCalendar.resolve("default"),"light","English")
-            for (version in listOf("0.7.11","0.7.9","0.7.8")) {
+            for (version in listOf("0.7.12","0.7.9","0.7.8")) {
                 val manifest="""{"schema_version":1,"android":{"version":"$version","release_url":"https://github.com/jack-cal/SUMUWW/releases"}}"""
                 val release=SumuwwUpdateSource.parse(manifest.toByteArray(),"0.7.9")
                 screens.render(model.copy(updateAvailable=release.available))
                 val button=screens.appRoot.findViewWithTag<View>("sumuww-update-check")
-                assertEquals(version=="0.7.11",views(button).filterIsInstance<TextView>().any{it.text.toString()=="!"})
+                assertEquals(version=="0.7.12",views(button).filterIsInstance<TextView>().any{it.text.toString()=="!"})
                 button.performClick()
             }
             assertEquals(List(3){"checkUpdates"},actions)

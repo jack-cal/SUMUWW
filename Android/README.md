@@ -1,6 +1,6 @@
-# SUMUWW Android 0.7.11
+# SUMUWW Android 0.7.12
 
-[Create a wallet and move SMW in Android 0.7.11](WALLET_GUIDE.md)
+[Create a wallet and move SMW in Android 0.7.12](WALLET_GUIDE.md)
 
 Update every validating full node and ordinary wallet before **block 9,600**. The connection-proof candidate certificate and renewal rules activate at that height.
 
@@ -16,7 +16,7 @@ All 34 UI languages remain available. Preserve encrypted wallets and valid chain
 
 The APK uses package `org.sumuww.miner`. Preserve the installed app and its data when changing signing identities. The app has no RPC configuration screen.
 
-[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261206-network) · [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-network/SUMUWW-Android-Source-0.7.11.zip) · [Node interface](Source/docs/integration/docs/i18n/en/ANDROID.html)
+[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261206-wallet) · [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-wallet/SUMUWW-Android-Source-0.7.12.zip) · [Node interface](Source/docs/integration/docs/i18n/en/ANDROID.html)
 
 <!-- payment-policy-20261116 -->
 
