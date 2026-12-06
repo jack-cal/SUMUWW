@@ -134,7 +134,7 @@ class AdvancedTests(unittest.TestCase):
             c.execute('DROP TABLE block_audits');c.execute('DROP TABLE observations');c.execute('PRAGMA user_version=1')
         self.explorer=Explorer(self.db,self.root/'explorer.sqlite')
         self.assertEqual(self.explorer.run('overview')['height'],2)
-        with closing(self.explorer.connect_index()) as c:self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],3)
+        with closing(self.explorer.connect_index()) as c:self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],4)
 
     def test_mining_statistics_next_bits_and_distribution(self):
         result=self.explorer.run('mining_analysis',24)

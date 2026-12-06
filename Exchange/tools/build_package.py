@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import zipfile
 
 
@@ -19,7 +20,8 @@ def main():
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    name = "SUMUWW-Exchange-0.1.0"
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    name = "SUMUWW-Exchange-" + project["version"]
     archive = output / (name + ".zip")
     if archive.exists():
         raise SystemExit("Output archive already exists; select a new output directory")
@@ -35,13 +37,20 @@ def main():
                     destination = stage / source.relative_to(root)
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(source, destination)
-        provenance = dict(node_version="0.57.72", files={})
+        version_file = (core / "VERSION.txt").read_bytes()
+        version = next(line.removeprefix("pc-v") for line in version_file.decode().splitlines() if line.startswith("pc-v"))
+        provenance = dict(node_version=version, files={})
         with zipfile.ZipFile(args.node_archive) as published:
-            for source_dir, target_dir in ((core / "sumuww", "sumuww"), (core / "sdk/sumuww_integration", "sumuww_integration")):
+            roots = [n[:-len("VERSION.txt")] for n in published.namelist() if n.rsplit("/",1)[-1]=="VERSION.txt"
+                     and published.read(n).splitlines()==version_file.splitlines() and n[:-len("VERSION.txt")]+"sumuww/chain.py" in published.NameToInfo]
+            if len(roots)!=1:
+                raise ValueError("Expected one matching SUMUWW node source directory in the supplied archive")
+            for source_dir, target_dir in ((core / "sumuww", "sumuww"), (core / "sumuww_integration", "sumuww_integration"),
+                                           (core / "sumuww_pq","sumuww_pq")):
                 for source in sorted(source_dir.glob("*.py")):
                     relative = source.relative_to(core).as_posix()
-                    raw = source.read_bytes()
-                    if raw != published.read("SUMUWW-Windows-Source-0.57.72/" + relative):
+                    raw = published.read(roots[0] + relative)
+                    if raw.replace(b"\r\n",b"\n") != source.read_bytes().replace(b"\r\n",b"\n"):
                         raise ValueError("Node source differs from the supplied release archive: " + relative)
                     target = stage / target_dir / source.name
                     target.parent.mkdir(exist_ok=True)
@@ -57,7 +66,7 @@ def main():
         (stage / "PROVENANCE.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
         subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "--wheel-dir", str(stage / "wheels"), str(stage)], check=True)
         # setuptools output is excluded from the deliverable by explicit roots.
-        allowed = {"sumuww_exchange", "sumuww", "sumuww_integration", "tests", "examples", "node-source", "wheels"}
+        allowed = {"sumuww_exchange", "sumuww", "sumuww_pq", "sumuww_integration", "tests", "examples", "node-source", "wheels"}
         files = [p for p in stage.rglob("*") if p.is_file() and "__pycache__" not in p.parts and
                  (len(p.relative_to(stage).parts) == 1 or p.relative_to(stage).parts[0] in allowed)]
         # The manifest covers exactly the distributed files, not build folders.

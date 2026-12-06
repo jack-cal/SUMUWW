@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Para maibalik ang post-quantum wallet mula sa seed phrase, ilagay ang [SUMUWW-PQ-1] sa unang linya at sundan ito ng 24 na salitang Ingles sa orihinal na pagkakasunod-sunod. Kung mga salita lang ang ilalagay, ibang address na nasa lumang format ang maibabalik.
+
 Karaniwang nagbubukas ang node ng 10 papalabas na koneksyon. Karamihan ay nagpapasa ng mga bloke at transaksyon. Maaari itong gumamit ng nasubukang reserbang koneksyon para sa mga bloke at pansamantalang magbukas ng ika-11 koneksyon para maghanap ng ibang node. Hanggang 125 ang kabuuan. Tumatanggap ito ng hanggang 117 papasok na koneksyon, o 115 kapag may 10 papalabas. Naayos ang error sa pagbukas ng wallet sa Android. Natutukoy na ng wallet kapag nagbabago ang koneksyon ng telepono sa network.
 
 

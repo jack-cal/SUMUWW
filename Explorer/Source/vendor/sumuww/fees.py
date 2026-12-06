@@ -5,7 +5,9 @@ space needed by the pending ancestor packages ahead of a new transaction.
 Targets are block-capacity budgets (fast 1, normal 3, slow 6), not deadlines.
 Only this node's accepted mempool is observable; peers may see a different pool.
 """
+from dataclasses import dataclass
 from fractions import Fraction
+from math import ceil
 from weakref import WeakKeyDictionary
 from collections import deque
 import time
@@ -97,8 +99,11 @@ def _pending_book(chain):
             for j in _members(removed):
                 for k in range(3):totals[i][k] -= costs[j][k]
     path = chain._path(chain.tip_hash)
-    coinbase = build_coinbase(len(path), bytes(22), 0, 0, bytes(32), bytes(32))
-    coinbase = chain.boundary.template_coinbase(coinbase, path)
+    pq_policy=getattr(chain,'pq_policy',None)
+    pq_active=pq_policy is not None and pq_policy.active_at(len(path))
+    coinbase = build_coinbase(len(path), bytes(34 if pq_active else 22), 0, 0, bytes(32), bytes(32))
+    decorate=getattr(chain.boundary,'fee_coinbase',chain.boundary.template_coinbase)
+    coinbase = decorate(coinbase, path)
     # Header plus maximum compact transaction counter, and current coinbase.
     capacity = (MAX_BLOCK_WEIGHT - coinbase.weight() - 85*4) // 4
     sigops_capacity = 80_000 - chain._transaction_sigops_cost(coinbase)
@@ -161,63 +166,112 @@ def fee_overview(chain):
             'target_blocks': dict(TARGET_BLOCKS), 'confirmation_time_guaranteed': False}
 
 
-def estimate_payment_fee(chain, wallet_script, recipient_script, amount_units, *, mode="normal", rate=None):
-    """Suggest the total fee using a conservative supported-payment size.
+# Bitcoin Core v31.0 wallet defaults, in smallest units per virtual byte.
+WALLET_DISCARD_RATE = Fraction(10)
+DUST_RELAY_RATE = Fraction(3)
 
-    The caller should keep an outer read snapshot around estimation and signing
-    when preparing an exact payment quote. This function also works standalone.
-    Signatures are bounded at 73 bytes and the change output is always budgeted,
-    so shorter DER signatures or exact-change payments never exceed the size.
-    """
+
+def minimum_viable_change(output, *, discard_rate=WALLET_DISCARD_RATE,
+                          long_term_rate=None, dust_relay_rate=DUST_RELAY_RATE):
+    """Wallet change policy for the P2WPKH outputs this wallet can spend."""
+    from sumuww_pq.wallet import is_pq
+    pq=is_pq(output.script_pubkey)
+    if not pq and (len(output.script_pubkey) != 22 or output.script_pubkey[:2] != b'\x00\x14'):
+        raise ValueError('Unsupported wallet change script')
+    # Core's GetDiscardRate uses the wallet discard rate when no long-term
+    # confirmation estimate is available. SUMUWW estimates its live queue.
+    if long_term_rate:
+        discard_rate = min(discard_rate, long_term_rate)
+    discard_rate = max(discard_rate, dust_relay_rate)
+    # Core policy discounts the witness in its 67-vB dust spend template.
+    # The wallet estimates 68 vB for a signed P2WPKH input.
+    spend_size=1359 if pq else 68
+    dust = ceil(discard_rate * (len(output.serialize()) + (spend_size if pq else 67)))
+    return max(dust, ceil(discard_rate * spend_size) + 1)
+
+
+@dataclass(frozen=True)
+class PaymentPlan:
+    transaction: Transaction
+    prevouts: tuple
+    quote: dict
+    network: str | None=None
+
+    def sign(self, key):
+        from sumuww_pq.app_wallet import PQWalletKey
+        if isinstance(key,PQWalletKey):
+            from sumuww_pq.wallet import sign_input
+            if self.network!=key.network.genesis.block_hash().hex():raise ValueError('PQ payment network mismatch')
+            tx=self.transaction
+            for index in range(len(self.prevouts)):tx=sign_input(tx,index,self.prevouts,key,self.network)
+            if tx.serialize(False)!=self.transaction.serialize(False) or virtual_size(tx)!=self.quote['estimated_vsize']:
+                raise ValueError('Signed PQ transaction differs from confirmation')
+            return tx
+        from .wallet import sign_p2wpkh
+        tx = self.transaction
+        for index, output in enumerate(self.prevouts):
+            tx = sign_p2wpkh(tx, index, output, key, low_r=True)
+        return tx
+
+
+def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
+                 mode='normal', rate=None, fixed_fee=None, discard_rate=WALLET_DISCARD_RATE,
+                 deduct_fee_at_full_balance=False):
+    """Select inputs and decide outputs once, before signing the reviewed payment."""
     require_int(amount_units, 1, MAX_MONEY)
     if not isinstance(wallet_script, bytes) or not isinstance(recipient_script, bytes):
         raise TypeError('Payment scripts must be bytes')
+    from .wallet import LOW_R_SIGNATURE_WITH_HASHTYPE_SIZE
+    from sumuww_pq.wallet import is_pq
+    pq=is_pq(wallet_script)
+    automatic = fixed_fee is None and rate is None
+    cap = MAX_AUTO_FEE_UNITS if automatic else MAX_MANUAL_FEE_UNITS
     with chain.read_snapshot():
-        automatic = rate is None
-        if automatic:
-            rate, source, samples = _suggestion(chain, mode)
-            cap = MAX_AUTO_FEE_UNITS
+        if fixed_fee is not None:
+            require_int(fixed_fee, 0, MAX_MONEY)
+            if fixed_fee > cap:
+                raise ValueError('Manual fee exceeds the wallet fee limit')
+            chosen_rate, source, samples = None, 'manual', 0
+        elif automatic:
+            chosen_rate, source, samples = _suggestion(chain, mode)
         else:
-            rate = parse_rate(rate, chain)
-            source, samples, cap = "manual_rate", 0, MAX_MANUAL_FEE_UNITS
-        pending = {item.outpoint() for tx in chain.mempool_transactions() for item in tx.inputs}
-        spend_height = chain.info()['height'] + 1
-        coins = [(outpoint, coin) for outpoint, coin in chain.list_utxos(wallet_script)
-                 if (not coin.coinbase or coinbase_is_mature(coin.height, spend_height))
-                 and TxInput(*outpoint).outpoint() not in pending]
-        selected = []
-        total = 0
-        fee = 1
-        index = 0
-        capped = False
-        while True:
-            required = checked_amount_sum((amount_units, fee))
-            while total < required and index < len(coins):
-                outpoint, coin = coins[index]
-                selected.append(TxInput(*outpoint, witness=(bytes(73), bytes(33))))
-                total = checked_amount_sum((total, coin.output.value))
-                index += 1
-            if total < required:
-                raise ValueError('Insufficient mature confirmed funds after pending spends')
-            payment = Transaction(2, tuple(selected), (TxOutput(amount_units, recipient_script), TxOutput(0, wallet_script)))
-            size = virtual_size(payment)
-            if automatic:
-                rate, source, samples = _suggestion(chain, mode, size)
-            suggested = (rate.numerator * size + rate.denominator - 1) // rate.denominator
-            capped = suggested > cap
-            if capped and source == "manual_rate":
-                raise ValueError("Manual fee exceeds the wallet fee limit")
-            suggested = min(cap, max(1, suggested))
-            if suggested < chain.mempool_policy.required_fee(size):
-                raise ValueError("Relay minimum exceeds the automatic fee limit")
-            if suggested <= fee:
-                return {'fee_units': fee, 'estimated_vsize': size, 'source': source,
-                        'capped': capped, 'sample_count': samples,
-                        'auto_fee_cap_units': MAX_AUTO_FEE_UNITS,
-                        'rate_yugeon_per_vb': rate_text(Fraction(fee, size)),
-                        'mode': mode, 'amount_unit': 'yugeon',
-                        'target_blocks': TARGET_BLOCKS.get(mode) if automatic else None}
-            fee = suggested
+            chosen_rate, source, samples = parse_rate(rate, chain), 'manual_rate', 0
+
+        from .coinselection import fund_payment, payment_weight
+        recipient = TxOutput(amount_units, recipient_script)
+        minimum_change = minimum_viable_change(TxOutput(0, wallet_script), discard_rate=discard_rate)
+        pending = {(i.prev_txid, i.prev_index) for tx in chain.mempool_transactions() for i in tx.inputs}
+        height = chain.info()['height'] + 1
+        coins = [(point, coin) for point, coin in chain.list_utxos(wallet_script)
+                 if point not in pending and (not coin.coinbase or coinbase_is_mature(coin.height, height))]
+        witness = (bytes(LOW_R_SIGNATURE_WITH_HASHTYPE_SIZE), bytes(33))
+        if pq:
+            witness = (bytes(3310), bytes(1952))
+        sweep = deduct_fee_at_full_balance and amount_units == sum(coin.output.value for _, coin in coins)
+        if sweep and automatic:
+            size = (payment_weight(len(coins), recipient, witness) + 3) // 4
+            chosen_rate, source, samples = _suggestion(chain, mode, size)
+        selected, terms = fund_payment(
+            coins, recipient, wallet_script, witness, chosen_rate, fixed_fee, cap, automatic,
+            minimum_change, max(discard_rate, DUST_RELAY_RATE), chain.mempool_policy.required_fee, sweep=sweep)
+        inputs = tuple(TxInput(*point) for point, _ in selected)
+        prevouts = tuple(coin.output for _, coin in selected)
+        outputs = (recipient,)
+        if sweep:
+            outputs = (TxOutput(amount_units - terms.fee, recipient_script),)
+        elif terms.change:
+            outputs += (TxOutput(terms.change, wallet_script),)
+        quote = {'fee_units': terms.fee, 'estimated_vsize': terms.vsize, 'source': source,
+                 'capped': terms.requested_fee > cap, 'sample_count': samples,
+                 'auto_fee_cap_units': MAX_AUTO_FEE_UNITS,
+                 'rate_yugeon_per_vb': rate_text(Fraction(terms.fee, terms.vsize)),
+                 'mode': mode, 'amount_unit': 'yugeon',
+                 'target_blocks': TARGET_BLOCKS.get(mode) if automatic else None}
+        return PaymentPlan(Transaction(2, inputs, outputs), prevouts, quote, chain.network.genesis.block_hash().hex())
+
+
+def estimate_payment_fee(chain, wallet_script, recipient_script, amount_units, *, mode='normal', rate=None):
+    return plan_payment(chain, wallet_script, recipient_script, amount_units, mode=mode, rate=rate).quote
 
 
 def rate_text(rate):

@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Per ripristinare un portafoglio post-quantistico dalla frase di recupero, inserisci [SUMUWW-PQ-1] sulla prima riga e poi le 24 parole inglesi nell’ordine originale. Con le sole parole si ripristina un indirizzo diverso nel vecchio formato.
+
 Il nodo apre normalmente 10 connessioni in uscita. La maggior parte inoltra blocchi e transazioni. Può usare una connessione di riserva verificata per i blocchi e aprirne brevemente un’undicesima per cercare altri nodi. Il limite complessivo è 125. Sono ammesse fino a 117 connessioni in ingresso, o 115 con 10 in uscita. È stato corretto un errore che impediva di aprire il portafoglio su Android. Il portafoglio rileva i cambiamenti della connessione di rete del telefono.
 
 

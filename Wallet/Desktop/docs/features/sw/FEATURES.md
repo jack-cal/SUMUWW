@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+Ili kurejesha pochi inayostahimili mashambulizi ya kompyuta za kwanta kwa kutumia maneno ya urejeshaji, andika [SUMUWW-PQ-1] kwenye mstari wa kwanza, kisha maneno 24 ya Kiingereza kwa mpangilio wake wa awali. Ukiandika maneno pekee, utapata anwani tofauti ya muundo wa zamani.
+
 Skrini ya kuanza sasa inaonyesha upakuaji wa bloku, idadi ya bloku na kiasi cha data kilichopokelewa, na bloku mpya zilizohakikiwa.
 
 Kwa kawaida nodi hufungua miunganisho 10 ya kutoka. Mingi hupitisha bloku na miamala. Nodi inaweza kutumia muunganisho wa akiba uliothibitishwa kupitisha bloku na kufungua wa 11 kwa muda mfupi ili kutafuta nodi nyingine. Kikomo cha jumla ni miunganisho 125. Inaweza kupokea hadi miunganisho 117 ya kuingia, au 115 ikiwa kuna 10 ya kutoka.

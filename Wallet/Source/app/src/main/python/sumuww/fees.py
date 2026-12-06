@@ -99,8 +99,11 @@ def _pending_book(chain):
             for j in _members(removed):
                 for k in range(3):totals[i][k] -= costs[j][k]
     path = chain._path(chain.tip_hash)
-    coinbase = build_coinbase(len(path), bytes(22), 0, 0, bytes(32), bytes(32))
-    coinbase = chain.boundary.template_coinbase(coinbase, path)
+    pq_policy=getattr(chain,'pq_policy',None)
+    pq_active=pq_policy is not None and pq_policy.active_at(len(path))
+    coinbase = build_coinbase(len(path), bytes(34 if pq_active else 22), 0, 0, bytes(32), bytes(32))
+    decorate=getattr(chain.boundary,'fee_coinbase',chain.boundary.template_coinbase)
+    coinbase = decorate(coinbase, path)
     # Header plus maximum compact transaction counter, and current coinbase.
     capacity = (MAX_BLOCK_WEIGHT - coinbase.weight() - 85*4) // 4
     sigops_capacity = 80_000 - chain._transaction_sigops_cost(coinbase)
@@ -171,7 +174,9 @@ DUST_RELAY_RATE = Fraction(3)
 def minimum_viable_change(output, *, discard_rate=WALLET_DISCARD_RATE,
                           long_term_rate=None, dust_relay_rate=DUST_RELAY_RATE):
     """Wallet change policy for the P2WPKH outputs this wallet can spend."""
-    if len(output.script_pubkey) != 22 or output.script_pubkey[:2] != b'\x00\x14':
+    from sumuww_pq.wallet import is_pq
+    pq=is_pq(output.script_pubkey)
+    if not pq and (len(output.script_pubkey) != 22 or output.script_pubkey[:2] != b'\x00\x14'):
         raise ValueError('Unsupported wallet change script')
     # Core's GetDiscardRate uses the wallet discard rate when no long-term
     # confirmation estimate is available. SUMUWW estimates its live queue.
@@ -180,8 +185,9 @@ def minimum_viable_change(output, *, discard_rate=WALLET_DISCARD_RATE,
     discard_rate = max(discard_rate, dust_relay_rate)
     # Core policy discounts the witness in its 67-vB dust spend template.
     # The wallet estimates 68 vB for a signed P2WPKH input.
-    dust = ceil(discard_rate * (len(output.serialize()) + 67))
-    return max(dust, ceil(discard_rate * 68) + 1)
+    spend_size=1359 if pq else 68
+    dust = ceil(discard_rate * (len(output.serialize()) + (spend_size if pq else 67)))
+    return max(dust, ceil(discard_rate * spend_size) + 1)
 
 
 @dataclass(frozen=True)
@@ -189,8 +195,18 @@ class PaymentPlan:
     transaction: Transaction
     prevouts: tuple
     quote: dict
+    network: str | None=None
 
     def sign(self, key):
+        from sumuww_pq.app_wallet import PQWalletKey
+        if isinstance(key,PQWalletKey):
+            from sumuww_pq.wallet import sign_input
+            if self.network!=key.network.genesis.block_hash().hex():raise ValueError('PQ payment network mismatch')
+            tx=self.transaction
+            for index in range(len(self.prevouts)):tx=sign_input(tx,index,self.prevouts,key,self.network)
+            if tx.serialize(False)!=self.transaction.serialize(False) or virtual_size(tx)!=self.quote['estimated_vsize']:
+                raise ValueError('Signed PQ transaction differs from confirmation')
+            return tx
         from .wallet import sign_p2wpkh
         tx = self.transaction
         for index, output in enumerate(self.prevouts):
@@ -205,6 +221,8 @@ def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
     if not isinstance(wallet_script, bytes) or not isinstance(recipient_script, bytes):
         raise TypeError('Payment scripts must be bytes')
     from .wallet import LOW_R_SIGNATURE_WITH_HASHTYPE_SIZE
+    from sumuww_pq.wallet import is_pq
+    pq=is_pq(wallet_script)
     automatic = fixed_fee is None and rate is None
     cap = MAX_AUTO_FEE_UNITS if automatic else MAX_MANUAL_FEE_UNITS
     with chain.read_snapshot():
@@ -226,6 +244,8 @@ def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
         coins = [(point, coin) for point, coin in chain.list_utxos(wallet_script)
                  if point not in pending and (not coin.coinbase or coinbase_is_mature(coin.height, height))]
         witness = (bytes(LOW_R_SIGNATURE_WITH_HASHTYPE_SIZE), bytes(33))
+        if pq:
+            witness = (bytes(3310), bytes(1952))
         selected, terms = fund_payment(
             coins, recipient, wallet_script, witness, chosen_rate, fixed_fee, cap, automatic,
             minimum_change, max(discard_rate, DUST_RELAY_RATE), chain.mempool_policy.required_fee)
@@ -240,7 +260,7 @@ def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
                  'rate_yugeon_per_vb': rate_text(Fraction(terms.fee, terms.vsize)),
                  'mode': mode, 'amount_unit': 'yugeon',
                  'target_blocks': TARGET_BLOCKS.get(mode) if automatic else None}
-        return PaymentPlan(Transaction(2, inputs, outputs), prevouts, quote)
+        return PaymentPlan(Transaction(2, inputs, outputs), prevouts, quote, chain.network.genesis.block_hash().hex())
 
 
 def estimate_payment_fee(chain, wallet_script, recipient_script, amount_units, *, mode='normal', rate=None):

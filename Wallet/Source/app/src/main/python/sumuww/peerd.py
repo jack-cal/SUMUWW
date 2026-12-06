@@ -108,12 +108,23 @@ async def serve(options):
     peers = [peer for peer in peers if not peer[0].lower().endswith('.i2p')]
     from .managed_privacy import ManagedRouter
     connection_limit = options.max_peers
+    pq_options={}
+    schedule=getattr(options,'pq_upgrade',None)
+    if schedule is None and (options.database.resolve().parent/'pq-upgrade.json').is_file():
+        schedule=options.database.resolve().parent/'pq-upgrade.json'
+    if schedule is not None:
+        from sumuww_pq.upgrade import Upgrade
+        pq_options['pq_upgrade']=Upgrade.load(schedule,network)
+    elif network.name=='pq-lab':
+        from sumuww_pq.system_identity import load_or_create
+        pq_options['pq_link_activation']=101
+        pq_options['pq_identity']=load_or_create(options.database.resolve().parent/'pq-identity',network.genesis.block_hash().hex())
     node = PeerNode(options.database, host=host, port=port, peers=peers,
                     poll_interval=options.poll_interval, timeout=options.timeout,
                     max_peers=connection_limit, outgoing_target=getattr(options, 'outgoing_target', None),
-                    public_peer_policy=True, allow_lan=allow_lan, allow_internet=allow_internet,
+                     allow_lan=allow_lan, allow_internet=allow_internet,
                     network=network, advertised_endpoint=advertised, auto_address=getattr(options, 'auto_address', False),
-                    privacy=privacy_options, privacy_router_factory=ManagedRouter, **bootstrap_options)
+                    privacy=privacy_options, privacy_router_factory=ManagedRouter, **bootstrap_options,**pq_options)
     current = None
     rpc = None
     try:
@@ -169,6 +180,7 @@ def validate_state_paths(database, ready_file=None, stop_file=None, rpc_token_fi
 def main(argv=None):
     parser = argparse.ArgumentParser(description=f'SUMUWW {__version__} manual IPv4 TCP node; internet transport requires opt-in')
     parser.add_argument('--database', type=Path, required=True)
+    parser.add_argument('--pq-upgrade',type=Path,help='Coordinated network-bound PQ activation schedule')
     parser.add_argument('--network', choices=NETWORK_NAMES, default=None, help='DB/profile identity must match; default sumuww with --allow-internet, otherwise regtest')
     parser.add_argument('--listen', default=None, help='Explicit numeric IP listener overrides the automatic binding; port 0 is OS-assigned; default 127.0.0.1:0')
     parser.add_argument('--auto-address', action='store_true', help='Use local OS IP interfaces and the actual listener port; with --allow-internet or --allow-lan default to 0.0.0.0:18444, otherwise 127.0.0.1:0; no NAT/firewall changes or external reachability guarantee')

@@ -9,6 +9,7 @@ from sumuww.wallet import sign_p2wpkh,p2wpkh_script
 from sumuww.address import encode_address, _bech32_encode, _convert_bits
 from sumuww.profiles import get_network
 from .fee_quote import quote,MAX_FEE,validate_settings
+from . import pq_settlement as pq
 
 BTC_GENESIS='000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f'
 
@@ -27,6 +28,10 @@ class UtxoAdapter:
         self.seconds=int(config.get('block_seconds',600))
         if self.seconds<1 or (network=='mainnet' and self.seconds!=600):raise ValueError('Public timing profile is fixed at 600 seconds.')
         self._known={}
+        self.pq_active=None
+        self.pq_contracts=False
+        self.pq_only_height=None
+        self.network_digest=get_network('dora' if network=='mainnet' else 'regtest').genesis.block_hash().hex() if coin=='SMW' else None
 
     def info(self):
         c=self.rpc
@@ -47,13 +52,28 @@ class UtxoAdapter:
             if self.network=='mainnet' and (htlc.get('activation_height')!=9100 or value.get('sync_state')!='ready'):
                 raise ValueError('SUMUWW must be synchronized with the height-9100 activation rule.')
             active=bool(htlc['active'])
+            activation=htlc.get('pq_activation_height')
+            cutoff=htlc.get('pq_outputs_only_height')
+            if activation is not None or cutoff is not None:
+                if (type(activation) is not int or activation < 1 or
+                        (cutoff is not None and (type(cutoff) is not int or cutoff < activation))):
+                    raise ValueError('Invalid node activation schedule.')
+            self.pq_active=htlc.get('pq_wallet_active', activation is not None and height>=activation) is True
+            self.pq_contracts=self.pq_active and htlc.get('pq_contracts_enabled') is True
+            self.pq_only_height=cutoff
         return {'identity':f'{self.coin}:{genesis}','height':height,'clock':height,'kind':'height','seconds':self.seconds,'active':active,'fee':self.fee,'confirmations':self.confirmations}
 
     def deadline(self,seconds):return max(17,self.info()['height']+math.ceil(seconds/self.seconds))
     def remaining(self,spec):return (spec['expiry']-self.info()['height'])*self.seconds
 
     def contract(self,spec):
-        return Contract(bytes.fromhex(spec['hash']),bytes.fromhex(spec['receiver']['pubkey']),bytes.fromhex(spec['sender']['pubkey']),spec['expiry'])
+        if self.coin=='SMW' and pq.pq_offer(spec['sender']) and 'htlc_pubkey' not in spec['sender']:
+            template=pq.contracts.htlc(bytes.fromhex(spec['hash']),bytes.fromhex(spec['receiver']['pubkey']),
+                                       bytes.fromhex(spec['sender']['pubkey']),spec['expiry'])
+            return pq.MarketContract(template)
+        def contract_key(party):
+            return bytes.fromhex(party.get('htlc_pubkey',party['pubkey']))
+        return Contract(bytes.fromhex(spec['hash']),contract_key(spec['receiver']),contract_key(spec['sender']),spec['expiry'])
 
     def fee_quote(self,size,mode=None):
         mode=mode or self.config.get('fee_mode','normal')
@@ -84,13 +104,18 @@ class UtxoAdapter:
         return {'value':int(amount),'script':value['scriptPubKey']['hex'],'confirmations':value['confirmations'],'coinbase':value['coinbase']}
 
     def coins(self,key):
+        if isinstance(key,pq.MarketKey):
+            return self._coins_for_script(key.script)+self._coins_for_script(key.legacy.script_pubkey)
+        return self._coins_for_script(key.script_pubkey)
+
+    def _coins_for_script(self,script):
         if self.coin=='BTC':
-            addr=_bech32_encode('bc' if self.network=='mainnet' else 'bcrt',[0]+_convert_bits(key.script_pubkey[2:],8,5,pad=True))
+            addr=_bech32_encode('bc' if self.network=='mainnet' else 'bcrt',[0]+_convert_bits(script[2:],8,5,pad=True))
             scan=self.rpc.call('scantxoutset','start',['addr('+addr+')'])
             if not scan['success']:raise ValueError('Bitcoin UTXO scan incomplete.')
             points=[(x['txid'],x['vout']) for x in scan['unspents']]
         else:
-            addr=encode_address(key.script_pubkey,network='dora' if self.network=='mainnet' else 'regtest');offset=0;points=[]
+            addr=encode_address(script,network='dora' if self.network=='mainnet' else 'regtest');offset=0;points=[]
             while True:
                 page=self.rpc.call('listunspent',addr,1000,offset)
                 points.extend((x['txid'],x['index']) for x in page['utxos'] if x['spendable'])
@@ -101,7 +126,7 @@ class UtxoAdapter:
         for digest,index in points:
             o=self.output(digest,index)
             if o and o['confirmations']>=self.confirmations and (not o['coinbase'] or o['confirmations']>=101):
-                if o['script']!=key.script_pubkey.hex():raise ValueError('Input ownership mismatch.')
+                if o['script']!=script.hex():raise ValueError('Input ownership mismatch.')
                 result.append({'txid':digest,'index':index,**o})
         return result
 
@@ -116,7 +141,7 @@ class UtxoAdapter:
         for coin in self.coins(key):
             if (coin['txid'],coin['index']) in reserved:continue
             selected.append(coin);total+=coin['value']
-            dummy=Transaction(2,tuple(TxInput(bytes.fromhex(c['txid'])[::-1],c['index'],witness=(bytes(73),key.pubkey)) for c in selected),
+            dummy=Transaction(2,tuple(TxInput(bytes.fromhex(c['txid'])[::-1],c['index'],witness=pq.input_witness(c,key)) for c in selected),
                               (TxOutput(amount,b'\x00\x20'+bytes(32)),TxOutput(294,key.script_pubkey)),0)
             fee=self.fee_quote(self.vsize(dummy))
             # Keep an owned change output for a reviewed child-fee increase.
@@ -127,15 +152,23 @@ class UtxoAdapter:
     def prepare_lock(self,spec,key,reserved=()):
         if not self.info()['active']:raise ValueError('SUMUWW HTLC spending activates at height 9100. No funding before activation.')
         if key.pubkey.hex()!=spec['sender']['pubkey']:raise ValueError('Wrong funding key.')
+        if self.coin=='SMW' and pq.pq_offer(spec['sender']) and not self.pq_active:
+            raise ValueError('The node has not activated this SMW address format.')
+        if self.coin=='SMW' and not pq.pq_offer(spec['sender']) and self.pq_only_height is not None and spec['expiry']+1>=self.pq_only_height:
+            raise ValueError('The refund would reach the new SMW output rules. Prepare a trade with the new addresses.')
         contract=self.contract(spec);amount=spec['amount']+spec['fee']
+        if isinstance(contract,pq.MarketContract) and not self.pq_contracts:
+            raise ValueError('The connected node does not support this contract format.')
         selected,fee=self.select_funding(amount,key,reserved);total=sum(c['value'] for c in selected)
         change=total-amount-fee
         outputs=[TxOutput(amount,contract.script_pubkey)]
         if change:outputs.append(TxOutput(change,key.script_pubkey))
         tx=Transaction(2,tuple(TxInput(bytes.fromhex(c['txid'])[::-1],c['index']) for c in selected),tuple(outputs),0)
-        for i,c in enumerate(selected):tx=sign_p2wpkh(tx,i,TxOutput(c['value'],key.script_pubkey),key)
+        tx=pq.sign_funding(tx,0,pq.previous_outputs(selected),key,getattr(self,'network_digest',None))
         refund=Transaction(2,(TxInput(tx.txid(),0,sequence=0xfffffffe),),(TxOutput(spec['amount'],key.script_pubkey),),contract.refund_height)
-        refund=sign_spend(refund,0,tx.outputs[0],contract,key)
+        if isinstance(contract,pq.MarketContract):
+            refund=contract.sign(refund,[tx.outputs[0]],self.network_digest,key,None)
+        else:refund=sign_spend(refund,0,tx.outputs[0],contract,key.legacy if isinstance(key,pq.MarketKey) else key)
         return {'raw':tx.serialize().hex(),'txid':txid(tx),'refund_raw':refund.serialize().hex(),'fee':fee,'value':amount,'coin':self.coin,'inputs':[(c['txid'],c['index']) for c in selected]}
 
     def reference(self,spec,operation):return {'txid':operation['txid'],'index':0}
@@ -186,10 +219,19 @@ class UtxoAdapter:
         if not spend_id:return {'status':'pending','confirmed':False,'reference':reference}
         spend,confirmations=self.transaction(spend_id)
         matches=[i for i,x in enumerate(spend.inputs) if x.prev_txid==fund.txid() and x.prev_index==index]
-        if len(matches)!=1 or not verify_spend(spend,matches[0],out):raise ValueError('Invalid on-chain HTLC spend.')
-        witness=spend.inputs[matches[0]].witness
-        result={'status':('claimed' if len(witness)==4 else 'refunded') if confirmations>=self.confirmations else 'pending','confirmed':confirmations>=self.confirmations,'reference':reference,'txid':spend_id}
-        if len(witness)==4:result['secret']=witness[1].hex()
+        if len(matches)!=1:raise ValueError('Invalid on-chain HTLC input.')
+        index=matches[0]
+        contract=self.contract(spec)
+        if isinstance(contract,pq.MarketContract):
+            previous=[out if i==index else self.transaction(item.prev_txid[::-1].hex())[0].outputs[item.prev_index]
+                      for i,item in enumerate(spend.inputs)]
+            secret=contract.observe(spend,index,previous,self.network_digest)
+        else:
+            if not verify_spend(spend,index,out):raise ValueError('Invalid on-chain HTLC spend.')
+            witness=spend.inputs[index].witness
+            secret=witness[1].hex() if len(witness)==4 else None
+        result={'status':('claimed' if secret is not None else 'refunded') if confirmations>=self.confirmations else 'pending','confirmed':confirmations>=self.confirmations,'reference':reference,'txid':spend_id}
+        if secret is not None:result['secret']=secret
         return result
 
     def prepare_claim(self,spec,reference,key,secret,reserved=()):
@@ -205,11 +247,13 @@ class UtxoAdapter:
         fund,index,out,count=self._funding(spec,reference)
         contract=self.contract(spec);extra=[];total=0;available=None
         refund=secret is None;locktime=spec['expiry'] if refund else 0
-        sponsor=p2wpkh_script(bytes.fromhex(spec['sender']['pubkey']))
+        sponsor_key=bytes.fromhex(spec['sender']['pubkey'])
+        sponsor=pq.script(sponsor_key) if pq.pq_offer(spec['sender']) else p2wpkh_script(sponsor_key)
         while True:
-            witness=(bytes(73),b'',contract.script) if refund else (bytes(73),bytes(32),b'\x01',contract.script)
+            if isinstance(contract,pq.MarketContract):witness=contract.witness(refund)
+            else:witness=(bytes(73),b'',contract.script) if refund else (bytes(73),bytes(32),b'\x01',contract.script)
             inputs=(TxInput(fund.txid(),index,sequence=0xfffffffe,witness=witness),)+tuple(
-                TxInput(bytes.fromhex(c['txid'])[::-1],c['index'],witness=(bytes(73),key.pubkey)) for c in extra)
+                TxInput(bytes.fromhex(c['txid'])[::-1],c['index'],witness=pq.input_witness(c,key)) for c in extra)
             dummy=Transaction(2,inputs,(TxOutput(spec['amount'],key.script_pubkey),TxOutput(294,sponsor),TxOutput(294,key.script_pubkey)),locktime)
             fee=self.fee_quote(self.vsize(dummy))
             if spec['fee']+total>=fee:break
@@ -225,8 +269,10 @@ class UtxoAdapter:
         if fee>MAX_FEE:raise ValueError('Fee exceeds the spending limit.')
         inputs=tuple(TxInput(i.prev_txid,i.prev_index,sequence=i.sequence) for i in inputs)
         tx=Transaction(2,inputs,tuple(outputs),locktime)
-        tx=sign_spend(tx,0,out,contract,key,secret=secret)
-        for position,coin in enumerate(extra,1):tx=sign_p2wpkh(tx,position,TxOutput(coin['value'],key.script_pubkey),key)
+        previous=[out,*pq.previous_outputs(extra)]
+        if isinstance(contract,pq.MarketContract):tx=contract.sign(tx,previous,self.network_digest,key,secret)
+        else:tx=sign_spend(tx,0,out,contract,key.legacy if isinstance(key,pq.MarketKey) else key,secret=secret)
+        tx=pq.sign_funding(tx,1,previous,key,getattr(self,'network_digest',None))
         return {'raw':tx.serialize().hex(),'txid':txid(tx),'fee':fee,'value':0,'coin':self.coin,'inputs':[(c['txid'],c['index']) for c in extra]}
 
     def prepare_fee_child(self,parent,key,reserved=()):
@@ -241,13 +287,13 @@ class UtxoAdapter:
         if not available:raise ValueError('No unconfirmed owned output is available for a fee increase.')
         value,index=max(available);point=(parent['txid'],index)
         if point in reserved:raise ValueError('Fee-increase output is already reserved.')
-        selected=[{'txid':parent['txid'],'index':index,'value':value}];total=value
+        selected=[{'txid':parent['txid'],'index':index,'value':value,'script':key.script_pubkey.hex()}];total=value
         package=parent.get('package',[])+[{'txid':parent['txid'],'vsize':self.vsize(tx),'fee':parent['fee']}]
         if len(package)>20:raise ValueError('Wait for confirmations before adding another fee increase.')
         old_size=sum(p['vsize'] for p in package);old_fee=sum(p['fee'] for p in package)
         coins=None
         while True:
-            dummy=Transaction(2,tuple(TxInput(bytes.fromhex(c['txid'])[::-1],c['index'],witness=(bytes(73),key.pubkey)) for c in selected),
+            dummy=Transaction(2,tuple(TxInput(bytes.fromhex(c['txid'])[::-1],c['index'],witness=pq.input_witness(c,key)) for c in selected),
                               (TxOutput(294,key.script_pubkey),),0)
             size=self.vsize(dummy)
             fee=max(self.fee_quote(size,'fast'),self.fee_quote(size+old_size,'fast')-old_fee,
@@ -260,7 +306,7 @@ class UtxoAdapter:
             selected.append(coin);total+=coin['value']
         child=Transaction(2,tuple(TxInput(bytes.fromhex(c['txid'])[::-1],c['index']) for c in selected),
                           (TxOutput(total-fee,key.script_pubkey),),0)
-        for i,c in enumerate(selected):child=sign_p2wpkh(child,i,TxOutput(c['value'],key.script_pubkey),key)
+        child=pq.sign_funding(child,0,pq.previous_outputs(selected),key,getattr(self,'network_digest',None))
         return {'raw':child.serialize().hex(),'txid':txid(child),'fee':fee,'value':0,'coin':self.coin,
                 'inputs':[(c['txid'],c['index']) for c in selected],'package':package,'parent':parent['txid']}
 

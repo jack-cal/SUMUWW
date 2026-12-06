@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+Při obnově postkvantové peněženky ze seedu zadejte na první řádek [SUMUWW-PQ-1] a pod něj 24 anglických slov v původním pořadí. Samotná slova obnoví jinou adresu ve starším formátu.
+
 Úvodní obrazovka nyní zobrazuje stahování bloků, počet přijatých bloků a velikost dat i počet nově ověřených bloků.
 
 Uzel běžně otevírá 10 odchozích spojení. Většina přenáší bloky i transakce. Ověřené záložní spojení může přenášet bloky a k hledání dalších uzlů lze krátce otevřít jedenácté spojení. Celkový limit je 125 spojení. Příchozích může být až 117, při 10 odchozích nejvýše 115.

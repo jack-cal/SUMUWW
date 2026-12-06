@@ -330,9 +330,9 @@ class MainActivity : Activity() {
                     else -> if (node.optInt("peers") == 0) t("피어 연결 대기", "Waiting for peers") else node.optString("sync_state")
                 }
         wallet()?.let {
-            amountLabel?.text = it.optString("available_dora", "0")
-            pendingLabel?.text = t("미확인 잔액 변화", "Unconfirmed change") + "   " + it.optString("pending_dora", "0") + " SMW"
-            immatureLabel?.text = t("미성숙 채굴 보상", "Immature mining rewards") + "   " + it.optString("immature_dora", "0") + " SMW"
+            amountLabel?.text = it.optString("available_smw", "0")
+            pendingLabel?.text = t("미확인 잔액 변화", "Unconfirmed change") + "   " + it.optString("pending_smw", "0") + " SMW"
+            immatureLabel?.text = t("미성숙 채굴 보상", "Immature mining rewards") + "   " + it.optString("immature_smw", "0") + " SMW"
         }
         recent?.let { container ->
             container.removeAllViews()
@@ -370,8 +370,10 @@ class MainActivity : Activity() {
     private fun phraseDialog(words: String) {
         val panel = dialogBody()
         add(panel, label(t("단어를 순서대로 기록하고 안전하게 보관하세요.", "Record the words in order and store them securely."), 14, muted)); gap(panel)
-        val numbered = words.split(" ").mapIndexed { index, word -> "${index + 1}. $word" }.chunked(3).joinToString("\n") { it.joinToString("    ") }
-        val secret = label(numbered, 16, ink, true)
+        val displayed = if (words.startsWith("[SUMUWW-PQ-1]\n")) words else
+            words.trim().split(" ").mapIndexed { index, word -> "${index + 1}. $word" }
+                .chunked(3).joinToString("\n") { it.joinToString("    ") }
+        val secret = label(displayed, 16, ink, true)
         add(panel, secret)
         val created = showDialog(t("복구 단어", "Recovery words"), panel)
         created.setOnDismissListener { secret.text = ""; if (dialog === created) dialog = null }
@@ -400,7 +402,7 @@ class MainActivity : Activity() {
     }
     private fun sendPage() {
         add(body, label(t("SMW 보내기", "Send SMW"), 28, ink, true)); gap(body)
-        add(body, label(t("사용 가능", "Available") + "  " + wallet()?.optString("available_dora", "0") + " SMW", 14, muted)); gap(body)
+        add(body, label(t("사용 가능", "Available") + "  " + wallet()?.optString("available_smw", "0") + " SMW", 14, muted)); gap(body)
         val panel = card(body)
         add(panel, label(t("받는 주소", "Recipient"), 14, muted)); gap(panel, 7)
         val destination = input(t("sumuww1… 전체 주소", "Full sumuww1… address"), multiline = true).apply { setText(sendAddress); minLines = 2 }
@@ -452,9 +454,9 @@ class MainActivity : Activity() {
     private fun confirmTransfer(quote: JSONObject) {
         val panel = dialogBody()
         add(panel, label(t("받는 주소", "Recipient"), 13, muted)); add(panel, label(sendAddress, 15)); gap(panel)
-        add(panel, label(t("보낼 수량", "Amount") + "  " + quote.optString("amount_dora") + " SMW", 18, ink, true)); gap(panel)
-        add(panel, label(t("네트워크 수수료", "Network fee") + "  " + quote.optString("fee_dora") + " SMW", 14)); gap(panel)
-        add(panel, label(t("합계", "Total") + "  " + quote.optString("total_dora") + " SMW", 18, ink, true))
+        add(panel, label(t("보낼 수량", "Amount") + "  " + quote.optString("amount_smw") + " SMW", 18, ink, true)); gap(panel)
+        add(panel, label(t("네트워크 수수료", "Network fee") + "  " + quote.optString("fee_smw") + " SMW", 14)); gap(panel)
+        add(panel, label(t("합계", "Total") + "  " + quote.optString("total_smw") + " SMW", 18, ink, true))
         val confirmation = showDialog(t("송금 확인", "Confirm transfer"), panel, t("전송", "Send")) {
             dialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = false
             work("submit", quote.optString("quote_id")) { result ->
@@ -554,6 +556,17 @@ class MainActivity : Activity() {
                 preferences.edit().putInt("timeout", timeout).apply()
                 work("timeout", timeout.toString()) { render() }
             }.show()
+        })
+        if(wallet()?.optBoolean("can_migrate") == true) {
+            add(security, button(t("전송", "Send")+" → PQ", false) {
+                passwordDialog("migrate") { quote -> sendAddress=quote.optString("address");confirmTransfer(quote) }
+            }); gap(security)
+        }
+        if(state.optBoolean("has_wallet_pair")) add(security, button("wallet.json", false) {
+            passwordDialog("original") { readState();render() }
+        })
+        if(state.optBoolean("has_wallet_pair")) add(security, button("wallet-pq.json", false) {
+            passwordDialog("pq_wallet") { readState();render() }
         })
         val network = card(body)
         add(network, label(t("네트워크", "Network"), 19, ink, true)); gap(network)

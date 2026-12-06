@@ -34,6 +34,8 @@ def _free_port():
         return owned.getsockname()[1]
 
 
+
+
 class _AndroidChild:
     def __init__(self, command):
         self.lib = ctypes.CDLL('libsumuww_platform.so', use_errno=True)
@@ -95,8 +97,8 @@ class _WindowsJob:
 
 class ManagedRouter:
     def __init__(self, mode, directory):
-        if mode not in ('tor', 'i2p'):
-            raise ValueError('A managed router requires Tor or I2P')
+        if mode != 'tor':
+            raise ValueError('A managed router requires Tor')
         self.mode = mode
         self.root = Path(directory).resolve()
         self.directory = self.root / 'privacy' / mode
@@ -163,7 +165,7 @@ class ManagedRouter:
     def _command(self, binary, kind):
         self._ensure_directory(self.directory)
         self.port = _free_port()
-        if self.mode == 'tor' and kind == 'arti':
+        if kind == 'arti':
             # Native TLS on Windows uses the OS trust store; no public listener.
             config = self.directory / 'arti.toml'
             path = lambda p: json.dumps(str(p).replace('\\', '/'))
@@ -172,25 +174,14 @@ class ManagedRouter:
             self._write(config, ('[storage]\ncache_dir = '+path(self.directory/'cache')+
                 '\nstate_dir = '+path(self.directory/'state')+'\n').encode('utf-8'))
             return [binary, '-c', str(config), 'proxy', '-p', str(self.port)]
-        if self.mode == 'tor':
+        if kind == 'tor':
             config = self.directory / 'torrc'
             self._ensure_directory(self.directory/'data')
             self._write(config, ('SocksPort 127.0.0.1:'+str(self.port)+'\nDataDirectory '+
                 json.dumps(str(self.directory/'data').replace('\\', '/'))+
                 '\nClientOnly 1\nAvoidDiskWrites 1\nLog err stdout\n').encode('utf-8'))
             return [binary, '-f', str(config)]
-        # An endpoint client does not volunteer as an unrestricted transit router.
-        # Signed reseed certificates are packaged for initial I2P discovery.
-        certificates = _asset_root() / 'i2p-certificates'
-        for certificate in certificates.rglob('*'):
-            if certificate.is_file():
-                self._write(self.directory/'certificates'/certificate.relative_to(certificates), certificate.read_bytes())
-        config = self.directory / 'i2pd.conf'
-        self._write(config, ('daemon = false\nloglevel = error\nnotransit = true\n'
-            '[http]\nenabled = false\n[httpproxy]\nenabled = false\n'
-            '[socksproxy]\nenabled = false\n[sam]\nenabled = true\naddress = 127.0.0.1\nport = '+str(self.port)+
-            '\n[bob]\nenabled = false\n[i2cp]\nenabled = false\n[upnp]\nenabled = false\n').encode('utf-8'))
-        return [binary, '--datadir='+str(self.directory), '--conf='+str(config)]
+        raise ValueError('Unsupported Tor runtime')
 
     async def ensure_running(self):
         async with self._lock:
@@ -208,7 +199,7 @@ class ManagedRouter:
                         creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0)
                     if sys.platform == 'win32':
                         self.job = _WindowsJob(self.process)
-                deadline = asyncio.get_running_loop().time()+15
+                deadline = asyncio.get_running_loop().time() + 15
                 while self.process.poll() is None:
                     try:
                         reader, writer = await asyncio.wait_for(asyncio.open_connection('127.0.0.1', self.port), .5)

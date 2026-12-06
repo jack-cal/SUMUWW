@@ -43,7 +43,8 @@ class HtlcReaderTests(unittest.TestCase):
   result=self.explorer.run('address',text)
   self.assertEqual(result['total_transactions'],1)
   self.assertEqual(before,self.db.read_bytes())
-  with closing(sqlite3.connect(self.root/'explorer.sqlite')) as c:self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],3)
+  with closing(sqlite3.connect(self.root/'explorer.sqlite')) as c:
+   self.assertEqual(c.execute('PRAGMA user_version').fetchone()[0],4)
 
  def test_pending_spend_affects_contract_balance(self):
   funding,script=self.fund_output()

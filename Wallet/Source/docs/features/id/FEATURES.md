@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Untuk memulihkan dompet pascakuantum dari frasa pemulihan, masukkan [SUMUWW-PQ-1] pada baris pertama, lalu masukkan 24 kata bahasa Inggris sesuai urutan aslinya. Jika hanya kata-katanya yang dimasukkan, alamat lain dalam format lama akan dipulihkan.
+
 Node biasanya membuka 10 koneksi keluar. Sebagian besar meneruskan blok dan transaksi. Node dapat menggunakan koneksi cadangan yang telah diverifikasi untuk meneruskan blok dan membuka koneksi ke-11 sebentar untuk mencari node lain. Batas totalnya 125 koneksi. Maksimal ada 117 koneksi masuk, atau 115 jika ada 10 koneksi keluar. Kesalahan saat membuka dompet Android telah diperbaiki. Dompet dapat mendeteksi perubahan koneksi jaringan ponsel.
 
 

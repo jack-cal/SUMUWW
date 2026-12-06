@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Při obnově postkvantové peněženky ze seedu zadejte na první řádek [SUMUWW-PQ-1] a pod něj 24 anglických slov v původním pořadí. Samotná slova obnoví jinou adresu ve starším formátu.
+
 Uzel běžně otevírá 10 odchozích spojení. Většina přenáší bloky i transakce. Ověřené záložní spojení může přenášet bloky a k hledání dalších uzlů lze krátce otevřít jedenácté spojení. Celkový limit je 125 spojení. Příchozích může být až 117, při 10 odchozích nejvýše 115. Byla opravena chyba při spouštění peněženky na Androidu. Peněženka rozpozná změny síťového připojení telefonu.
 
 

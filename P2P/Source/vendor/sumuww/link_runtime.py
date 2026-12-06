@@ -29,6 +29,11 @@ class LinkRuntime:
         self.omit_dkg=False;self.omit_dkg_probe=False;self.recovery=BeaconRecovery(self)
         self.metrics={'completed':0,'rejected':0,'skipped':0,'pending':0,'lotteries':[]}
         self._job_count_cache=None
+        # The validated block table is append-only. Discover each committed row
+        # once per runtime, including side branches and late historical blocks.
+        # Only unfinished local sources remain in this scheduling index.
+        self._source_cursor=0
+        self._local_sources={}
     def spawn(self,awaitable):
         task=asyncio.create_task(awaitable);self.tasks.add(task)
         def finished(t):
@@ -127,6 +132,8 @@ class LinkRuntime:
         session.boundary_hello_sent=True
         p={'domain':'sumuww-link-hello-v1','network':self.network,'nodeId':self.keys.node_id,
            'ownNonce':str(self.node.nonce),'peerNonce':str(session.nonce),'blockPolicy':POLICY,'contact':self.contact}
+        if getattr(session, 'block_relay_only', False):
+            p['relay'] = 'blocks'
         await self.node._send(session,'bhello',canonical(self.keys.signed(p)))
     async def broadcast(self,frame,exclude=None):
         data=canonical(frame)
@@ -176,6 +183,10 @@ class LinkRuntime:
             if p.get('blockPolicy')!=POLICY:raise BoundaryPolicyMismatch('Previous signing policy; native transport only')
             require(p['domain']=='sumuww-link-hello-v1' and p['network']==self.network and p['ownNonce']==str(session.nonce) and p['peerNonce']==str(self.node.nonce),'Link handshake binding')
             require(p['contact']['payload']['nodeId']==p['nodeId'],'Contact handshake identity')
+            if session.outgoing is None and p.get('relay') == 'blocks':
+                session.block_relay_only = True
+                session.pending_transactions.clear()
+                session.tx_requests.clear()
             self.add_contact(p['contact']);session.boundary_id=p['nodeId'];session.boundary_policy=POLICY
             await self.hello(session);self.spawn(self.sync(session));self.spawn(self.publish('contact',p['contact']));return
         require(session.boundary_id and session.boundary_policy==POLICY,'Link handshake required')
@@ -341,6 +352,7 @@ class LinkRuntime:
                 else:require(not self.state.selection_required(ar[2]),'Active candidate certificate is required')
                 require(proof_selected(random) and m==message(self.network,ar[0].hex(),br[0].hex(),ar[2],ar[1].hex(),m['signers'],m['beacon'],selection_id),'Unselected or mismatched signature request')
                 lock=selection.witness_lock(m) if certificate is not None else expected
+                self.state.check_signing_target(br[0])
                 signature=bytes.fromhex(self.keys.sign_once(lock,m));value={'left':signature[:32].hex(),'right':signature[32:].hex()}
             elif method=='attach':
                 m=body['message'];a=self.node.chain.get_block(bytes.fromhex(m['source']));b=self.node.chain.get_block(bytes.fromhex(m['target']))
@@ -360,6 +372,7 @@ class LinkRuntime:
                     ctx=body['selection']['proposal']['context']
                     require(ctx['source']==m['source'] and ctx['target']==m['target'] and m.get('selection')==digest(body['selection']),'Attachment selection binding')
                 else:require(not self.state.selection_required(m['height']),'Active candidate certificate is required')
+                self.state.check_signing_target(b.block_hash())
                 value=self.keys.sign({'domain':'sumuww-target-attachment-v1','source_attachment':digest(source_body),'source_receipt':body['source_receipt']})
             else:raise ValueError('Unknown link request method')
             reply={'request':key,'ok':True,'value':value}
@@ -467,6 +480,7 @@ class LinkRuntime:
             proof={'message':m,'left':compress(b''.join(bytes.fromhex(p['left']) for p in ordered)),
                    'right':compress(b''.join(bytes.fromhex(p['right']) for p in ordered))}
             source_body={'domain':'sumuww-source-attachment-v1',**proof}
+            self.state.check_signing_target(b)
             proof['source_receipt']=self.keys.sign(source_body)
             if 'selection' in m:proof['selection']=saved['selection']
             persist('target_receipt')
@@ -519,25 +533,44 @@ class LinkRuntime:
                 if changed:self.spawn(self.publish('proof',proof))
             except Exception as error:
                 self.metrics['rejected']+=1;self.last_error=str(error);self.deferred.pop(key,None)
-        path=self.node.chain._path(self.node.chain.tip_hash);root=self.state.root(path)
-        if root is None:return
-        self.recovery.schedule(path)
-        # Discovery continues regardless of activation, setup and job progress.
-        rows=self.node.chain.connection.execute('SELECT hash FROM blocks WHERE height>=? ORDER BY height',(self.state.activation,)).fetchall()
-        for (a,) in rows:
-            # Let TCP readers, keepalives and mining control run between jobs.
-            await asyncio.sleep(0)
-            if a in self.jobs or time.monotonic()<self.retry_after.get(a,0):continue
-            block=self.node.chain.get_block(a)
-            if producer(block)!=self.keys.node_id:continue
+        chain=self.node.chain
+        if self.state.activation is None or chain._row(chain.tip_hash)[2]+1<self.state.activation:return
+        # Recovery validates the complete ancestry in step(), when its timer is
+        # due. Housekeeping must not deserialize the same history every tick.
+        end_height=getattr(self.state,'end_height',None)
+        if end_height is None or chain._row(chain.tip_hash)[2]+1<end_height:
+            self.recovery.schedule()
+        rows=chain.connection.execute(
+            'SELECT rowid,hash FROM blocks WHERE rowid>? ORDER BY rowid LIMIT 512',
+            (self._source_cursor,)).fetchall()
+        for index,(rowid,a) in enumerate(rows):
+            if index%32==0:await asyncio.sleep(.002)
             saved=self.keys.get('job:'+a.hex())
-            if saved and saved.get('done'):continue
+            if not (saved and saved.get('done')) and self.state.enabled(chain._row(a)[2]):
+                block=chain.get_block(a)
+                if producer(block)==self.keys.node_id:
+                    self._local_sources[a]=block.header.previous_hash
+            self._source_cursor=rowid
+        # Jobs retain their exact original child and retry schedule. New rows
+        # are still discovered while existing jobs wait for other nodes.
+        for index,(a,parent) in enumerate(tuple(self._local_sources.items())):
+            if index%32==0:await asyncio.sleep(.002)
+            if a in self.jobs or time.monotonic()<self.retry_after.get(a,0):continue
+            saved=self.keys.get('job:'+a.hex())
+            if saved and saved.get('done'):
+                self._local_sources.pop(a,None);self.retry_after.pop(a,None);continue
             if saved and (saved.get('next_retry') or 0)>time.time():continue
-            if self.state.anchor(self.node.chain._path(block.header.previous_hash)) is None:continue
-            children=self.node.chain.connection.execute('SELECT hash FROM blocks WHERE parent=? ORDER BY hash',(a,)).fetchall()
+            if parent in self.state.anchor_cache:
+                anchor=self.state.anchor_cache[parent]
+            else:anchor=self.state.anchor(chain._path(parent))
+            if anchor is None:continue
+            children=chain.connection.execute('SELECT hash FROM blocks WHERE parent=? ORDER BY hash',(a,)).fetchall()
             if not children:continue
             # Persist the exact A/B target. A late reply never moves to a later block.
             b=bytes.fromhex(saved['target']) if saved else children[0][0]
+            if end_height is not None and chain._row(b)[2]>=end_height:
+                self._local_sources.pop(a,None)
+                continue
             self.jobs[a]=self.spawn(self.link(a,b))
     def pending_candidate(self):return None
     async def close(self):

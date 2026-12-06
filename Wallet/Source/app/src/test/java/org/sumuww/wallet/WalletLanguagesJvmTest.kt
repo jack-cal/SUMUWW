@@ -33,7 +33,7 @@ class WalletLanguagesJvmTest {
         loading.set(activity, true) // This UI fixture does not query or start a node.
         val snapshot = JSONObject().put("wallet_exists", true).put("wallet", JSONObject()
             .put("address", "sumuww1-language-rendering-fixture").put("unlocked", true)
-            .put("available_dora", "1234.00000001").put("pending_dora", "0.00000002").put("immature_dora", "50.00000000"))
+            .put("available_smw", "1234.00000001").put("pending_smw", "0.00000002").put("immature_smw", "50.00000000"))
             .put("node", JSONObject().put("peers", 14).put("height", 9100).put("sync_state", "synced"))
         stateField.set(activity, snapshot)
         val before = snapshot.toString()

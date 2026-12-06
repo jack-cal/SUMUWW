@@ -1,13 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
-from PyInstaller.utils.hooks import collect_all
+from pathlib import Path
+from PyInstaller.utils.hooks import collect_all, collect_submodules
 curve_data, curve_binaries, curve_imports = collect_all('coincurve')
 
 a = Analysis(
     ['server.py'],
     pathex=['vendor'],
-    binaries=curve_binaries,
+    binaries=curve_binaries+[(str(Path(SPECPATH)/'vendor/sumuww_pq/sumuww_pq.dll'),'sumuww_pq')],
     datas=[('dist', 'dist'), ('docs', 'docs')] + curve_data,
-    hiddenimports=['sumuww.dgw', '_cffi_backend'] + curve_imports,
+    hiddenimports=['sumuww.dgw', '_cffi_backend'] + curve_imports + collect_submodules('sumuww_pq'),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -27,7 +28,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
     console=True,

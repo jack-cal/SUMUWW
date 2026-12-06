@@ -34,7 +34,7 @@ from analytics import AdvancedExplorer, FILTER_KEYS, rate
 from sumuww.rewards import reward_amounts
 
 HASH = re.compile(r'^[0-9a-fA-F]{64}$')
-VERSION = '0.4.11'
+VERSION = '0.4.12'
 INDEX_ID = 0x53574D45
 MAX_HEIGHT = 0x7fffffff
 
@@ -236,12 +236,12 @@ class Explorer(AdvancedExplorer):
               observed_at REAL,expected TEXT,actual TEXT,observed TEXT,captured_at REAL);
             ''')
             c.execute(f'PRAGMA application_id={INDEX_ID}')
-            if c.execute('PRAGMA user_version').fetchone()[0] < 3:
-                for row in c.execute("SELECT txid,n,script FROM outputs WHERE address IS NULL AND length(script)=68 AND substr(script,1,4)='0020'").fetchall():
+            if c.execute('PRAGMA user_version').fetchone()[0] < 4:
+                for row in c.execute("SELECT txid,n,script FROM outputs WHERE address IS NULL AND length(script)=68 AND substr(script,1,4) IN ('0020','5220','5320')").fetchall():
                     decoded=address(bytes.fromhex(row['script']))
                     if decoded is not None:
                         c.execute('UPDATE outputs SET address=? WHERE txid=? AND n=?',(decoded,row['txid'],row['n']))
-            c.execute('PRAGMA user_version=3')
+            c.execute('PRAGMA user_version=4')
             if c.execute('PRAGMA foreign_key_check').fetchone() is not None:
                 raise DataUnavailable('Explorer index has inconsistent references. Use a new --index path.')
             rows = list(c.execute('SELECT height,hash,parent FROM blocks ORDER BY height'))
@@ -477,6 +477,21 @@ class Explorer(AdvancedExplorer):
                 row = c.execute('SELECT script FROM outputs WHERE txid=? AND n=?', (previous, item.prev_index)).fetchone()
                 if row is None: continue
                 script = bytes.fromhex(row[0])
+            if script[:2]==b'\x53\x20':
+                from sumuww_pq import contracts
+                from sumuww_pq.crypto import parse
+                try:
+                    template=contracts.validate(parse(item.witness[0]))
+                    if contracts.script(template)!=script:continue
+                    if template['kind']=='multisig':
+                        view['spending_conditions']={'kind':'multisig','required_signatures':template['required'],
+                            'public_keys':template['keys'],'lock_kind':template['lock'],'lock_value':template['value'],
+                            'algorithm':'ML-DSA-65','decoded_only':True}
+                    else:
+                        view['spending_conditions']={'kind':'htlc','refund_height':template['height'],
+                            'secret_hash':template['hash'],'algorithm':'ML-DSA-65','decoded_only':True}
+                except (ValueError,TypeError,KeyError):pass
+                continue
             raw = item.witness[-1]
             if script != b'\x00\x20' + sha256(raw).digest(): continue
             try: template = SpendingTemplate.parse(raw)

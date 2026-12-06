@@ -1,2 +1,3 @@
 **/assets/bip39/english.txt text eol=lf
 P2P/Source/vendor/sumuww/** -text
+Explorer/Source/vendor/sumuww/** -text

@@ -319,6 +319,14 @@ class RpcServer:
                       'X-Content-Type-Options: nosniff\r\n\r\n').encode('ascii')
             writer.write(header + payload)
             await asyncio.wait_for(writer.drain(), WRITE_TIMEOUT)
+            if status == 401 and writer.can_write_eof():
+                # Let the client receive the denial even when its POST body
+                # is still arriving. An immediate close can reset TCP on Windows.
+                writer.write_eof()
+                try:
+                    await asyncio.wait_for(reader.readexactly(65536), 0.5)
+                except (asyncio.IncompleteReadError, TimeoutError):
+                    pass
         except (ConnectionError, OSError, TimeoutError):
             pass
         finally:
@@ -606,7 +614,15 @@ class RpcServer:
                     'already_known': known, 'activated': activated}
         with chain.read_snapshot():
             if method == 'gethtlcinfo':
-                return chain.htlc_policy.info(chain._row(chain.tip_hash)[2])
+                height = chain._row(chain.tip_hash)[2]
+                info = chain.htlc_policy.info(height)
+                policy = chain.pq_policy
+                if policy is not None:
+                    info['pq_wallet_active'] = policy.active_at(height+1)
+                    info['pq_activation_height'] = policy.activation
+                    info['pq_outputs_only_height'] = policy.outputs_only
+                    info['pq_contracts_enabled'] = not policy.wallet_only
+                return info
             if method == 'gettxout':
                 digest = _hash(arguments['txid'])
                 index = _integer(arguments['index'], 0, 0xFFFFFFFF)
@@ -619,6 +635,13 @@ class RpcServer:
                         return {'value_units': coin.output.value, 'script_pubkey': coin.output.script_pubkey.hex(),
                                 'confirmations': chain._row(chain.tip_hash)[2] - coin.height + 1,
                                 'coinbase': coin.coinbase}
+                if include_mempool:
+                    for transaction in chain.mempool_transactions():
+                        if transaction.txid()==digest and index<len(transaction.outputs):
+                            output=transaction.outputs[index]
+                            if output.script_pubkey.startswith(b'\x6a') or len(output.script_pubkey)>10_000:return None
+                            return {'value_units':output.value,'script_pubkey':output.script_pubkey.hex(),
+                                    'confirmations':0,'coinbase':False}
                 return None
             if method == 'findspendingtransaction':
                 digest = _hash(arguments['txid'])

@@ -37,12 +37,13 @@ class BeaconRecovery:
         for node_id in missing:self.excluded[node_id]=until
         self.next_check=0.0
 
-    def schedule(self,path):
+    def schedule(self,path=None):
         """Called by the housekeeping task; never awaited by mining/sync."""
         r=self.runtime
         if r.closed or (self.task and not self.task.done()):return
-        if r.state.root(path) is None or time.monotonic()-r.started<2:return
+        if time.monotonic()-r.started<2:return
         if time.monotonic()<self.next_check:return
+        if path is not None and r.state.root(path) is None:return
         self.task=r.spawn(self.step())
 
     async def step(self):

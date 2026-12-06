@@ -1,20 +1,92 @@
-"""Additive SQLite migration and proof-based equal-work fork choice."""
+"""Validate paired connection proofs and preserve the history they certify."""
 from contextlib import contextmanager
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from hashlib import sha256
 import json
 from .errors import InvalidBlock,StorageError
 from .link_crypto import (POLICY,Identity,canonical,digest,require,producer,producer_output,
                          block_beacon,beacon_outputs,decompress,verify,slot,message,proof_selected)
 from . import link_beacon as beacon
 
+@dataclass(frozen=True)
+class ProvenPrefix:
+    height: int
+    target: bytes
+
+    def permits(self, path):
+        return len(path) > self.height and path[self.height][0][0] == self.target
+
+
+class LinkFinality:
+    """The last finalized connection, committed together with its proof and selected tip."""
+    def __init__(self, chain):
+        self.chain = chain
+        self.db = chain.connection
+        self.db.execute("""CREATE TABLE IF NOT EXISTS link_finalized_prefix (
+            id INTEGER PRIMARY KEY CHECK(id=1), proof_id TEXT NOT NULL REFERENCES link_proofs(id))""")
+
+    def current(self):
+        row = self.db.execute("""SELECT b.height,p.target FROM link_finalized_prefix f
+            LEFT JOIN link_proofs p ON p.id=f.proof_id LEFT JOIN blocks b ON b.hash=p.target
+            WHERE f.id=1""").fetchone()
+        if row is None:
+            return None
+        if row[0] is None:
+            raise StorageError('Missing stored proof or block for finalized connection')
+        return ProvenPrefix(*row)
+
+    def contains(self, higher, lower):
+        if higher.height == lower.height:
+            return higher.target == lower.target
+        ancestry, _ = self.chain._query_ancestry(higher.target)
+        return ancestry[lower.height][0] == lower.target
+
+    def accepts(self, candidate, prefix):
+        if candidate.height >= prefix.height:
+            return self.contains(candidate, prefix)
+        return self.contains(prefix, candidate)
+
+    def record(self, proof_id, target):
+        candidate = ProvenPrefix(self.chain._summary_row(target)[2], target)
+        prefix = self.current()
+        if prefix is not None:
+            require(self.accepts(candidate, prefix), 'Connection conflicts with proven history')
+            if candidate.height <= prefix.height:
+                return
+        self.db.execute('INSERT OR REPLACE INTO link_finalized_prefix VALUES (1,?)', (proof_id,))
+
+    def restore(self):
+        # Old databases store complete proofs but have no separate checkpoint row.
+        if self.current() is not None:
+            return
+        rows = self.db.execute("""SELECT p.id,b.height,p.target FROM link_proofs p
+            JOIN blocks b ON b.hash=p.target ORDER BY p.rowid""").fetchall()
+        if not rows:
+            return
+        active, _ = self.chain._query_ancestry(self.chain.tip_hash)
+        on_chain = (r for r in rows if r[1] < len(active) and active[r[1]][0] == r[2])
+        key, height, target = max(on_chain, key=lambda r: r[1], default=rows[0])
+        prefix = ProvenPrefix(height, target)
+        for other_key, height, target in sorted(rows, key=lambda r: -r[1]):
+            if height <= prefix.height:
+                break
+            if self.contains(ProvenPrefix(height, target), prefix):
+                key = other_key
+                break
+        self.db.execute('INSERT INTO link_finalized_prefix VALUES (1,?)', (key,))
+
+
 class LinkState:
     def __init__(self,chain,activation):
         self.chain=chain;self.activation=activation;self.pending=None;self.anchor_cache={}
+        from .link_selection import PUBLIC_ACTIVATION_HEIGHT,SELECTION_POLICY
+        self.selection_activation=PUBLIC_ACTIVATION_HEIGHT if chain.network.name=='dora' else None
         self._producer_id=None;self._template_extras=None
+        self.finality = None
         self.network=chain.network.genesis.block_hash().hex()
         if activation is None:return
         c=chain.connection
-        c.execute('BEGIN IMMEDIATE')
+        c.execute('SAVEPOINT legacy_link_config')
         try:
             c.execute('CREATE TABLE IF NOT EXISTS link_upgrade (one INTEGER PRIMARY KEY, policy TEXT NOT NULL, activation INTEGER NOT NULL)')
             old=c.execute('SELECT policy,activation FROM link_upgrade WHERE one=1').fetchone()
@@ -33,12 +105,47 @@ class LinkState:
             c.execute('CREATE INDEX IF NOT EXISTS link_proof_source ON link_proofs(source)')
             c.execute('CREATE INDEX IF NOT EXISTS link_proof_target ON link_proofs(target)')
             c.execute('CREATE TABLE IF NOT EXISTS link_local (name TEXT PRIMARY KEY, body BLOB NOT NULL)')
-            c.execute('COMMIT')
+            c.execute('CREATE TABLE IF NOT EXISTS link_selection_upgrade (one INTEGER PRIMARY KEY, policy TEXT NOT NULL, activation INTEGER NOT NULL)')
+            if self.selection_activation is not None:
+                selection_row=c.execute('SELECT policy,activation FROM link_selection_upgrade WHERE one=1').fetchone()
+                require(selection_row in (None,(SELECTION_POLICY,self.selection_activation)),'Selection activation configuration mismatch')
+                c.execute('INSERT OR IGNORE INTO link_selection_upgrade VALUES (1,?,?)',(SELECTION_POLICY,self.selection_activation))
+            self.finality = LinkFinality(chain)
+            c.execute('RELEASE legacy_link_config')
         except BaseException:
-            c.execute('ROLLBACK');raise
+            c.execute('ROLLBACK TO legacy_link_config');c.execute('RELEASE legacy_link_config');raise
     def enabled(self,height):return self.activation is not None and height>=self.activation
+    def selection_required(self,height):
+        activation=getattr(self,'selection_activation',None)
+        return activation is not None and height>=activation
     def required(self,height,parent_hash=None):return False # A proof is never a mining/acceptance prerequisite.
-    def assert_registered(self,*args,**kwargs):pass # No arrival-order finality locks.
+    def assert_registered(self, block, path, *, activating=False):
+        if activating and self.finality is not None:
+            prefix = self.finality.current()
+            if prefix is not None and not (prefix.permits(path) or
+                    (len(path) == prefix.height and block.block_hash() == prefix.target)):
+                raise InvalidBlock('Candidate would replace a proven block connection')
+
+    def check_signing_target(self, target):
+        prefix = self.finality.current() if self.finality is not None else None
+        if prefix is None:
+            return
+        candidate = ProvenPrefix(self.chain._summary_row(target)[2], target)
+        require(self.finality.accepts(candidate, prefix), 'Signing target conflicts with proven history')
+
+    def check_mining_parent(self, path):
+        prefix = self.finality.current() if self.finality is not None else None
+        if prefix is not None and not prefix.permits(path):
+            raise InvalidBlock('Mining parent would replace a proven block connection')
+
+    def restore_proven_chain(self):
+        if self.finality is None:
+            return
+        self.finality.restore()
+        prefix = self.finality.current()
+        if prefix is not None and not prefix.permits(self.chain._path(self.chain.tip_hash)):
+            if not self.reselect(in_transaction=True):
+                raise StorageError('No validated branch contains the proven block connection')
     def store(self,*args):pass
     def previous_trace(self,*args):return None
     @contextmanager
@@ -123,7 +230,8 @@ class LinkState:
     def all_proofs(self):
         return [json.loads(r[0]) for r in self.chain.connection.execute('SELECT body FROM link_proofs ORDER BY id')]
     def verify_proof(self,proof):
-        require(type(proof) is dict and set(proof)=={'message','left','right','source_receipt','target_receipt'},'Complete paired link required')
+        fields={'message','left','right','source_receipt','target_receipt'}
+        require(type(proof) is dict and set(proof) in (fields,fields|{'selection'}),'Complete paired link required')
         m=proof['message'];a=bytes.fromhex(m['source']);b=bytes.fromhex(m['target'])
         ar=self.chain._row(a);br=self.chain._row(b)
         require(self.enabled(ar[2]) and br[1]==a and br[2]==ar[2]+1,'Link must bind a direct child after activation')
@@ -133,19 +241,48 @@ class LinkState:
         random=beacon.verify_beacon(setup,expected_slot,m['beacon'])
         require(proof_selected(random),'This random event does not request a link')
         signers=m['signers'];require(type(signers) is list and len(signers)==3 and len(set(signers))==3,'Three distinct witnesses required')
-        require(m==message(self.network,a.hex(),b.hex(),ar[2],ar[1].hex(),signers,m['beacon']),'Link message context')
+        certificate=proof.get('selection');selection_id=None
+        if certificate is not None:
+            from .link_selection import verify_certificate
+            require(getattr(self,'selection_activation',None) is not None,'Certified selection upgrade is not activated')
+            round_height=self.chain._row(bytes.fromhex(certificate['proposal']['context']['round']))[2]
+            require(self.selection_required(round_height),'Candidate certificate precedes selection activation')
+            selected=verify_certificate(self,certificate,random)
+            ctx=certificate['proposal']['context']
+            require(ctx['source']==a.hex() and ctx['target']==b.hex(),'Candidate certificate connection mismatch')
+            require(signers==selected,'Witnesses differ from the certified random selection')
+            selection_id=digest(certificate)
+        else:require(not self.selection_required(ar[2]),'Certified active witness selection is required')
+        require(m==message(self.network,a.hex(),b.hex(),ar[2],ar[1].hex(),signers,m['beacon'],selection_id),'Link message context')
         left=decompress(proof['left'],96);right=decompress(proof['right'],96)
         for i,signer in enumerate(signers):verify(signer,m,(left[i*32:(i+1)*32]+right[i*32:(i+1)*32]).hex())
         body={'domain':'sumuww-source-attachment-v1','message':m,'left':proof['left'],'right':proof['right']}
         verify(producer(source),body,proof['source_receipt'])
         verify(producer(target),{'domain':'sumuww-target-attachment-v1','source_attachment':digest(body),'source_receipt':proof['source_receipt']},proof['target_receipt'])
         return a,b,m['slot']
+    def _has_stored_proof(self, body):
+        # Only a complete, locally accepted canonical proof qualifies.
+        if self.activation is None:
+            return False
+        return self.chain.connection.execute(
+            'SELECT 1 FROM link_proofs WHERE id=? AND body=?',
+            (sha256(body).hexdigest(), body)).fetchone() is not None
+
     def add_proof(self,proof):
-        a,b,s=self.verify_proof(proof);key=digest(proof);c=self.chain.connection
+        body = canonical(proof)
+        if self._has_stored_proof(body):
+            return False
+        key=sha256(body).hexdigest();c=self.chain.connection
         c.execute('BEGIN IMMEDIATE')
         try:
-            changed=c.execute('INSERT OR IGNORE INTO link_proofs VALUES (?,?,?,?,?)',(key,a,b,s,canonical(proof))).rowcount>0
-            if changed:self.reselect(in_transaction=True)
+            checkpoint_valid=self.chain._checkpoint_matches()
+            a,b,s=self.verify_proof(proof)
+            changed=c.execute('INSERT OR IGNORE INTO link_proofs VALUES (?,?,?,?,?)',(key,a,b,s,body)).rowcount>0
+            if changed:
+                if self.finality is not None:
+                    self.finality.record(key, b)
+                self.reselect(in_transaction=True)
+            if changed and checkpoint_valid:self.chain._save_checkpoint()
             c.execute('COMMIT')
         except BaseException:
             c.execute('ROLLBACK');raise
@@ -164,6 +301,12 @@ class LinkState:
         edges,_=self.scores();ids={row[0] for row,_ in path}
         return sum(a in ids and b in ids for a,b in edges)
     def prefer(self,path,old_path):
+        prefix = self.finality.current() if self.finality is not None else None
+        if prefix is not None:
+            if not prefix.permits(path):
+                return False
+            if not prefix.permits(old_path):
+                return True
         work=int(path[-1][0][3]);old_work=int(old_path[-1][0][3])
         if work!=old_work:return work>old_work
         if not self.enabled(max(path[-1][0][2],old_path[-1][0][2])):return False
@@ -184,4 +327,6 @@ class LinkState:
         return True
     def verify_storage(self):
         if self.activation is None:return
-        for proof in self.all_proofs():self.verify_proof(proof)
+        for key,a,b,s,body in self.chain.connection.execute('SELECT id,source,target,slot,body FROM link_proofs'):
+            proof=json.loads(body)
+            require(self.verify_proof(proof)==(a,b,s) and digest(proof)==key,'Stored connection proof index mismatch')

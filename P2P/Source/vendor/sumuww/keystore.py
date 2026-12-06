@@ -26,7 +26,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from .address import encode_address
 from .profiles import SUMUWW, NetworkProfile, REGTEST, get_network
 from .primitives import hash_to_display
-from .wallet import SECP256K1_ORDER, p2wpkh_script
+from .wallet import SECP256K1_ORDER, p2wpkh_script, sign_low_r_digest
 from .hd import (SUMUWW_NAMESPACE, HARDENED, HDKeyError, HDNode,
                  entropy_to_mnemonic, mnemonic_to_entropy, mnemonic_to_seed)
 
@@ -82,9 +82,11 @@ class WalletKey:
     def address(self) -> str:
         return encode_address(self.script_pubkey, network=self.network)
 
-    def sign_digest(self, digest: bytes) -> bytes:
+    def sign_digest(self, digest: bytes, *, low_r=False) -> bytes:
         if not isinstance(digest, bytes) or len(digest) != 32:
             raise WalletError("signature digest must be exactly 32 bytes")
+        if low_r:
+            return sign_low_r_digest(self._private_key, digest)
         return self._private_key.sign(digest, hasher=None)
 
     def __repr__(self) -> str:
@@ -277,6 +279,8 @@ def _parse_envelope(raw: bytes, *, network="regtest") -> dict:
 
 def _unlock(raw: bytes, password: bytes, *, network="regtest") -> WalletKey:
     profile = get_network(network)
+    from sumuww_pq.app_wallet import recognizes,unlock
+    if recognizes(raw):return unlock(raw,password,profile)
     envelope = _parse_envelope(raw, network=profile)
     encryption_key = _derive_key(password, _hex_bytes(envelope["kdf"]["salt"], 16))
     try:
@@ -345,10 +349,17 @@ def _publish_exclusively(path: str | Path, raw: bytes) -> None:
             temporary.unlink(missing_ok=True)
 
 
-def create_wallet(path: str | Path, password: str, *, network="regtest") -> WalletKey:
+def _new_wallet_uses_pq(profile, post_quantum):
+    return profile.name in ('dora', 'pq-lab') or post_quantum is True
+
+
+def create_wallet(path: str | Path, password: str, *, network="regtest", post_quantum=None) -> WalletKey:
     """Generate one random key and save only its authenticated encrypted form."""
     profile = get_network(network)
     password_raw = _password_bytes(password, creating=True)
+    if _new_wallet_uses_pq(profile, post_quantum):
+        from sumuww_pq.app_wallet import create
+        return create(path,password_raw,profile,hd=False)
     if os.path.lexists(path):
         raise WalletError("wallet destination already exists")
     scalar = secrets.randbelow(SECP256K1_ORDER - 1) + 1
@@ -376,17 +387,20 @@ def _write_hd_wallet(path, password_raw, entropy, profile):
     return key
 
 
-def create_hd_wallet(path: str | Path, password: str, *, network="regtest") -> HDWalletKey:
+def create_hd_wallet(path: str | Path, password: str, *, network="regtest", post_quantum=None) -> HDWalletKey:
     """Create encrypted v2. Never return mnemonic words implicitly or log them."""
     profile = get_network(network)
     password_raw = _password_bytes(password, creating=True)
+    if _new_wallet_uses_pq(profile, post_quantum):
+        from sumuww_pq.app_wallet import create
+        return create(path,password_raw,profile,hd=True)
     if os.path.lexists(path):
         raise WalletError("wallet destination already exists")
     return _write_hd_wallet(path, password_raw, secrets.token_bytes(32), profile)
 
 
 def recover_hd_wallet(path: str | Path, password: str, mnemonic: str, *,
-                      network="regtest", passphrase="") -> HDWalletKey:
+                      network="regtest", passphrase="", post_quantum=False) -> HDWalletKey:
     """Explicit 24-word restore; wallet-file password is unrelated to the seed."""
     profile = get_network(network)
     password_raw = _password_bytes(password, creating=True)
@@ -394,12 +408,21 @@ def recover_hd_wallet(path: str | Path, password: str, mnemonic: str, *,
         raise WalletError("wallet destination already exists")
     if type(passphrase) is not str or passphrase != "":
         raise WalletError("HD wallet v2 uses recovery words without an additional passphrase")
+    from sumuww_pq.app_wallet import recovery_words
+    try:
+        marked, mnemonic = recovery_words(mnemonic)
+    except ValueError:
+        raise WalletFormatError("HD recovery requires exactly 24 English BIP39 words") from None
+    post_quantum=post_quantum is True or marked
     try:
         entropy = mnemonic_to_entropy(mnemonic)
     except HDKeyError:
         raise WalletFormatError("HD recovery requires valid English BIP39 words and checksum") from None
     if len(entropy) != 32:
         raise WalletFormatError("HD recovery requires exactly 24 English BIP39 words")
+    if profile.name=='pq-lab' or post_quantum is True:
+        from sumuww_pq.app_wallet import create
+        return create(path,password_raw,profile,hd=True,entropy=entropy)
     return _write_hd_wallet(path, password_raw, entropy, profile)
 
 
@@ -407,7 +430,8 @@ def export_mnemonic(path: str | Path, password: str, *, network="regtest",
                     expected_script: bytes | None = None) -> str:
     """Explicit password-reauthenticated secret export, never a status field."""
     if expected_script is not None and (type(expected_script) is not bytes
-            or len(expected_script) != 22 or expected_script[:2] != b"\x00\x14"):
+            or not ((len(expected_script)==22 and expected_script[:2]==b'\x00\x14') or
+                    (len(expected_script)==34 and expected_script[:2]==b'\x52\x20'))):
         raise WalletError("Expected wallet script must be native P2WPKH")
     # Authenticate exactly one file snapshot. The caller's selected public
     # identity is compared to that same decrypted key before any secret export,
@@ -415,9 +439,14 @@ def export_mnemonic(path: str | Path, password: str, *, network="regtest",
     key = load_wallet(path, password, network=network)
     if expected_script is not None and key.script_pubkey != expected_script:
         raise WalletError("The wallet file has changed since it was opened")
-    if not isinstance(key, HDWalletKey):
+    from sumuww_pq.app_wallet import PQWalletKey
+    if not isinstance(key, HDWalletKey) and not (isinstance(key,PQWalletKey) and key.is_hd):
         raise WalletError("This single-key wallet has no recovery words; back up its encrypted file")
-    return entropy_to_mnemonic(key._entropy)
+    words=entropy_to_mnemonic(key._entropy)
+    if isinstance(key,PQWalletKey):
+        from sumuww_pq.app_wallet import SEED_MARKER
+        return SEED_MARKER+'\n'+words
+    return words
 
 
 # Clear explicit names for GUI integration. All require password re-entry.
@@ -437,7 +466,8 @@ def backup_wallet(source: str | Path, destination: str | Path, password: str, *,
     profile = get_network(network)
     password_raw = _password_bytes(password, creating=False)
     if expected_script is not None and (type(expected_script) is not bytes
-            or len(expected_script) != 22 or expected_script[:2] != b"\x00\x14"):
+            or not ((len(expected_script)==22 and expected_script[:2]==b'\x00\x14') or
+                    (len(expected_script)==34 and expected_script[:2]==b'\x52\x20'))):
         raise WalletError("Expected wallet script must be native P2WPKH")
     raw = _read_wallet(source)
     key = _unlock(raw, password_raw, network=profile)

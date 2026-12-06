@@ -9,3 +9,5 @@ set(SECP256K1_ENABLE_MODULE_RECOVERY OFF CACHE BOOL "" FORCE)
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384")
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../../../../native_deps/secp256k1-0.6.0 secp)
 add_library(sumuww_platform SHARED platform_io.c)
+
+add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../../../../native_deps/sumuww_pq pq)

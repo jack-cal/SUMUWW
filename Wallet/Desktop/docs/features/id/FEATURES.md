@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+Untuk memulihkan dompet pascakuantum dari frasa pemulihan, masukkan [SUMUWW-PQ-1] pada baris pertama, lalu masukkan 24 kata bahasa Inggris sesuai urutan aslinya. Jika hanya kata-katanya yang dimasukkan, alamat lain dalam format lama akan dipulihkan.
+
 Layar awal kini menampilkan unduhan blok, jumlah blok dan ukuran data yang diterima, serta blok baru yang diverifikasi.
 
 Node biasanya membuka 10 koneksi keluar. Sebagian besar meneruskan blok dan transaksi. Node dapat menggunakan koneksi cadangan yang telah diverifikasi untuk meneruskan blok dan membuka koneksi ke-11 sebentar untuk mencari node lain. Batas totalnya 125 koneksi. Maksimal ada 117 koneksi masuk, atau 115 jika ada 10 koneksi keluar.

@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+Um eine quantenresistente Wallet aus der Wiederherstellungsphrase wiederherzustellen, gib in der ersten Zeile [SUMUWW-PQ-1] ein und darunter die 24 englischen Wörter in der ursprünglichen Reihenfolge. Die Wörter allein ergeben eine andere Adresse im alten Format.
+
 Beim Start werden der Blockdownload, die Anzahl empfangener Blöcke, die Datenmenge und die Anzahl neu geprüfter Blöcke angezeigt.
 
 Der Knoten baut normalerweise 10 ausgehende Verbindungen auf. Die meisten leiten Blöcke und Transaktionen weiter. Eine geprüfte Ersatzverbindung kann Blöcke weiterleiten. Zur Suche nach weiteren Knoten kann kurzzeitig eine elfte Verbindung hinzukommen. Insgesamt sind 125 Verbindungen möglich. Bei 10 ausgehenden Verbindungen sind bis zu 115 eingehende möglich, sonst höchstens 117.

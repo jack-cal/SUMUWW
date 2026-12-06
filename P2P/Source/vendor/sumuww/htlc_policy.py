@@ -25,7 +25,7 @@ class HtlcPolicy:
         c=chain.connection
         exists=c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='htlc_config'").fetchone()
         if activation is None and not exists:return
-        c.execute('BEGIN IMMEDIATE')
+        c.execute('SAVEPOINT htlc_config_setup')
         try:
             c.execute('CREATE TABLE IF NOT EXISTS htlc_config (one INTEGER PRIMARY KEY CHECK(one=1), config BLOB NOT NULL)')
             old=c.execute('SELECT config FROM htlc_config WHERE one=1').fetchone()
@@ -33,9 +33,9 @@ class HtlcPolicy:
                 if activation is None:raise StorageError('Missing configured HTLC activation')
                 c.execute('INSERT INTO htlc_config VALUES (1,?)',(encoded,))
             elif old[0]!=encoded:raise StorageError('HTLC activation configuration mismatch')
-            c.execute('COMMIT')
+            c.execute('RELEASE htlc_config_setup')
         except BaseException:
-            c.execute('ROLLBACK');raise
+            c.execute('ROLLBACK TO htlc_config_setup');c.execute('RELEASE htlc_config_setup');raise
 
     def active(self,height):return self.activation is not None and height>=self.activation
 

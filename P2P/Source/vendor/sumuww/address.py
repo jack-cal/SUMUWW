@@ -96,6 +96,9 @@ def _convert_bits(values, source_bits: int, target_bits: int, *, pad: bool) -> l
 def encode_address(script_pubkey: bytes, *, network="regtest") -> str:
     """Encode native P2WPKH using the explicitly selected registered profile."""
     profile = get_network(network)
+    if isinstance(script_pubkey,bytes) and len(script_pubkey)==34 and script_pubkey[:2] in (b'\x52\x20',b'\x53\x20'):
+        from sumuww_pq.wallet import encode_address as pq_encode
+        return pq_encode(script_pubkey,hrp=profile.address_hrp)
     if not isinstance(script_pubkey, bytes) or len(script_pubkey) != 22 or script_pubkey[:2] != b"\x00\x14":
         raise AddressError("only native witness-v0 P2WPKH scripts are supported")
     return _bech32_encode(profile.address_hrp, [0] + _convert_bits(script_pubkey[2:], 8, 5, pad=True))
@@ -104,6 +107,9 @@ def encode_address(script_pubkey: bytes, *, network="regtest") -> str:
 def decode_address(text: str, *, network="regtest") -> bytes:
     """Verify prefix, checksum and supported witness type before returning script."""
     profile = get_network(network)
+    from sumuww_pq.wallet import decode_address as pq_decode
+    try:return pq_decode(text,hrp=profile.address_hrp)
+    except ValueError:pass
     hrp, data = _bech32_decode(text)
     accepted = (profile.address_hrp, 'dora') if profile is SUMUWW else (profile.address_hrp,)
     if hrp not in accepted:

@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Kun palautat kvantinkestävän lompakon palautuslauseesta, kirjoita ensimmäiselle riville [SUMUWW-PQ-1] ja sen alle 24 englanninkielistä sanaa alkuperäisessä järjestyksessä. Pelkillä sanoilla palautuu eri osoite vanhassa muodossa.
+
 Solmu avaa tavallisesti 10 lähtevää yhteyttä. Useimmat välittävät lohkoja ja tapahtumia. Solmu voi käyttää varmennettua varayhteyttä lohkojen välitykseen ja avata hetkeksi yhdennentoista yhteyden muiden solmujen etsintään. Yhteyksiä voi olla yhteensä 125. Saapuvia yhteyksiä voi olla enintään 117 tai 10 lähtevän yhteyden kanssa enintään 115. Android-lompakon käynnistysvirhe on korjattu. Lompakko tunnistaa puhelimen verkkoyhteyden muutokset.
 
 

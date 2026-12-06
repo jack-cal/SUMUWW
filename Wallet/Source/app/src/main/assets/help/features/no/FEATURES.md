@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+For å gjenopprette en kvantesikker lommebok fra gjenopprettingsfrasen skriver du [SUMUWW-PQ-1] på første linje og deretter de 24 engelske ordene i opprinnelig rekkefølge. Ordene alene gjenoppretter en annen adresse i det gamle formatet.
+
 Noden åpner vanligvis 10 utgående forbindelser. De fleste videresender blokker og transaksjoner. En kontrollert reserveforbindelse kan videresende blokker, og noden kan åpne en ellevte forbindelse en kort stund for å finne andre noder. Grensen er 125 forbindelser totalt. Det er plass til opptil 117 innkommende forbindelser, eller 115 når 10 er utgående. En feil ved oppstart av Android-lommeboken er rettet. Lommeboken oppdager endringer i telefonens nettverkstilkobling.
 
 

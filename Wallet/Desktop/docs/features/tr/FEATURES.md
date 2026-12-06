@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+Kuantuma dayanıklı cüzdanınızı kurtarma ifadesiyle geri yüklemek için ilk satıra [SUMUWW-PQ-1], altına da 24 İngilizce sözcüğü özgün sırasıyla girin. Yalnızca sözcükleri girerseniz eski biçimde farklı bir adres geri yüklenir.
+
 Başlangıç ekranı artık blok indirme sürecini, alınan blok sayısını ve veri boyutunu, ayrıca yeni doğrulanan blokları gösterir.
 
 Düğüm genellikle 10 giden bağlantı açar. Bunların çoğu hem blokları hem de işlemleri iletir. Doğrulanmış bir yedek bağlantı blokları iletebilir. Düğüm başka düğümler bulmak için kısa süreliğine 11. bağlantıyı açabilir. Toplam sınır 125 bağlantıdır. En fazla 117 gelen bağlantı kabul edilir. 10 giden bağlantı varken bu sayı 115’tir.

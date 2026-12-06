@@ -301,6 +301,8 @@ class MarketDesktop:
             for t in state['sessions']:tree.insert('','end',iid=t['session'],values=(self.tr('Sell SMW' if self.app.engine.selling(t) else 'Buy SMW'),'SMW/'+t['coin'],show(t['smw_units'],'SMW'),show(t['quote_units'],t['coin']),t['session'][:20]))
             if selected and tree.exists(selected[0]):tree.selection_set(selected[0])
         self.wallet_state.set(self.tr('Create a trading wallet and deposit funds first.' if not state['wallet']['exists'] else 'Locked · Enter password to unlock.' if state['wallet']['locked'] else 'Unlocked · Stored in an AES-256-GCM encrypted file'))
+        if state['wallet'].get('pq_backup_needed'):
+            self.wallet_state.set('SMW · '+self.tr('Back up wallet'))
         self.balance_text.set('\n'.join(coin+': '+(self.tr('Connection unavailable') if value is None else self.tr('Confirmed')+' '+value['confirmed']+' · '+self.tr('Available')+' '+value['available']) for coin,value in state['balances'].items()))
         self.addresses.configure(state='normal');self.addresses.delete('1.0','end');self.addresses.insert('1.0','\n\n'.join(c+': '+a for c,a in state['wallet']['addresses'].items()));self.addresses.configure(state='disabled')
         self.listener.set(self.tr('Peer')+': '+str(len(state['peers']))+' · TLS 1.3' if state['peers'] else self.tr('Searching for trading peers…'))

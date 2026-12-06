@@ -3,7 +3,7 @@ from PyInstaller.utils.hooks import collect_submodules
 from PyInstaller.utils.hooks import collect_all
 
 datas = [('docs', 'docs'), ('tools/bitcoin-31.1', 'tools/bitcoin-31.1'), ('tools/runtime-manifest.json', 'tools'), ('smw_trade/locales', 'smw_trade/locales'), ('assets/fonts', 'assets/fonts'), ('vendor/assets/bip39', 'assets/bip39'), ('vendor/assets/bootstrap-nodes.json', 'assets/bootstrap-nodes.json')]
-binaries = []
+binaries = [('vendor/sumuww_pq/sumuww_pq.dll', 'sumuww_pq')]
 datas += [('smw_trade/market/translations.json', 'smw_trade/market'), ('vendor/assets/sumuww.ico', 'vendor/assets')]
 hiddenimports = []
 hiddenimports += collect_submodules('py_ecc')

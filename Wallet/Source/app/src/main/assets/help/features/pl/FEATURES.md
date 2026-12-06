@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Aby odtworzyć portfel postkwantowy z frazy odzyskiwania, wpisz [SUMUWW-PQ-1] w pierwszym wierszu, a poniżej 24 angielskie słowa w pierwotnej kolejności. Wpisanie samych słów odtworzy inny adres w starym formacie.
+
 Węzeł zwykle otwiera 10 połączeń wychodzących. Większość przekazuje bloki i transakcje. Sprawdzone połączenie zapasowe może przekazywać bloki. Węzeł może też na krótko otworzyć jedenaste połączenie, aby znaleźć inne węzły. Łączny limit wynosi 125. Połączeń przychodzących może być do 117, a przy 10 wychodzących do 115. Naprawiono błąd uruchamiania portfela na Androidzie. Portfel wykrywa zmiany połączenia sieciowego telefonu.
 
 

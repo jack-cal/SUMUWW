@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from contextlib import contextmanager
 from pathlib import Path
 import json
+import hashlib
 import heapq
 import sqlite3
 import time
@@ -156,8 +157,33 @@ def _legacy_sigops(script: bytes) -> int:
 
 
 class Chain:
-    def __init__(self, database: str | Path, *, clock=None, fault_hook=None, network='regtest', boundary_activation=None, htlc_activation=None, mempool_policy=None, spending_activation=None):
+    def __init__(self, database: str | Path, *, clock=None, fault_hook=None, network='regtest', boundary_activation=None, htlc_activation=None, mempool_policy=None, spending_activation=None, full_verification=False, pq_link_activation=None, pq_upgrade=None):
         self.network = get_network(network)
+        from sumuww_pq.consensus import Policy
+        self.pq_policy = Policy() if self.network.name == 'pq-lab' else None
+        if self.network.name == 'dora':
+            if pq_upgrade is not None:
+                raise StorageError('Public wallet signatures are enabled without an activation schedule')
+            self.pq_policy = Policy(self.network, activation=None, outputs_only=None)
+        self.pq_upgrade=pq_upgrade
+        if pq_upgrade is not None:
+            from sumuww_pq.upgrade import Upgrade
+            if type(pq_upgrade) is not Upgrade:raise StorageError('Explicit PQ upgrade schedule required')
+            pq_upgrade.validate(self.network)
+            if pq_link_activation is not None:
+                raise StorageError('Wallet upgrade cannot change connection proofs')
+            self.pq_policy=Policy(self.network,pq_upgrade.activation,pq_upgrade.outputs_only)
+        # Reject conflicting activation options before persisting any new rules.
+        legacy_activation=9000 if self.network.name=='dora' else boundary_activation
+        if self.network.name=='dora' and boundary_activation not in (None,9000):
+            raise StorageError('Public boundary activation is fixed at 9000')
+        if legacy_activation is not None and (type(legacy_activation) is not int or legacy_activation<1):
+            raise StorageError('Invalid isolated boundary activation')
+        if pq_link_activation is not None:
+            if pq_upgrade is None and (self.network.name!='pq-lab' or boundary_activation is not None):
+                raise StorageError('PQ connections require their coordinated network activation')
+            if legacy_activation is not None and pq_link_activation<=legacy_activation:
+                raise StorageError('PQ connections must follow the legacy connection activation')
         from .mempool_policy import MempoolPolicy
         self.mempool_policy = mempool_policy or MempoolPolicy(minimum_rate=0 if self.network.name == 'regtest' else 1000)
         from .htlc_policy import activation_for
@@ -170,13 +196,22 @@ class Chain:
         # Cache only an indexed path at a precise SQLite snapshot. Direct SQL
         # writes on this connection and commits by other writers invalidate it.
         self._indexed_path_cache = None
+        self._validated_branch_cache = None
         self._summary_difficulty_cache = None
         self.connection = sqlite3.connect(str(self.database), isolation_level=None, timeout=10)
         try:
+            # A concurrent first upgrade may still be validating historical state.
+            self.connection.execute('PRAGMA busy_timeout=900000')
             self.connection.execute('PRAGMA journal_mode=WAL')
             self.connection.execute('PRAGMA synchronous=FULL')
             self.connection.execute('PRAGMA foreign_keys=ON')
             self._initialize()
+            # Policy installation and history verification are one atomic change.
+            # A rejected option or failed replay must leave the prior rules usable.
+            self.connection.execute('SAVEPOINT chain_open')
+            if pq_upgrade is not None:pq_upgrade.persist(self)
+            elif self.connection.execute("SELECT 1 FROM sqlite_master WHERE name='pq_transaction_config'").fetchone():
+                raise StorageError('This database requires its persisted PQ upgrade schedule')
             self.connection.execute('CREATE TABLE IF NOT EXISTS block_reward_fees (blockhash BLOB PRIMARY KEY, fees INTEGER NOT NULL)')
             self.connection.execute('CREATE TABLE IF NOT EXISTS mempool_replacements (old_txid BLOB PRIMARY KEY, new_txid BLOB NOT NULL, reason TEXT NOT NULL, seen INTEGER NOT NULL)')
             self.connection.execute('CREATE TABLE IF NOT EXISTS mempool_replacement_effects (old_txid BLOB PRIMARY KEY, effects BLOB NOT NULL)')
@@ -186,29 +221,103 @@ class Chain:
                 boundary_activation=9000
             elif boundary_activation is not None and (type(boundary_activation) is not int or boundary_activation<1):
                 raise StorageError('Invalid isolated boundary activation')
-            self.boundary=BoundaryState(self,boundary_activation)
+            if pq_link_activation is not None:
+                if pq_upgrade is None and (self.network.name!='pq-lab' or boundary_activation is not None):
+                    raise StorageError('PQ connections require their coordinated network activation')
+                if boundary_activation is not None and pq_link_activation<=boundary_activation:
+                    raise StorageError('PQ connections must follow the legacy connection activation')
+                from sumuww_pq.chain_links import PQLinkState
+                legacy=BoundaryState(self,boundary_activation) if boundary_activation is not None else None
+                self.boundary=PQLinkState(self,pq_link_activation,legacy=legacy)
+            else:
+                if self.connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pq_link_config'").fetchone():
+                    raise StorageError('This database requires its existing PQ connection activation')
+                self.boundary=BoundaryState(self,boundary_activation)
             from .htlc_policy import HtlcPolicy
             self.htlc_policy=HtlcPolicy(self,self.htlc_activation)
             from .spending_policy import SpendingPolicy
             self.spending_policy = SpendingPolicy(self, spending_activation)
-            self.verify_persisted_state()
-            self.boundary.verify_storage()
-            self.connection.execute('BEGIN IMMEDIATE')
-            try:
-                verified_branches = dict(self._branch_entries())
-                # Rebuild derived reward data only after the existing chain passed replay.
-                self.connection.executemany('INSERT OR REPLACE INTO block_reward_fees VALUES (?,?)', self._verified_reward_fees.items())
-                self._verified_reward_fees = {}
-                # The mempool is recoverable local policy state, not consensus state.
-                self._rebuild_mempool()
-                cache_token = self._path_cache_token()
-                self.connection.execute('COMMIT')
-                self._publish_branches(cache_token, verified_branches, ())
-            except BaseException:
-                self.connection.execute('ROLLBACK')
-                raise
+            # Change this format identifier whenever historical validation rules change.
+            rules = ('resume-v3-proven-prefix', self.network, boundary_activation, pq_link_activation, pq_upgrade, self.boundary.selection_activation,
+                     self.htlc_activation, self.spending_policy.activation)
+            self._checkpoint_rules = hashlib.sha256(repr(rules).encode()).digest()
+            self._previous_wallet_rules = None
+            if self.network.name == 'dora':
+                self._previous_wallet_rules = self._checkpoint_rules
+                self._checkpoint_rules = hashlib.sha256(repr((*rules, 'pq-wallet-mldsa65')).encode()).digest()
+            self._full_verification = full_verification
+            self._restore_persisted_state()
+            self.connection.execute('RELEASE chain_open')
+            self.connection.execute('PRAGMA busy_timeout=10000')
         except BaseException:
             self.connection.close()
+            raise
+
+    def _install_checkpoint_guards(self):
+        c = self.connection
+        c.execute('CREATE TABLE IF NOT EXISTS validation_checkpoint (id INTEGER PRIMARY KEY CHECK(id=1), rules BLOB, tip BLOB, height INTEGER, work TEXT, body_digest BLOB, schema_cookie INTEGER)')
+        existing = dict(c.execute("SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name LIKE 'resume_guard_%'"))
+        tables = ['blocks', 'utxos', 'metadata', 'block_reward_fees']
+        if self.boundary.activation is not None:
+            tables.append('link_proofs')
+        if self.boundary.finality is not None:
+            tables.append('link_finalized_prefix')
+        for table in tables:
+            for event in ('INSERT', 'UPDATE', 'DELETE'):
+                name = f'resume_guard_{table}_{event.lower()}'
+                definition = f'CREATE TRIGGER {name} AFTER {event} ON {table} BEGIN DELETE FROM validation_checkpoint; END'
+                if existing.get(name) != definition:
+                    c.execute('DELETE FROM validation_checkpoint')
+                    c.execute(f'DROP TRIGGER IF EXISTS {name}')
+                    c.execute(definition)
+
+    def _checkpoint_values(self):
+        tip = self.tip_hash
+        row = self._row(tip)
+        schema_cookie = self.connection.execute('PRAGMA schema_version').fetchone()[0]
+        return self._checkpoint_rules, tip, row[2], row[3], hashlib.sha256(row[4]).digest(), schema_cookie
+
+    def _checkpoint_matches(self):
+        saved = self.connection.execute('SELECT rules,tip,height,work,body_digest,schema_cookie FROM validation_checkpoint WHERE id=1').fetchone()
+        if saved is None:
+            return False
+        current = self._checkpoint_values()
+        if saved == current:
+            return True
+        if self._previous_wallet_rules is None or saved != (self._previous_wallet_rules, *current[1:]):
+            return False
+        # Legacy-verified blocks remain valid. Only the new witness type gains
+        # spending authorization. Keep the verified tip and label the new rules.
+        self._save_checkpoint()
+        return True
+
+    def _save_checkpoint(self):
+        token = self._path_cache_token()
+        self.connection.execute('INSERT OR REPLACE INTO validation_checkpoint VALUES (1,?,?,?,?,?,?)', self._checkpoint_values())
+        self._reuse_index_path_after_write(token, 1)
+
+    def _restore_persisted_state(self):
+        c = self.connection
+        c.execute('SAVEPOINT restore_state')
+        try:
+            self._install_checkpoint_guards()
+            self.resumed_from_checkpoint = not self._full_verification and self._checkpoint_matches()
+            if not self.resumed_from_checkpoint:
+                self.verify_persisted_state()
+                self.boundary.verify_storage()
+                branches = dict(self._branch_entries())
+                c.executemany('INSERT OR REPLACE INTO block_reward_fees VALUES (?,?)', self._verified_reward_fees.items())
+                self._verified_reward_fees = {}
+                self.boundary.restore_proven_chain()
+                self._save_checkpoint()
+            self._rebuild_mempool()
+            token = self._path_cache_token()
+            c.execute('RELEASE restore_state')
+            if not self.resumed_from_checkpoint:
+                self._publish_branches(token, branches, ())
+        except BaseException:
+            c.execute('ROLLBACK TO restore_state')
+            c.execute('RELEASE restore_state')
             raise
 
     def _preflight_database(self):
@@ -435,6 +544,10 @@ class Chain:
                 return cached[1]
             branch = self._branch_entries(token).get(block_hash)
             if branch is not None:
+                # Cold verification can publish a validated tip before the
+                # general ancestry cache is filled for this database revision.
+                if block_hash == self.tip_hash:
+                    self._indexed_path_cache = (token, branch[1])
                 return branch[1]
             if cached is not None and cached[0] == token:
                 # Proof jobs revisit many old parents. Their exact ancestry is
@@ -455,23 +568,59 @@ class Chain:
         return (self.connection.execute('PRAGMA data_version').fetchone()[0],
                 self.connection.total_changes)
 
+    def _reuse_index_path_after_write(self, before, expected_changes):
+        """Retain block ancestry across a known non-block-table write only.
+
+        Proofs, local contacts and verification checkpoints do not modify any
+        indexed block. Unexpected trigger writes, external commits, an already
+        stale cache, and reselection's explicit invalidation still discard it.
+        Validation/state caches keep their ordinary revision checks.
+        """
+        cached = self._indexed_path_cache
+        if cached is None or cached[0] != before:
+            return
+        after = self._path_cache_token()
+        if after[0] == before[0] and after[1] - before[1] == expected_changes:
+            self._indexed_path_cache = (after, cached[1])
+
     def _read_index_path(self, block_hash):
         path = []
         seen = set()
         while True:
-            if block_hash in seen:
-                raise StorageError('Cycle in block index')
-            seen.add(block_hash)
-            row = self._row(block_hash)
-            block = Block.deserialize(row[4])
-            if block.block_hash() != row[0] or block.header.previous_hash != row[1]:
-                raise StorageError('Block bytes/index mismatch')
-            path.append((row, block))
+            # sqlite3 releases the GIL at every step. Fetching each ancestor
+            # separately lets a hashing thread delay thousands of round trips.
+            # One bounded aggregate transfers each batch in a single row; all
+            # block bytes, parents, heights and cumulative work are still checked.
+            encoded = self.connection.execute('''
+                WITH RECURSIVE ancestry(hash,parent,height,work,raw,depth,bytes) AS (
+                    SELECT hash,parent,height,work,raw,0,length(raw) FROM blocks WHERE hash=?
+                    UNION ALL
+                    SELECT b.hash,b.parent,b.height,b.work,b.raw,a.depth+1,a.bytes+length(b.raw)
+                    FROM blocks b JOIN ancestry a ON b.hash=a.parent
+                    WHERE a.height!=0 AND a.depth<255 AND a.bytes<2097152
+                )
+                SELECT json_group_array(json_array(hex(hash),hex(parent),height,work,hex(raw)))
+                FROM (SELECT * FROM ancestry ORDER BY depth)
+            ''', (block_hash,)).fetchone()[0]
+            rows = json.loads(encoded)
+            if not rows:
+                raise ValidationError('Unknown parent or block')
+            for digest, parent, height, work, raw in rows:
+                row = (bytes.fromhex(digest), bytes.fromhex(parent), height, work, bytes.fromhex(raw))
+                if row[0] in seen:
+                    raise StorageError('Cycle in block index')
+                seen.add(row[0])
+                block = Block.deserialize(row[4])
+                if block.block_hash() != row[0] or block.header.previous_hash != row[1]:
+                    raise StorageError('Block bytes/index mismatch')
+                path.append((row, block))
+                if row[2] == 0:
+                    if row[0] != self._meta('genesis') or block.serialize() != self.network.genesis.serialize():
+                        raise StorageError('Unexpected genesis in block index')
+                    break
+                block_hash = row[1]
             if row[2] == 0:
-                if row[0] != self._meta('genesis') or block.serialize() != self.network.genesis.serialize():
-                    raise StorageError('Unexpected genesis in block index')
                 break
-            block_hash = row[1]
         path.reverse()
         running_work = 0
         for height, (row, block) in enumerate(path):
@@ -564,7 +713,11 @@ class Chain:
         fee = _sum(coin.output.value for coin in coins) - _sum(o.value for o in transaction.outputs)
         if fee < 0:
             raise InvalidTransaction('Transaction creates value')
+        if self.pq_policy:
+            self.pq_policy.check_outputs(transaction.outputs, height)
         for index, coin in enumerate(coins):
+            if self.pq_policy and self.pq_policy.authorize(transaction, index, coins, height):
+                continue
             template = None
             if self.spending_policy.active(height) and coin.output.script_pubkey[:2] == b'\x00\x20':
                 from .spending import SpendingTemplate
@@ -622,6 +775,8 @@ class Chain:
             raise ValidationError('BIP30 live-output overwrite')
         coinbase = block.transactions[0]
         self._basic_transaction(coinbase)
+        if self.pq_policy:
+            self.pq_policy.check_outputs(coinbase.outputs, height)
         self._check_finality(coinbase, height, path)
         if not coinbase.inputs[0].script_sig.startswith(coinbase_height_prefix(height)):
             raise ValidationError('Coinbase height commitment mismatch')
@@ -698,24 +853,24 @@ class Chain:
         # prior query populated a same-snapshot path cache.
         self._indexed_path_cache = None
         self._validated_branch_cache = None
-        self.connection.execute('BEGIN')
+        standalone = not self.connection.in_transaction
         try:
-            tip = self.tip_hash
-            path = self._path(tip)
-            reward_fees = {}
-            expected = self._replay(path, reward_fees)
-            if expected != self._load_utxos():
-                raise StorageError('Stored UTXO does not match verified active-chain replay')
-            token = self._path_cache_token()
-            self.connection.execute('COMMIT')
-            self._verified_reward_fees = reward_fees
-            self._publish_branches(token, {}, ((tip, expected, path),))
+            with self.read_snapshot():
+                tip = self.tip_hash
+                path = self._path(tip)
+                reward_fees = {}
+                expected = self._replay(path, reward_fees)
+                if expected != self._load_utxos():
+                    raise StorageError('Stored UTXO does not match verified active-chain replay')
+                token = self._path_cache_token()
         except BaseException:
             self._indexed_path_cache = None
             self._validated_branch_cache = None
-            self.connection.execute('ROLLBACK')
-            self.connection.close()
+            if standalone:
+                self.connection.close()
             raise
+        self._verified_reward_fees = reward_fees
+        self._publish_branches(token, {}, ((tip, expected, path),))
         return True
 
     def _state_for(self, block_hash):
@@ -747,6 +902,7 @@ class Chain:
         c.execute('BEGIN IMMEDIATE')
         try:
             prior_branches = dict(self._branch_entries())
+            checkpoint_valid = self._checkpoint_matches()
             raw = block.serialize()
             # Parsing enforces the same canonical wire limits used by submitted bytes.
             block = Block.deserialize(raw)
@@ -760,8 +916,10 @@ class Chain:
             extends_active = block.header.previous_hash == old_tip
             reward_fees = {}
             state = self._validated_state(block.header.previous_hash, path, reward_fees)
-            fully_replayed = not extends_active or block.header.previous_hash in prior_branches
-            parent_state = state.copy() if fully_replayed else None
+            cache_states = (not extends_active or block.header.previous_hash in prior_branches
+                            or (checkpoint_valid and len(state) <= MAX_VALIDATED_COINS
+                                and len(path) <= MAX_VALIDATED_PATH_ITEMS))
+            parent_state = state.copy() if cache_states else None
             try:
                 new_state = self._connect(block, state, path, reward_fees=reward_fees)
             except (TransientValidationError, UnsupportedFeature):
@@ -780,7 +938,7 @@ class Chain:
             new_path = path + ((saved_row, block),)
             # Mempool rebuilding adds pending spends to its supplied dictionary;
             # only the independently validated confirmed state belongs here.
-            confirmed_state = new_state.copy() if fully_replayed else None
+            confirmed_state = new_state.copy() if cache_states else None
             self._stage('after_block_saved')
             activated = self.boundary.prefer(new_path, old_path)
             if activated:
@@ -805,13 +963,15 @@ class Chain:
             # while this write transaction excludes external commits; a commit
             # racing after ours then changes data_version on the next lookup.
             cached_path = new_path if activated else old_path
+            if checkpoint_valid:
+                self._save_checkpoint()
             cache_token = self._path_cache_token()
             c.execute('COMMIT')
             self._indexed_path_cache = ((cache_token, cached_path)
                                         if self.fault_hook is None else None)
             self._publish_branches(cache_token, prior_branches,
                 ((block.header.previous_hash, parent_state, path),
-                 (digest, confirmed_state, new_path)) if fully_replayed else ())
+                 (digest, confirmed_state, new_path)) if cache_states else ())
             return activated
         except BaseException:
             self._indexed_path_cache = None
@@ -1199,6 +1359,7 @@ class Chain:
                    str(int(path[-1][0][3])+block_work(staged_parent.header.bits,self.network.pow_limit)),
                    staged_parent.serialize())
             path = path + ((row,staged_parent),)
+        self.boundary.check_mining_parent(path)
         height = len(path)
         if transactions is None and (parent_hash == self.tip_hash or staged_parent is not None):
             txs, fees = self._select_mempool_transactions(pay_script, state, path, extra_nonce)

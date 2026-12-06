@@ -6,10 +6,11 @@ Update every validating full node and ordinary wallet before **block 9,600**. Th
 
 | Platform | Version | Download | Source |
 |---|---|---|---|
-| Windows | 1.0.19 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Wallet-PC-1.0.19-Windows.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Wallet-PC-1.0.19-Source.zip) |
-| Android | 1.1.17 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Wallet-Android-1.1.17.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Wallet-Android-1.1.17-Source.zip) |
+| Windows | 1.0.20 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Wallet-1.0.20.zip) | [Source](Desktop) |
+| Android | 1.1.18 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Wallet-Android-1.1.18.apk) | [Source](Source) |
 
 Receive, send, review transactions, back up and restore existing encrypted wallets.
+New SUMUWW wallets use ML-DSA-65. To restore a post-quantum seed wallet without its wallet file, enter `[SUMUWW-PQ-1]` on the first line followed by the 24 English words in their original order. Entering just the words restores a different, legacy address. Existing legacy wallet files and seed backups remain usable.
 34 offline UI languages remain available.
 These wallets validate and synchronize the blockchain locally and have no mining
 controls. They are separate from the full-node/miner interface, not SPV clients.

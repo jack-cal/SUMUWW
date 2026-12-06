@@ -10,23 +10,23 @@ SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connectio
 
 ## Exchange integration
 
-[SUMUWW Exchange Integration 0.1.0](Exchange/README.md) provides deposit tracking and externally signed withdrawals for exchange systems.
+[SUMUWW Exchange Integration 0.1.1](Exchange/README.md) provides deposit tracking and externally signed withdrawals for exchange systems.
 
-[Download](https://github.com/jack-cal/SUMUWW/releases/download/exchange-v0.1.0/SUMUWW-Exchange-0.1.0.zip) · [Source and setup](Exchange) · [Release](https://github.com/jack-cal/SUMUWW/releases/tag/exchange-v0.1.0)
+[Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Exchange-0.1.1.zip) · [Source and setup](Exchange) · [Release](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261207-pq-wallets)
 
-## Current downloads — 6 December 2026
+## Current downloads — 7 December 2026
 
 | Component | Version | Download | Source |
 |---|---|---|---|
 | Windows full node, wallet and miner | 0.57.79 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-PC-0.57.79.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Windows-Source-0.57.79.zip) |
 | Android full node, wallet and miner | 0.7.13 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Android-0.7.13.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Android-Source-0.7.13.zip) |
-| Windows ordinary wallet | 1.0.19 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Wallet-PC-1.0.19-Windows.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Wallet-PC-1.0.19-Source.zip) |
-| Android ordinary wallet | 1.1.17 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Wallet-Android-1.1.17.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Wallet-Android-1.1.17-Source.zip) |
-| Local block explorer | 0.4.11 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/explorer-v0.4.11) | [Source](Explorer/Source) |
-| P2P Full — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-full-v0.3.6) | [Source](P2P/Source) |
-| P2P Light — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-light-v0.3.6) | [Source](P2P/Source) |
+| Windows ordinary wallet | 1.0.20 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Wallet-1.0.20.zip) | [Source](Wallet/Desktop) |
+| Android ordinary wallet | 1.1.18 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Wallet-Android-1.1.18.apk) | [Source](Wallet/Source) |
+| Local block explorer | 0.4.12 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Explorer-0.4.12.exe) | [Source](Explorer/Source) |
+| P2P Full — SMW/BTC trading | 0.3.7 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-P2P-Full-0.3.7.zip) | [Source](P2P/Source) |
+| P2P Light — SMW/BTC trading | 0.3.7 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-P2P-Light-0.3.7.zip) | [Source](P2P/Source) |
 
-[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261206-proof-sync) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.5](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
+[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261207-pq-wallets) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.5](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
 
 ## Latest changes
 

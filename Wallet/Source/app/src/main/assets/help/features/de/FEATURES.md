@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Um eine quantenresistente Wallet aus der Wiederherstellungsphrase wiederherzustellen, gib in der ersten Zeile [SUMUWW-PQ-1] ein und darunter die 24 englischen Wörter in der ursprünglichen Reihenfolge. Die Wörter allein ergeben eine andere Adresse im alten Format.
+
 Der Knoten baut normalerweise 10 ausgehende Verbindungen auf. Die meisten leiten Blöcke und Transaktionen weiter. Eine geprüfte Ersatzverbindung kann Blöcke weiterleiten. Zur Suche nach weiteren Knoten kann kurzzeitig eine elfte Verbindung hinzukommen. Insgesamt sind 125 Verbindungen möglich. Bei 10 ausgehenden Verbindungen sind bis zu 115 eingehende möglich, sonst höchstens 117. Ein Fehler beim Öffnen der Android-Wallet wurde behoben. Die Wallet erkennt Änderungen der Netzwerkverbindung des Smartphones.
 
 

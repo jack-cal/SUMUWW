@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Pour restaurer un portefeuille post-quantique à partir de sa phrase de récupération, saisissez [SUMUWW-PQ-1] sur la première ligne, puis les 24 mots anglais dans leur ordre d’origine. Les mots seuls restaurent une autre adresse, au format précédent.
+
 Le nœud ouvre normalement 10 connexions sortantes. La plupart relaient les blocs et les transactions. Une connexion de secours vérifiée peut relayer les blocs et une 11e connexion peut servir brièvement à découvrir d’autres pairs. La limite totale est de 125. Le nœud accepte jusqu’à 117 connexions entrantes, ou 115 avec 10 connexions sortantes. Une erreur qui empêchait le portefeuille Android de démarrer a été corrigée. Il détecte les changements de connexion réseau du téléphone.
 
 

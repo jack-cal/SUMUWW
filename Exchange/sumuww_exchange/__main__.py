@@ -55,6 +55,7 @@ def main(argv=None):
     prepare.add_argument("--fee-rate", type=int, required=True, help="Integer yugeon per virtual byte")
     prepare.add_argument("--max-fee-units", type=int, required=True)
     prepare.add_argument("--change-min-units", type=int, default=1)
+    prepare.add_argument("--change-address", help="Exchange-controlled change address (defaults to the source)")
     for name in ("withdrawal", "attach", "broadcast", "refresh"):
         cmd = commands.add_parser(name)
         cmd.add_argument("--request-id", required=True)
@@ -102,7 +103,7 @@ def main(argv=None):
         elif args.command == "prepare":
             result = service.prepare(args.request_id, args.source, args.recipient, args.amount_units,
                                      fee_rate=args.fee_rate, max_fee_units=args.max_fee_units,
-                                     change_min_units=args.change_min_units)
+                                     change_min_units=args.change_min_units, change_address=args.change_address)
         elif args.command == "attach":
             result = service.attach(args.request_id, load_json(args.signatures_file))
         elif args.command == "backup":

@@ -14,9 +14,9 @@ import queue
 import secrets
 import threading
 import time
+import sqlite3
 import tempfile
 
-from .__main__ import create_payment
 from .address import AddressError, decode_address
 from .chain import Chain
 from .errors import StorageError, UnsupportedFeature, ValidationError
@@ -33,7 +33,7 @@ from .network_settings import (SETTINGS_NAME, OWN_ADDRESS_SETTINGS_NAME, load_se
                                load_auto_address, normalize_settings, save_settings)
 from .network_settings import _atomic_json
 from .rpc import RpcServer, load_or_create_token, validate_rpc_endpoint
-from .fees import estimate_payment_fee, fee_overview
+from .fees import plan_payment, fee_overview
 from .bootstrap import load_bootstrap
 from .wallet_history import WalletHistory
 from . import hardware_mining
@@ -126,6 +126,30 @@ class AppServiceError(RuntimeError):
     """A safe UI error without a traceback containing unlocked key material."""
 
 
+
+def _new_service_loop():
+    if os.name != 'nt':
+        return asyncio.new_event_loop()
+    # The service only needs inter-thread notification here. A native pipe avoids
+    # the loopback TCP handshake used by CPython's Windows socketpair fallback.
+    from asyncio import windows_utils
+    import _winapi
+
+    class WakeWriter(windows_utils.PipeHandle):
+        def send(self, data):
+            written, _ = _winapi.WriteFile(self.fileno(), data)
+            return written
+
+    class ServiceEventLoop(asyncio.ProactorEventLoop):
+        def _make_self_pipe(self):
+            reader, writer = windows_utils.pipe(overlapped=(True, False))
+            self._ssock = windows_utils.PipeHandle(reader)
+            self._csock = WakeWriter(writer)
+            self._internal_fds += 1
+
+    return ServiceEventLoop()
+
+
 def _safe_error(error):
     if isinstance(error, (AppServiceError, AddressError, WalletError, ValidationError,
                           StorageError, UnsupportedFeature)) or type(error) is ValueError:
@@ -181,10 +205,12 @@ _MINING_CONTEXT = threading.local()
 class _MiningSession:
     """One fully validated Chain, created/used/closed by one hash thread."""
 
-    def __init__(self, database, network, *, boundary_activation=None):
+    def __init__(self, database, network, *, boundary_activation=None,pq_link_activation=None,pq_identity=None,pq_upgrade=None):
         self.database = Path(database).resolve()
         self.network = get_network(network)
         self.boundary_activation = boundary_activation
+        self.pq_link_activation=pq_link_activation;self.pq_identity=pq_identity
+        self.pq_upgrade=pq_upgrade
         self._owner = None
         self._chain = None
         self.hardware_settings = hardware_mining.validate_settings()
@@ -203,9 +229,9 @@ class _MiningSession:
         if Path(database).resolve() != self.database or get_network(network) != self.network:
             raise RuntimeError('Mining session database or network mismatch')
         if self._chain is None:
-            # The ordinary constructor always verifies persisted active-chain
-            # state in full; reusing its connection never disables validation.
-            self._chain = Chain(self.database, network=self.network,boundary_activation=self.boundary_activation)
+            # The worker resumes the same locally validated database as the node.
+            self._chain = Chain(self.database, network=self.network,boundary_activation=self.boundary_activation,pq_link_activation=self.pq_link_activation,pq_upgrade=self.pq_upgrade)
+            if self.pq_identity is not None:self._chain.boundary.set_identity(self.pq_identity)
         return self._chain
 
     def run(self, database, network, public_script, cancellation):
@@ -230,22 +256,6 @@ class _MiningSession:
                 self._backend = None
                 self._backend_settings = None
             _MINING_CONTEXT.session = previous
-
-    def run_staged(self, public_script, parent, cancellation):
-        """Hash a real next header while its parent's certificate completes."""
-        self._check_owner()
-        chain=self.chain(self.database,self.network)
-        parent_hash=parent.block_hash(); previous=parent.header.previous_hash
-        def interrupted():
-            time.sleep(MINING_COOPERATIVE_YIELD_SECONDS)
-            return cancellation.is_set() or chain.tip_hash not in (previous,parent_hash)
-        if interrupted():return None
-        try:
-            return chain.make_block(public_script,parent_hash=parent_hash,
-                staged_parent=parent,mining_cancel=interrupted,mining_backend=self._backend)
-        except RuntimeError:
-            if interrupted():return None
-            raise
 
     def close(self):
         self._check_owner()
@@ -283,12 +293,17 @@ def _search_active_chain(chain, public_script, cancellation):
         parent = chain.tip_hash
         next_tip_check = 0.0
         stale = False
+        session = getattr(_MINING_CONTEXT, 'session', None)
+        backend = session._backend if session is not None else None
+        gpu_search = backend is not None and backend.mode == 'gpu'
 
         def interrupted():
             nonlocal next_tip_check, stale
             if cancellation.is_set():
                 return True
-            time.sleep(MINING_COOPERATIVE_YIELD_SECONDS)
+            # OpenCL already releases the GIL while the GPU executes a batch.
+            if not gpu_search:
+                time.sleep(MINING_COOPERATIVE_YIELD_SECONDS)
             now = time.monotonic()
             if now >= next_tip_check:
                 next_tip_check = now + .25
@@ -296,8 +311,6 @@ def _search_active_chain(chain, public_script, cancellation):
             return stale
 
         try:
-            session = getattr(_MINING_CONTEXT, 'session', None)
-            backend = session._backend if session is not None else None
             if backend is not None:
                 hardware_mining.require_unlocked(backend.mode, chain._row(parent)[2])
                 block = chain.make_block(public_script, parent_hash=parent,
@@ -315,15 +328,14 @@ def _search_active_chain(chain, public_script, cancellation):
             return None
         if chain.tip_hash != parent:
             continue
-        if chain.boundary.required(chain._row(parent)[2]+1,parent):
-            # The actor collects the certificate. This worker never accepts
-            # an unsigned activated candidate or reports it as a reward.
-            chain.validate_boundary_candidate(block)
-            return block
         # The write transaction decides activation. A competing block
         # cannot make an inactive branch look like a successful reward.
-        if chain.accept_block(block):
-            return block.block_hash()
+        try:
+            if chain.accept_block(block):
+                return block.block_hash()
+        except ValidationError:
+            if chain.tip_hash == parent:
+                raise
     return None
 
 
@@ -334,10 +346,21 @@ class AppService:
     def __init__(self, directory, network='dora', listen=None, allow_lan=None,
                  allow_internet=None, peers=None, bootstrap=False, advertise=None,
                  bootstrap_manifest=None, bootstrap_scope='public', auto_address=None,
-                 privacy_router_factory=ManagedRouter):
+                 privacy_router_factory=ManagedRouter,pq_link_activation=None,pq_identity=None,pq_auto=True,pq_upgrade=None):
         self.directory = Path(directory).expanduser().resolve()
         self.database = self.directory / 'node.sqlite'
         self.network = get_network(network)
+        if pq_upgrade is None and (self.directory/'pq-upgrade.json').exists():
+            from sumuww_pq.upgrade import Upgrade
+            pq_upgrade=Upgrade.load(self.directory/'pq-upgrade.json',self.network)
+        if self.network.name=='pq-lab' and pq_link_activation is None and pq_upgrade is None:
+            pq_link_activation=101
+        self._pq_link_activation=pq_link_activation;self._pq_identity=pq_identity;self._pq_auto=pq_auto
+        self._pq_upgrade=pq_upgrade
+        if pq_upgrade is not None:
+            pq_upgrade.validate(self.network)
+            if pq_link_activation is not None or pq_identity is not None:
+                raise ValueError('Wallet upgrade cannot change peer identity or connection proofs')
         self._privacy_options = privacy.load(self.directory)
         self._privacy_router_factory = privacy_router_factory
         if bootstrap_scope not in ('public', 'loopback') or (self.network.name == 'dora' and bootstrap_scope != 'public'):
@@ -401,7 +424,6 @@ class AppService:
         self._mining_guard_task = None
         self._mining_executor = None
         self._mining_session = None
-        self._boundary_pending = None
         self._history = None
         self._rpc_settings = _load_rpc_settings(self.directory)
         self._rpc = None
@@ -487,6 +509,9 @@ class AppService:
     def submit_payment(self, quote_id):
         return self._submit('submit_payment', quote_id)
 
+    def prepare_migration(self, destination, password, create=False):
+        return self._submit('prepare_migration', destination, password, create)
+
     def backup_wallet(self, path, password):
         return self._submit('backup', path, password)
 
@@ -552,18 +577,14 @@ class AppService:
             if not self._mining_cancel.is_set():
                 self._mining_cancel_reason = reason
             self._mining_cancel.set()
-            if self._boundary_pending is not None:
-                self._boundary_pending['cancel'].set()
 
     async def _halt_wallet_mining(self):
         self._request_mining_stop('wallet_change')
         if self._mining_reserved:
             if self._mining_task is not None and not self._mining_task.done():
                 await self._mining_task
-        await self._discard_boundary_pending()
 
     async def _close_mining_session(self):
-        await self._discard_boundary_pending()
         executor, session = self._mining_executor, self._mining_session
         if executor is None:
             return
@@ -577,30 +598,11 @@ class AppService:
             executor.shutdown(wait=True, cancel_futures=True)
             self._mining_executor = self._mining_session = None
 
-    async def _discard_boundary_pending(self):
-        pending,self._boundary_pending=self._boundary_pending,None
-        if pending is not None:
-            pending['cancel'].set()
-            await asyncio.gather(pending['future'],return_exceptions=True)
-
-    async def _boundary_result(self, awaitable, parent):
-        task=asyncio.ensure_future(awaitable)
-        try:
-            while not task.done():
-                if (self._mining_cancel.is_set() or self._mining_pause.is_set()
-                        or self._node.chain.tip_hash!=parent):
-                    return None
-                await asyncio.wait((task,),timeout=.1)
-            return task.result()
-        finally:
-            if not task.done():task.cancel()
-            await asyncio.gather(task,return_exceptions=True)
-
     def _thread_main(self):
         loop = None
         failure = None
         try:
-            loop = asyncio.new_event_loop()
+            loop = _new_service_loop()
             asyncio.set_event_loop(loop)
             with self._control:
                 self._loop = loop
@@ -647,7 +649,8 @@ class AppService:
             self._node = self._make_node(self._settings)
             await self._node.start()
             self._mining_session = _MiningSession(self.database, self.network,
-                boundary_activation=self._node.chain.boundary.activation)
+                boundary_activation=self._node.chain.boundary.activation if self._pq_link_activation is None else None,
+                pq_link_activation=self._pq_link_activation,pq_identity=self._pq_identity,pq_upgrade=self._pq_upgrade)
             self._mining_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='sumuww-app-hash')
             if self._rpc_settings['enabled']:
                 try:
@@ -750,51 +753,35 @@ class AppService:
                 self._finish_mining_wait()
                 self._mining_pause.clear()
                 self._mining_state = 'running'
-                pending=self._boundary_pending
-                if pending is not None and (pending['parent']!=self._node.chain.tip_hash
-                        or pending['script']!=script or pending['settings']!=self._hardware_settings
-                        or pending['cancel'].is_set()):
-                    await self._discard_boundary_pending();pending=None
-                if pending is not None:
-                    digest=await self._boundary_result(pending['future'],pending['parent'])
-                    if digest is None:await self._discard_boundary_pending()
-                    else:self._boundary_pending=None
-                else:
-                    runtime=self._node.boundary_runtime
-                    digest=runtime.pending_candidate() if runtime is not None else None
-                    if digest is not None and not any(output.script_pubkey==script for output in digest.transactions[0].outputs):
-                        raise AppServiceError('Resume the wallet used for the pending signed mining candidate')
-                    if digest is None:
+                runtime=self._node.boundary_runtime
+                digest=runtime.pending_candidate() if runtime is not None else None
+                if digest is not None and not any(output.script_pubkey==script for output in digest.transactions[0].outputs):
+                    raise AppServiceError('Resume the wallet used for the pending mining candidate')
+                if digest is None:
+                    try:
                         digest = await asyncio.get_running_loop().run_in_executor(
                             self._mining_executor, self._mining_session.run,
                             self.database, self.network, script, interruption)
+                    except sqlite3.OperationalError as conflict:
+                        code = getattr(conflict, 'sqlite_errorcode', 0) & 255
+                        if code not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                            raise
+                        await asyncio.sleep(.5)
+                        continue
                 from .block import Block
                 if isinstance(digest,Block):
                     block=digest;digest=None;parent=block.header.previous_hash
                     if self._node.chain.tip_hash!=parent:continue
-                    if not self._node.chain.boundary.required(self._node.chain._row(parent)[2]+1,parent):
-                        # A staged next header can be an ordinary PoW block.
-                        # Accept the original winner without a signing RPC.
-                        if not self._mining_cancel.is_set() and self._node.chain.accept_block(block):
-                            digest=block.block_hash()
-                        if digest is not None:break
-                        if interruption.is_set():continue
-                        raise AppServiceError('Ordinary staged block was not accepted')
-                    cancel=threading.Event()
-                    self._boundary_pending={'parent':block.block_hash(),'script':script,
-                        'settings':dict(self._hardware_settings),'cancel':cancel,
-                        'future':asyncio.get_running_loop().run_in_executor(self._mining_executor,
-                            self._mining_session.run_staged,script,block,
-                            _MiningInterruption(cancel,self._mining_pause))}
-                    runtime=self._node.boundary_runtime
-                    if runtime is None:raise AppServiceError('Boundary signing runtime unavailable')
-                    proof=await self._boundary_result(runtime.complete(block),parent)
-                    if proof is not None and not self._mining_cancel.is_set():
-                        if self._node.chain.accept_block(block,boundary_envelope=proof):
-                            digest=block.block_hash()
+                    # Link evidence is generated by LinkRuntime after PoW and
+                    # block acceptance. It must never gate native mining.
+                    if not self._mining_cancel.is_set() and self._node.chain.accept_block(block):
+                        digest=block.block_hash()
                     if digest is None:
-                        await self._discard_boundary_pending()
-                        if not interruption.is_set():continue
+                        if interruption.is_set() or self._node.chain.tip_hash!=parent:
+                            continue
+                        # A valid but losing/equal-work candidate is not a
+                        # wallet reward; return to the active tip and retry.
+                        continue
                 if digest is not None:
                     break
                 if self._mining_cancel.is_set():
@@ -819,15 +806,30 @@ class AppService:
                       'network_wait_seconds': self._mining_wait_seconds +
                           (time.monotonic() - self._mining_wait_started if self._mining_wait_started is not None else 0.0)}
             else:
-                error = _safe_error(caught)
+                error = self._mining_error(caught)
         except Exception as caught:
-            error = _safe_error(caught)
+            error = self._mining_error(caught)
         finally:
             self._finish_mining_wait()
             with self._control:
                 self._mining_reserved = False
                 self._mining_state = 'idle'
             _finish(future, value, error)
+
+    def _mining_error(self, exc):
+        # Only code locations and exception types belong in local diagnostics.
+        import traceback
+        frames = traceback.extract_tb(exc.__traceback__)
+        location = [Path(f.filename).stem + '.' + f.name + ':' + str(f.lineno) for f in frames[-6:]]
+        record = {'time': int(time.time()), 'type': type(exc).__name__, 'location': location,
+                  'sqlite': getattr(exc, 'sqlite_errorname', None)}
+        try:
+            _atomic_json(self.directory / 'mining-error.json', record)
+        except (OSError, ValueError):
+            pass
+        error = _safe_error(exc)
+        error.mining_code = type(exc).__name__ + (' · ' + location[-1] if location else '')
+        return error
 
     def _finish_mining_wait(self):
         if self._mining_wait_started is not None:
@@ -921,7 +923,10 @@ class AppService:
             else:
                 loader = {'create': keystore_create, 'open': keystore_load,
                           'create_seed': create_hd_wallet}[operation]
-                key = loader(path, password, network=self.network)
+                options={}
+                if operation!='open' and self.network.name!='dora' and self._node.chain.pq_policy is not None:
+                    options['post_quantum']=self._node.chain.info()['height']+1>=self._node.chain.pq_policy.activation
+                key = loader(path, password, network=self.network,**options)
             return self._select_wallet(key, path)
         if operation == 'recovery_phrase':
             if self._wallet_path is None or self._wallet_kind != 'hd':
@@ -948,7 +953,10 @@ class AppService:
             quote = self._prepare_payment(*arguments)
             return self._submit_payment(quote['quote_id'])
         if operation == 'prepare_payment':
-            return self._prepare_payment(*arguments)
+            return self._prepare_payment(*arguments, deduct_fee_at_full_balance=True)
+        if operation == 'prepare_migration':
+            await self._halt_wallet_mining()
+            return self._prepare_migration(*arguments)
         if operation == 'submit_payment':
             return self._submit_payment(*arguments)
         if operation == 'peer':
@@ -970,7 +978,7 @@ class AppService:
             return await self._configure_privacy(*arguments)
         raise AppServiceError('Unknown service command')
 
-    def _prepare_payment(self, address, amount_string, fee_string):
+    def _prepare_payment(self, address, amount_string, fee_string, *, deduct_fee_at_full_balance=False):
         # Only this actor retains signed bytes. A second quote replaces the first.
         self._payment_quote = None
         if self._key is None:
@@ -984,19 +992,17 @@ class AppService:
                 mode, fee_string = fee_string[5:], None
             elif isinstance(fee_string, str) and fee_string.startswith('rate:'):
                 rate, fee_string = fee_string[5:], None
-            if fee_string is None:
-                estimate = estimate_payment_fee(self._node.chain, self._script, script, amount, mode=mode, rate=rate)
-                fee = estimate['fee_units']
-                source, capped = estimate['source'], estimate['capped']
-                estimated_vsize = estimate['estimated_vsize']
-            else:
-                from .fees import MAX_MANUAL_FEE_UNITS
-                fee = parse_amount(fee_string)
-                if fee > MAX_MANUAL_FEE_UNITS:
-                    raise ValueError('Manual fee exceeds the wallet fee limit')
-                source, capped, estimated_vsize = 'manual', False, None
-            transaction = create_payment(self._node.chain, self._key, script, amount, fee)
+            fixed_fee = None if fee_string is None else parse_amount(fee_string)
+            plan = plan_payment(self._node.chain, self._script, script, amount,
+                                mode=mode, rate=rate, fixed_fee=fixed_fee,
+                                deduct_fee_at_full_balance=deduct_fee_at_full_balance)
+            estimate = plan.quote
+            fee = estimate['fee_units']
+            source, capped = estimate['source'], estimate['capped']
+            estimated_vsize = estimate['estimated_vsize']
+            transaction = plan.sign(self._key)
             self._node.chain.mempool_policy.check_fee(transaction, fee)
+        amount = transaction.outputs[0].value
         quote_id = secrets.token_hex(16)
         self._payment_quote = {'id': quote_id, 'transaction': transaction,
                                'key': self._key, 'node': self._node,
@@ -1020,8 +1026,40 @@ class AppService:
             raise AppServiceError('Payment quote expired; prepare again')
         # The normal write-lock validation rejects a conflicting spend or reorg.
         digest = self._node.chain.submit_transaction(quote['transaction'], allow_replacement=quote.get('replacement', False))
-        return {'txid': hash_to_display(digest), 'fee_smw': format_amount(quote['fee']),
+        result={'txid': hash_to_display(digest), 'fee_smw': format_amount(quote['fee']),
                 'status': 'local mempool'}
+        if 'migration_key' in quote:
+            result['wallet']=self._select_wallet(quote['migration_key'],quote['migration_path'])
+        return result
+
+    def _prepare_migration(self, destination, password, create=False):
+        from sumuww_pq.migration import plan as migration_plan
+        from sumuww_pq.app_wallet import PQWalletKey
+        self._payment_quote=None
+        if self._key is None:raise AppServiceError('Unlock a wallet before sending')
+        policy=self._node.chain.pq_policy
+        if policy is None or not policy.active_at(self._node.chain._row(self._node.chain.tip_hash)[2]+1):
+            raise AppServiceError('Post-quantum payments have not activated on this network')
+        target=self._path(destination)
+        self._guard_paths(self._wallet_path,target)
+        if create and not os.path.lexists(target):
+            self._guard_paths(target,destination=target)
+            key=create_hd_wallet(target,password,network=self.network,post_quantum=True)
+        else:key=keystore_load(target,password,network=self.network)
+        if not isinstance(key,PQWalletKey):raise AppServiceError('Select a post-quantum wallet')
+        with self._node.chain.read_snapshot():
+            plan=migration_plan(self._node.chain,self._script,key.script_pubkey)
+            transaction=plan.sign(self._key)
+            fee=plan.quote['fee_units']
+            self._node.chain.mempool_policy.check_fee(transaction,fee)
+        quote_id=secrets.token_hex(16)
+        self._payment_quote={'id':quote_id,'transaction':transaction,'key':self._key,'node':self._node,
+            'expires':_quote_clock()+PAYMENT_QUOTE_TTL,'fee':fee,'migration_key':key,'migration_path':target}
+        amount=transaction.outputs[0].value
+        return {'quote_id':quote_id,'address':key.address,'destination_path':str(target),
+            'amount_smw':format_amount(amount),'fee_smw':format_amount(fee),'total_smw':format_amount(amount+fee),
+            'estimated_vsize':plan.quote['estimated_vsize'],'vsize':(transaction.weight()+3)//4,
+            'source':plan.quote['source'],'capped':plan.quote['capped'],'migration':True}
 
     @staticmethod
     def _requested_listener(value, automatic, *, allow_lan, allow_internet):
@@ -1089,8 +1127,7 @@ class AppService:
                               allow_internet=settings['allow_internet'], for_listen=True)
         peers = [endpoint(item, allow_zero=False, allow_lan=settings['allow_lan'],
                           allow_internet=settings['allow_internet']) for item in settings['peers']]
-        if self._privacy_options['mode'] == 'i2p':
-            peers = [peer for peer in peers if peer[0].endswith('.b32.i2p')]
+        peers = [peer for peer in peers if not peer[0].lower().endswith('.i2p')]
         # Initial contacts are independent of saved manual peers. Existing empty
         # settings gain provider discovery without rewriting any preference or
         # overriding an explicit internet opt-out.
@@ -1107,9 +1144,12 @@ class AppService:
                 # A corrupt optional address source must not disable the user's
                 # valid manual connections, chain, or wallet.
                 self._bootstrap_error = 'Invalid initial discovery configuration'
+        if self._pq_link_activation is not None and self._pq_identity is None:
+            from sumuww_pq.system_identity import load_or_create
+            self._pq_identity=load_or_create(self.directory/'pq-identity',self.network.genesis.block_hash().hex())
         return PeerNode(self.database, host=host, port=port, peers=peers,
-                        max_peers=None,
-                        outgoing_target=None,
+                        pq_link_activation=self._pq_link_activation,pq_identity=self._pq_identity,pq_auto=self._pq_auto,pq_upgrade=self._pq_upgrade,
+                        public_peer_policy=True,
                         privacy=self._privacy_options,
                         privacy_router_factory=self._privacy_router_factory,
                         network=self.network, allow_lan=settings['allow_lan'],
@@ -1271,7 +1311,6 @@ class AppService:
         listener = snapshot.get('listen') or {}
         return {'listen': self.listen, 'peers': list(self._settings['peers']),
                 'privacy': dict(self._privacy_options,
-                                i2p_address=(snapshot.get('privacy') or {}).get('i2p_address'),
                                 router=(snapshot.get('privacy') or {}).get('router'),
                                 router_error=(snapshot.get('privacy') or {}).get('router_error')),
                 'allow_internet': self.allow_internet, 'allow_lan': self.allow_lan,

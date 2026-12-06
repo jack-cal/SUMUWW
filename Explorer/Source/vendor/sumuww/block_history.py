@@ -17,6 +17,14 @@ def block_history(database, offset=0, limit=50, height=None, own_node_id=None):
     try:
         connection.execute('BEGIN')
         has_proofs = connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='link_proofs'").fetchone() is not None
+        has_pq = connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pq_link_config'").fetchone() is not None
+        read_producer = producer
+        pq_activation=None
+        if has_pq:
+            from sumuww_pq.anchoring import producer as pq_producer
+            import json
+            record=connection.execute('SELECT config FROM pq_link_config WHERE one=1').fetchone()
+            if record:pq_activation=json.loads(record[0])['activation']
         tip = connection.execute("SELECT value FROM metadata WHERE name='tip'").fetchone()[0]
         top = connection.execute('SELECT height FROM blocks WHERE hash=?', (tip,)).fetchone()[0]
         if height is not None:
@@ -46,7 +54,7 @@ def block_history(database, offset=0, limit=50, height=None, own_node_id=None):
             if block.block_hash() != digest:
                 raise ValueError('Block bytes/index mismatch')
             try:
-                identity = producer(block)
+                identity = (pq_producer if pq_activation is not None and block_height>=pq_activation else producer)(block)
             except ValueError:
                 identity = None
             origin = ('unknown' if identity is None or own_node_id is None else

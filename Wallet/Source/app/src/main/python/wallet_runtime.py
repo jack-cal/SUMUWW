@@ -17,6 +17,7 @@ from sumuww import keystore
 from sumuww.address import AddressError, decode_address
 from sumuww.errors import ValidationError
 from sumuww.primitives import parse_amount
+from sumuww_pq.mobile_wallet import selected,select
 
 _service = None
 _guard = threading.RLock()
@@ -39,7 +40,7 @@ def _result(future):
     return future.result(timeout=60)
 
 
-def start(directory, *, mobile=True, network='dora', bootstrap=True):
+def start(directory, *, mobile=True, network='dora', bootstrap=True, pq_upgrade=None, pq_auto=True):
     global _service
     with _guard:
         if _service is None:
@@ -52,7 +53,7 @@ def start(directory, *, mobile=True, network='dora', bootstrap=True):
                 from mobile_interfaces import network_identity
                 network_provider = network_identity
             service = AppService(directory, network=network, bootstrap=bootstrap,
-                                 allow_lan=True, allow_internet=True,
+                                 allow_lan=True, allow_internet=True, pq_upgrade=pq_upgrade, pq_auto=pq_auto,
                                  **({'network_provider': network_provider} if mobile else {}))
             try:
                 _result(service.start())
@@ -94,10 +95,12 @@ def _status():
     value = _result(service.status())
     value.pop('mining', None)
     value.pop('rpc', None)
-    value['wallet_exists'] = (service.directory / 'wallet.json').exists()
+    value['wallet_exists'] = (service.directory / selected(service.directory)).exists()
+    value['has_wallet_pair'] = all((service.directory / name).is_file() for name in ('wallet.json','wallet-pq.json'))
     wallet = value.get('wallet')
     if wallet:
         wallet.pop('path', None)
+        wallet['can_migrate'] = bool(wallet.get('unlocked') and decode_address(wallet['address'],network=service.network).startswith(b'\x00\x14'))
     return value
 
 
@@ -160,22 +163,35 @@ def _dispatch(method, args):
         _touch()
         return {'address': result['address']}
     if method == 'unlock':
-        result = _result(service.open_wallet('wallet.json', args[0]))
+        result = _result(service.open_wallet(selected(service.directory), args[0]))
         _touch()
         return {'address': result['address']}
     if method == 'backup':
         # Password authentication happens before any encrypted data leaves the app.
         with tempfile.TemporaryDirectory(dir=service.directory) as directory:
             path = Path(directory) / 'backup.json'
-            keystore.backup_wallet(service.directory / 'wallet.json', path, args[0], network=service.network)
+            keystore.backup_wallet(service.directory / selected(service.directory), path, args[0], network=service.network)
             raw = path.read_bytes()
             return {'encrypted': base64.b64encode(raw).decode('ascii')}
     if method == 'phrase':
         if not _result(service.status()).get('wallet'):
-            _result(service.open_wallet('wallet.json', args[0]))
+            _result(service.open_wallet(selected(service.directory), args[0]))
         result = _result(service.recovery_phrase(args[0]))
         _touch()
         return {'words': result}
+    if method in ('original','pq_wallet'):
+        name='wallet.json' if method=='original' else 'wallet-pq.json'
+        result=_result(service.open_wallet(name,args[0]))
+        select(service.directory,name);_touch()
+        return {'address':result['address']}
+    if method == 'migrate':
+        current=_result(service.status()).get('wallet')
+        if not current or not current.get('unlocked'):raise AppServiceError('Unlock the wallet before sending')
+        if not decode_address(current['address'],network=service.network).startswith(b'\x00\x14'):
+            raise AppServiceError('This wallet already uses a post-quantum address')
+        keystore.load_wallet(current['path'],args[0],network=service.network)
+        _touch()
+        return _result(service.prepare_migration('wallet-pq.json',args[0],True))
     if method in ('prepare', 'submit'):
         state = _result(service.status())
         if not (state.get('wallet') or {}).get('unlocked'):
@@ -188,7 +204,9 @@ def _dispatch(method, args):
             return _result(service.prepare_payment(address.strip(), amount, fee or None))
         _touch()
         try:
-            return {'outcome': 'accepted', **_result(service.submit_payment(args[0]))}
+            result=_result(service.submit_payment(args[0]))
+            if result.get('wallet'):select(service.directory,Path(result['wallet']['path']).name)
+            return {'outcome': 'accepted', **result}
         except (AppServiceError, ValidationError) as error:
             return {'outcome': 'rejected', 'error': str(error)}
         except Exception:

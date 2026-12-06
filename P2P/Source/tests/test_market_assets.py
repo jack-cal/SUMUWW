@@ -20,7 +20,7 @@ class AssetRemovalTests(unittest.TestCase):
             app=MarketApplication(ROOT,Path(tmp)/'a','test')
             try:
                 app.vault.create(PASSWORD)
-                self.assertEqual(set(app.vault.payload),set(COINS))
+                self.assertEqual(set(app.vault.payload),set(COINS)|{'SMW_PQ'})
                 self.assertEqual(set(app.vault.state()['addresses']),set(COINS))
                 for coin in ('ETH','BNB','XRP'):
                     for action in (lambda:units('1',coin),lambda:quote_total('1','1',coin),

@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+Om een postkwantumwallet vanuit de herstelzin te herstellen, typ je [SUMUWW-PQ-1] op de eerste regel en daaronder de 24 Engelse woorden in de oorspronkelijke volgorde. Met alleen de woorden herstel je een ander adres in het oude formaat.
+
 Het opstartscherm toont nu de download van blokken, het aantal ontvangen blokken en de hoeveelheid gegevens, en de nieuw gecontroleerde blokken.
 
 Het knooppunt opent gewoonlijk 10 uitgaande verbindingen. De meeste geven blokken en transacties door. Een geverifieerde reserveverbinding kan blokken doorgeven. Om andere knooppunten te vinden kan er kort een elfde verbinding bijkomen. De totale limiet is 125. Er zijn maximaal 117 inkomende verbindingen mogelijk, of 115 bij 10 uitgaande verbindingen.

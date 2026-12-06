@@ -8,6 +8,7 @@ from coincurve import PublicKey
 from ..orders import canonical, valid_hex
 from .board import authenticate, identifier
 from .utxo import UtxoAdapter
+from .pq_settlement import check_offer, pq_offer
 from .amounts import show
 
 POLICY=('identity','kind','seconds','fee','confirmations')
@@ -26,6 +27,7 @@ def adapters(config,network,directory=None,progress=None):
 class Engine:
     def __init__(self,board,vault,nodes):
         self.board=board;self.vault=vault;self.nodes=nodes;self.lock=threading.RLock()
+        self.vault.use_pq=lambda: board.network=='mainnet' or getattr(self.nodes.get('SMW'),'pq_active',False)
         self.long=172800 if board.network=='mainnet' else 120
         self.short=43200 if board.network=='mainnet' else 50
         self.margin=21600 if board.network=='mainnet' else 20
@@ -60,16 +62,23 @@ class Engine:
             if t['smw_units']<294 or (t['coin']=='BTC' and t['quote_units']<294):raise ValueError('Amount is below the native witness dust limit.')
             infos={c:self.nodes[c].info() for c in coins}
             if not all(v['active'] for v in infos.values()):raise ValueError('SUMUWW conditional transfers require height 9100.')
+            pq_smw=bool(self.vault.use_pq())
+            if pq_smw and not self.nodes['SMW'].pq_active:
+                raise ValueError('Connect a SUMUWW node that accepts post-quantum wallet transactions.')
             offer={'chains':{c:{k:infos[c][k] for k in POLICY} for c in coins},
-                   'keys':{c:self.vault.public(c) for c in coins},'start':{c:infos[c]['height'] for c in coins},'hash':None,'expiry':None}
+                   'keys':{c:self.vault.public(c,pq_smw) for c in coins},'start':{c:infos[c]['height'] for c in coins},'hash':None,'expiry':None}
+            if pq_smw and not self.nodes['SMW'].pq_contracts:
+                offer['keys']['SMW']['htlc_pubkey']=self.vault.key('SMW',False).pubkey.hex()
             if self.selling(t):
-                offer['hash']=hashlib.sha256(self.vault.secret(session)).hexdigest()
+                offer['hash']=hashlib.sha256(self.vault.secret(session,pq_smw)).hexdigest()
                 offer['expiry']={c:self.nodes[c].deadline(self.long if c=='SMW' else self.short) for c in coins}
             proofs={}
             digest=self.proof_digest(t,self.board.identity.public,offer)
             for c in coins:
-                key=self.vault.key(c)
+                key=self.vault.key(c,pq_smw)
                 proofs[c]=key.sign_digest(digest).hex()
+                if 'htlc_pubkey' in offer['keys'][c]:
+                    proofs[c]={'wallet':proofs[c],'htlc':key.legacy.sign_digest(digest).hex()}
             offer['proofs']=proofs
             self._save(session,{'offer':offer,'remote':None,'ops':{},'refs':{},'canceled':False,'revision':0})
             return self.snapshot(session)
@@ -91,9 +100,26 @@ class Engine:
             if c in ('SMW','BTC'):
                 from sumuww.address import encode_address,_bech32_encode,_convert_bits
                 from sumuww.wallet import p2wpkh_script
-                pub=PublicKey(bytes.fromhex(key['pubkey']))
-                if len(bytes.fromhex(key['pubkey']))!=33 or not pub.verify(bytes.fromhex(proof),digest,hasher=None):raise ValueError('Invalid ownership proof.')
-                script=p2wpkh_script(pub.format())
+                if pq_offer(key)!=pq_offer(local['keys'][c]):raise ValueError('The parties must use the same active address scheme.')
+                if pq_offer(key):
+                    fields={'type','pubkey','address'}
+                    if 'htlc_pubkey' in local['keys'][c]:
+                        fields.add('htlc_pubkey')
+                    if c!='SMW' or set(key)!=fields:raise ValueError('Invalid SMW offer.')
+                    if 'htlc_pubkey' in fields:
+                        if not isinstance(proof,dict) or set(proof)!={'wallet','htlc'}:
+                            raise ValueError('Both wallet and contract key proofs are required.')
+                        contract_key=bytes.fromhex(key['htlc_pubkey'])
+                        if (len(contract_key)!=33 or key['htlc_pubkey']==local['keys'][c]['htlc_pubkey']
+                                or not PublicKey(contract_key).verify(bytes.fromhex(proof['htlc']),digest,hasher=None)):
+                            raise ValueError('Invalid contract key ownership proof.')
+                        proof=proof['wallet']
+                    script=check_offer(key,proof,digest)
+                else:
+                    if set(key)!={'pubkey','address'}:raise ValueError('Invalid signing key fields.')
+                    pub=PublicKey(bytes.fromhex(key['pubkey']))
+                    if len(bytes.fromhex(key['pubkey']))!=33 or not pub.verify(bytes.fromhex(proof),digest,hasher=None):raise ValueError('Invalid ownership proof.')
+                    script=p2wpkh_script(pub.format())
                 address=encode_address(script,network='dora' if self.board.network=='mainnet' else 'regtest') if c=='SMW' else _bech32_encode('bc' if self.board.network=='mainnet' else 'bcrt',[0]+_convert_bits(script[2:],8,5,pad=True))
                 if address!=key['address']:raise ValueError('Address and signing key disagree.')
             else:raise ValueError('Unsupported trade asset.')
@@ -198,12 +224,12 @@ class Engine:
                         if state not in ('completed','refunded') and not (state=='canceled' and all(not op['submitted'] for op in other['ops'].values())):
                             raise ValueError('Resolve the other trade using this coin before signing another transaction.')
                 observed=self._observe(t,s,specs,action=action);self._check(action,t,s,specs,observed)
-                key=self.vault.key(coin);node=self.nodes[coin];ref=observed[coin].get('reference')
+                key=self.vault.key(coin,pq_offer(s['offer']['keys'][coin]));node=self.nodes[coin];ref=observed[coin].get('reference')
                 reserved=self.reserved_inputs(coin,session=session)
                 if action=='lock':
                     op=node.prepare_lock(specs[coin],key,reserved)
                 elif action=='claim':
-                    secret=self.vault.secret(session) if self.selling(t) else bytes.fromhex(observed[t['coin']]['secret'])
+                    secret=self.vault.secret(session,pq_offer(s['offer']['keys']['SMW'])) if self.selling(t) else bytes.fromhex(observed[t['coin']]['secret'])
                     if hashlib.sha256(secret).hexdigest()!=specs[coin]['hash']:raise ValueError('Observed preimage mismatch.')
                     op=node.prepare_claim(specs[coin],ref,key,secret,reserved)
                 else:op=node.prepare_refund(specs[coin],ref,key,reserved)
@@ -211,7 +237,7 @@ class Engine:
                 self._save(session,s)
             op=s['ops'][action]
             return {'session':session,'action':action,'coin':coin,'txid':op['txid'],'fee':show(op['fee']+(specs[coin]['fee'] if action=='lock' else 0),coin),
-                    'amount':show(specs[coin]['amount'],coin),'from':self.vault.public(coin)['address'],
+                    'amount':show(specs[coin]['amount'],coin),'from':s['offer']['keys'][coin]['address'],
                     'to':specs[coin]['sender' if action=='refund' else 'receiver']['address'],
                     'expiry':specs[coin]['expiry'],'network':self.board.network,'submitted':op['submitted']}
 
@@ -244,12 +270,12 @@ class Engine:
                     saved=s['ops'][name]
                 else:
                     operation=self.vault.unseal(session+':'+action,parent['sealed'])
-                    try:child=node.prepare_fee_child(operation,self.vault.key(coin),self.reserved_inputs(coin))
+                    try:child=node.prepare_fee_child(operation,self.vault.key(coin,pq_offer(s['offer']['keys'][coin])),self.reserved_inputs(coin))
                     except ValueError as error:last_error=error;continue
                     saved={'coin':coin,'txid':child['txid'],'fee':child['fee'],'value':0,'inputs':child['inputs'],
                            'sealed':self.vault.seal(session+':'+name,child),'submitted':False}
                     s['ops'][name]=saved;self._save(session,s)
-                address=self.vault.public(coin)['address']
+                address=s['offer']['keys'][coin]['address']
                 return {'session':session,'action':name,'coin':coin,'txid':saved['txid'],'fee':show(saved['fee'],coin),
                         'amount':'0','from':address,'to':address,'network':self.board.network,'submitted':saved['submitted']}
             if last_error:raise last_error

@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+Pour restaurer un portefeuille post-quantique à partir de sa phrase de récupération, saisissez [SUMUWW-PQ-1] sur la première ligne, puis les 24 mots anglais dans leur ordre d’origine. Les mots seuls restaurent une autre adresse, au format précédent.
+
 Au démarrage, l’écran affiche le téléchargement des blocs, leur nombre, le volume reçu et le nombre de nouveaux blocs vérifiés.
 
 Le nœud ouvre normalement 10 connexions sortantes. La plupart relaient les blocs et les transactions. Une connexion de secours vérifiée peut relayer les blocs et une 11e connexion peut servir brièvement à découvrir d’autres pairs. La limite totale est de 125. Le nœud accepte jusqu’à 117 connexions entrantes, ou 115 avec 10 connexions sortantes.

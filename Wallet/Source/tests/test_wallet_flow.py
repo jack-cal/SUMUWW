@@ -67,6 +67,35 @@ class WalletFlow(unittest.TestCase):
         self.assertTrue(self.call('backup', self.password)['encrypted'])
         self.assertEqual(words, self.call('phrase', self.password)['words'])
 
+    def test_confirm_migration_and_reopen_same_selected_wallet(self):
+        from sumuww.profiles import get_network
+        from sumuww_pq.upgrade import Upgrade
+        runtime.stop()
+        root=self.path/'migration'
+        root.mkdir()
+        profile=get_network('regtest')
+        schedule=Upgrade(profile.name,profile.genesis.block_hash().hex(),101,2**31-1)
+        original=keystore.create_hd_wallet(root/'wallet.json',self.password,network=profile,post_quantum=False)
+        with Chain(root/'node.sqlite',network=profile,pq_upgrade=schedule) as chain:
+            chain.mine(original.script_pubkey,101)
+        def open_app():
+            runtime.start(root,mobile=False,network='regtest',bootstrap=False,pq_upgrade=schedule,pq_auto=False)
+            self.call('foreground','true')
+            return self.call('unlock',self.password)['address']
+        self.assertEqual(open_app(),original.address)
+        quote=self.call('migrate',self.password)
+        self.assertEqual(self.call('status')['wallet']['address'],original.address)
+        amount=quote['amount_smw']
+        self.assertEqual(self.call('submit',quote['quote_id'])['outcome'],'accepted')
+        self.assertEqual(self.call('status')['wallet']['address'],quote['address'])
+        runtime.stop()
+        with Chain(root/'node.sqlite',network=profile,pq_upgrade=schedule) as chain:
+            chain.mine(original.script_pubkey,1)
+        self.assertEqual(open_app(),quote['address'])
+        self.assertEqual(self.call('status')['wallet']['available_smw'],amount)
+        self.assertTrue(self.call('phrase',self.password)['words'].startswith('[SUMUWW-PQ-1]\n'))
+        self.assertEqual(self.call('original',self.password)['address'],original.address)
+
     def test_real_signed_transfer_and_single_use_quote(self):
         sender = self.call('create', self.password)['address']
         receiver = keystore.create_hd_wallet(self.path / 'recipient.json', self.password, network='regtest')

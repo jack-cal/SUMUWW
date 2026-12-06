@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+För att återställa en postkvantsäker plånbok från återställningsfrasen skriver du [SUMUWW-PQ-1] på första raden och sedan de 24 engelska orden i ursprunglig ordning. Enbart orden återställer en annan adress i det gamla formatet.
+
 Startskärmen visar nu blocknedladdningen, antalet mottagna block och datamängden samt nya verifierade block.
 
 Noden öppnar normalt 10 utgående anslutningar. De flesta förmedlar block och transaktioner. En verifierad reservanslutning kan förmedla block, och noden kan tillfälligt öppna en elfte anslutning för att hitta andra noder. Totalt tillåts 125 anslutningar. Högst 117 kan vara inkommande, eller 115 vid 10 utgående.

@@ -4,12 +4,18 @@ from sumuww.profiles import SUMUWW, get_network
 
 def encode_address(script_pubkey, *, network='regtest'):
     profile=get_network(network)
+    if isinstance(script_pubkey,bytes) and len(script_pubkey)==34 and script_pubkey[:2] in (b'\x52\x20',b'\x53\x20'):
+        from sumuww.address import encode_address as encode_pq
+        return encode_pq(script_pubkey,network=profile)
     if not isinstance(script_pubkey,bytes) or len(script_pubkey) not in (22,34) or script_pubkey[:2] != bytes([0,len(script_pubkey)-2]):
         raise AddressError('Expected a native witness-v0 P2WPKH or P2WSH output')
     return _bech32_encode(profile.address_hrp,[0]+_convert_bits(script_pubkey[2:],8,5,pad=True))
 
 def decode_address(text, *, network='regtest'):
     profile=get_network(network)
+    from sumuww_pq.wallet import decode_address as decode_pq
+    try:return decode_pq(text,hrp=profile.address_hrp)
+    except ValueError:pass
     hrp,data=_bech32_decode(text)
     accepted=(profile.address_hrp,'dora') if profile is SUMUWW else (profile.address_hrp,)
     if hrp not in accepted:raise AddressError('Address belongs to a different network')

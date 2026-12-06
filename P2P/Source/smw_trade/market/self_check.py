@@ -28,6 +28,12 @@ def run(root,directory,flavor='full'):
             assert 'contract' not in ui.vars
         assert set(a.vault.state()['addresses'])==set(COINS)=={'SMW','BTC'}
         report={'passed':True,'version':VERSION,'edition':flavor,'languages':len(ui.extra),'pairs':len(QUOTES),'assets':list(QUOTES),'native_window':True,'unfunded_posting_rejected':True,'funded_trade_test':False,'contract_deployment_required':False,'public_funds_used':False}
+        from .pq_settlement import check_offer
+        key=a.vault.key('SMW',True)
+        offer=a.vault.public('SMW',True)
+        digest=bytes(range(32))
+        assert check_offer(offer,key.sign_digest(digest).hex(),digest)==key.script
+        report['pq_smw_offer_verified']=True
         (directory/'report.json').write_text(json.dumps(report,indent=2))
         return report
     finally:

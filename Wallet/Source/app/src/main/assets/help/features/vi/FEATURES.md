@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Để khôi phục ví kháng lượng tử bằng cụm từ khôi phục, nhập [SUMUWW-PQ-1] ở dòng đầu tiên, rồi nhập 24 từ tiếng Anh theo đúng thứ tự ban đầu. Nếu chỉ nhập các từ, bạn sẽ khôi phục một địa chỉ khác ở định dạng cũ.
+
 Nút thường mở 10 kết nối đi. Phần lớn chuyển tiếp cả khối và giao dịch. Nút có thể dùng một kết nối dự phòng đã xác minh để chuyển tiếp khối và mở kết nối thứ 11 trong thời gian ngắn để tìm nút khác. Tổng giới hạn là 125 kết nối. Nút nhận tối đa 117 kết nối đến, hoặc 115 khi có 10 kết nối đi. Đã sửa lỗi khi mở ví trên Android. Ví có thể phát hiện thay đổi trong kết nối mạng của điện thoại.
 
 

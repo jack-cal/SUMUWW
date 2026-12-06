@@ -197,12 +197,12 @@ class MarketApplication:
                 'discovery':self.network_service.status.copy() if self.network_service else {'state':'disabled'}}
 
     def backup(self,destination):
-        with self.mutex,self.engine.lock,tempfile.TemporaryDirectory() as tmp:
+        with self.mutex,self.engine.lock,self.vault.mutex,tempfile.TemporaryDirectory() as tmp:
             database=Path(tmp)/'market.sqlite'
             with self.store.connect() as source,closing(sqlite3.connect(database)) as target:source.backup(target)
             payload={'database':base64.b64encode(database.read_bytes()).decode(),'identity':base64.b64encode((self.store.directory/'market-identity.key').read_bytes()).decode(),'config':self.config}
-            envelope={'format':'sumuww-market-recovery-v2','network':self.store.network,'wallet':base64.b64encode(self.vault.path.read_bytes()).decode(),'records':self.vault.seal('recovery-v2',payload)}
-            _write_new(destination,canonical(envelope));return {'encrypted_backup':True}
+            envelope={'format':'sumuww-market-recovery-v2','network':self.store.network,'wallet':base64.b64encode(self.vault.backup_bytes()).decode(),'records':self.vault.seal('recovery-v2',payload)}
+            _write_new(destination,canonical(envelope));self.vault.finish_backup();return {'encrypted_backup':True}
 
     def restore_backup(self,source,password):
         with self.mutex,self.engine.lock:

@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+For at gendanne en postkvantesikker tegnebog fra en gendannelsesfrase skal du skrive [SUMUWW-PQ-1] på første linje og derefter de 24 engelske ord i den oprindelige rækkefølge. Ordene alene gendanner en anden adresse i det gamle format.
+
 Noden åbner normalt 10 udgående forbindelser. De fleste videresender blokke og transaktioner. En afprøvet reserveforbindelse kan videresende blokke, og noden kan kortvarigt åbne en 11. forbindelse for at finde andre noder. Grænsen er 125 i alt. Der er plads til op til 117 indgående forbindelser, eller 115 ved 10 udgående. En fejl ved opstart af Android-tegnebogen er rettet. Tegnebogen registrerer ændringer i telefonens netværksforbindelse.
 
 

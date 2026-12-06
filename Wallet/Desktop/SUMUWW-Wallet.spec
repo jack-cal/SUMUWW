@@ -5,8 +5,9 @@ CORE = ROOT.parents[1] / 'PC/Source'
 import runpy
 runpy.run_path(str(CORE / 'packaging/check_dependencies.py'))['check'](CORE)
 datas = [(str(ROOT / 'docs'), 'docs'), (str(ROOT / 'locales'), 'locales'), (str(CORE / 'assets'), 'assets')]
-binaries = []
-hiddenimports = []
+binaries = [(str(CORE/'sumuww_pq/sumuww_pq.dll'),'sumuww_pq')]
+from PyInstaller.utils.hooks import collect_submodules
+hiddenimports = collect_submodules('sumuww_pq')
 for package in ('coincurve', 'cryptography', 'py_ecc', 'nacl', 'eth_utils', 'eth_typing', 'eth_hash', 'cytoolz'):
     data, binary, hidden = collect_all(package)
     datas += data

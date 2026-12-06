@@ -11,6 +11,7 @@ from test_wallet_flow import WalletFlow, runtime, keystore, Chain, decode_addres
 class AdditionalWalletChecks(WalletFlow):
     # Keep the original four checks in their own suite, not inherited duplicates.
     test_recovery_backup_and_background_lock = None
+    test_confirm_migration_and_reopen_same_selected_wallet = None
     test_real_signed_transfer_and_single_use_quote = None
     test_lock_invalidates_prepared_payment = None
     test_transfer_reaches_an_independent_peer = None

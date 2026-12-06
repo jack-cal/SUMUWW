@@ -1,16 +1,16 @@
-# SUMUWW component suite — 16 November 2026
+# SUMUWW component suite — 7 December 2026
 
 Update every validating full node and ordinary wallet before **block 9,600**. The connection-proof candidate certificate and renewal rules activate at that height.
 
 | Component | Version | Download | Source |
 |---|---|---|---|
-| Windows full node, wallet and miner | 0.57.61 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-PC-0.57.61.zip) | [Source](../PC/Source) |
-| Android full node, wallet and miner | 0.6.103 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Android-0.6.103.apk) | [Source](../Android/Source) |
-| Windows ordinary wallet | 1.0.15 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Wallet-PC-1.0.15-Windows.zip) | [Source](../Wallet/Desktop) |
-| Android ordinary wallet | 1.1.14 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261116/SUMUWW-Wallet-Android-1.1.14.apk) | [Source](../Wallet/Source) |
-| Local block explorer | 0.4.11 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/explorer-v0.4.11) | [Source](../Explorer/Source) |
-| P2P Full — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-full-v0.3.6) | [Source](../P2P/Source) |
-| P2P Light — SMW/BTC trading | 0.3.6 | [Release](https://github.com/jack-cal/SUMUWW/releases/tag/p2p-light-v0.3.6) | [Source](../P2P/Source) |
+| Windows full node, wallet and miner | 0.57.79 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-PC-0.57.79.zip) | [Source](../PC/Source) |
+| Android full node, wallet and miner | 0.7.13 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Android-0.7.13.apk) | [Source](../Android/Source) |
+| Windows ordinary wallet | 1.0.20 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Wallet-1.0.20.zip) | [Source](../Wallet/Desktop) |
+| Android ordinary wallet | 1.1.18 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Wallet-Android-1.1.18.apk) | [Source](../Wallet/Source) |
+| Local block explorer | 0.4.12 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Explorer-0.4.12.exe) | [Source](../Explorer/Source) |
+| P2P Full — SMW/BTC trading | 0.3.7 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-P2P-Full-0.3.7.zip) | [Source](../P2P/Source) |
+| P2P Light — SMW/BTC trading | 0.3.7 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-P2P-Light-0.3.7.zip) | [Source](../P2P/Source) |
 
 ## Installation and existing data
 

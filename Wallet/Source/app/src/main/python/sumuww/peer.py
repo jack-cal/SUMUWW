@@ -13,6 +13,7 @@ import errno
 import ipaddress
 import math
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -71,6 +72,7 @@ MAX_HINT_BLOCK_BYTES = 8 * 1024 * 1024
 HEADER_REFRESH_INTERVAL = 10
 KEEPALIVE_INTERVAL = 10
 VERIFIED_PEER_FRESHNESS = 25
+POLL_RECOVERY_INTERVAL = 1
 MAX_PENDING_TRANSACTIONS = 1000
 MAX_RECENT_INVENTORY = MAX_PENDING_TRANSACTIONS + MAX_INV
 TRANSACTION_RETRY_INTERVAL = 15
@@ -84,9 +86,8 @@ PEER_EGRESS_BURST = 8 * 1024 * 1024
 PEER_EGRESS_RATE = 8 * 1024 * 1024
 MAX_QUOTA_DELAY = 10
 PEER_EXPLORATION_INTERVAL = 300
-PUBLIC_CONNECTION_LIMIT = 125
-PUBLIC_OUTGOING_TARGET = 10
-PUBLIC_INCOMING_LIMIT = 117
+PUBLIC_CONNECTION_LIMIT = None
+PUBLIC_OUTGOING_TARGET = None
 INCOMING_PROBE_INTERVAL = .25
 INCOMING_SOURCE_PROBE_INTERVAL = 5
 INCOMING_ROTATION_INTERVAL = 60
@@ -157,8 +158,6 @@ class _Session:
     outgoing: tuple | None = None
     remote_ip: str | None = None
     ready: bool = False
-    block_relay_only: bool = False
-    exploration_probe: bool = False
     boundary_id: str | None = None
     boundary_policy: str | None = None
     boundary_hello_sent: bool = False
@@ -241,14 +240,7 @@ class PeerNode:
                  dht_enabled=None, dht_scope='public', dht_routers=None,
                  dht_resolver=None, dht_interval=300, dht_query_timeout=2,
                  dht_round_timeout=20, dht_clock=None, privacy=None, privacy_router_factory=None,
-                 outgoing_target=None, boundary_activation=None, network_provider=None, public_peer_policy=None):
-        self.network = get_network(network)
-        self.public_peer_policy = self.network.name == 'dora' if public_peer_policy is None else public_peer_policy
-        if self.public_peer_policy:
-            if max_peers is None:
-                max_peers = PUBLIC_CONNECTION_LIMIT
-            if outgoing_target is None and type(max_peers) is int:
-                outgoing_target = min(PUBLIC_OUTGOING_TARGET, max_peers)
+                 outgoing_target=None, boundary_activation=None, network_provider=None, pq_link_activation=None, pq_identity=None, pq_auto=True, pq_upgrade=None):
         self._privacy = Transport(privacy_settings() if privacy is None else privacy)
         if network_provider is not None and not callable(network_provider):
             raise ValueError('Network provider must be callable')
@@ -306,8 +298,7 @@ class PeerNode:
         for label, value, maximum in [('poll_interval', poll_interval, 5), ('timeout', timeout, 30)]:
             if type(value) not in (int, float) or not 0 < value <= maximum or not math.isfinite(value):
                 raise ValueError(f'{label} must be finite, positive and <= {maximum}')
-        if not isinstance(peers, (tuple, list)) or (not self.public_peer_policy and
-                max_peers is not None and len(peers) > max_peers):
+        if not isinstance(peers, (tuple, list)) or max_peers is not None and len(peers) > max_peers:
             raise ValueError('Configured peers must fit max_peers')
         configured = []
         for endpoint in peers:
@@ -335,6 +326,7 @@ class PeerNode:
         self._next_incoming_probe = 0
         self._next_incoming_rotation = 0
         self._incoming_probe_sources = {}
+        self.network = get_network(network)
         self.genesis = self.network.genesis.block_hash()
         if dht_enabled is not None and type(dht_enabled) is not bool:
             raise ValueError('DHT flag must be a bool or default None')
@@ -372,7 +364,14 @@ class PeerNode:
             validator=self._discovery_endpoint)
         if advertised_endpoint is not None:
             self.advertised_endpoint = self._addresses.validate(advertised_endpoint)
-        self.chain = Chain(self.database, clock=clock, network=self.network,boundary_activation=boundary_activation)
+        self.pq_identity = pq_identity
+        self.pq_auto = pq_auto
+        if pq_upgrade is not None and (pq_link_activation is not None or pq_identity is not None):
+            raise ValueError('Wallet upgrade cannot change peer identity or connection proofs')
+        if pq_link_activation is not None and pq_identity is None:
+            raise ValueError('Protected PQ identity required before starting the node')
+        self.chain = Chain(self.database, clock=clock, network=self.network, boundary_activation=boundary_activation,
+                           pq_link_activation=pq_link_activation, pq_upgrade=pq_upgrade)
         self.boundary_runtime = None
         self.nonce = secrets.randbits(64)
         self._configured = {target: asyncio.Event() for target in configured}
@@ -382,7 +381,6 @@ class PeerNode:
         self._v2_targets = set()
         self._v3_targets = set()
         self._sessions = {}
-        self._opening_connections = 0
         self._tasks = set()
         self._server = None
         self._server6 = None
@@ -417,6 +415,11 @@ class PeerNode:
             'quota_wait_seconds', 'quota_rejections', 'transaction_hint_drops',
         )}
         self._last_error = None
+        self._last_internal_error = None
+        self._last_internal_log_at = -math.inf
+        self._poll_last_success = None
+        self._poll_failures = 0
+        self._poll_recoveries = 0
         self._recent_peer_attempts = deque(maxlen=16)
         self._connected_peer_events = deque(maxlen=16)
         self._short_session_grace = {}
@@ -475,8 +478,21 @@ class PeerNode:
         if not task.cancelled():
             error = task.exception()
             if error is not None:
-                self._stats['internal_errors'] += 1
-                self._last_error = f'{type(error).__name__}: {error}'
+                self._record_internal_error(task.get_name(), error)
+
+    def _record_internal_error(self, task, error):
+        """Retain the cause when later failed discovery attempts update last_error."""
+        message = f'{type(error).__name__}: {error}'[:512]
+        previous = self._last_internal_error
+        self._stats['internal_errors'] += 1
+        self._last_error = message
+        self._last_internal_error = {'task': task, 'error': message, 'time': time.time()}
+        now = self._peer_clock()
+        if (previous is None or previous['task'] != task or previous['error'] != message
+                or now - self._last_internal_log_at >= 60):
+            self._last_internal_log_at = now
+            logging.getLogger(__name__).error('Peer background failure in %s', task,
+                exc_info=(type(error), error, error.__traceback__))
 
     async def start(self):
         async with self._start_lock:
@@ -493,7 +509,10 @@ class PeerNode:
         self._running = True
         try:
             if self.chain.boundary.activation is not None:
-                from .boundary_runtime import BoundaryRuntime
+                if self.pq_identity is None:
+                    from .boundary_runtime import BoundaryRuntime
+                else:
+                    from sumuww_pq.peer_runtime import PQPeerRuntime as BoundaryRuntime
                 self.boundary_runtime=BoundaryRuntime(self)
             async with self._listener_lock:
                 try:
@@ -617,6 +636,11 @@ class PeerNode:
                 await asyncio.wait_for(server6.wait_closed(), timeout=min(self.timeout, 1))
             except (OSError, TimeoutError):
                 pass
+        if self.pq_identity is not None:
+            for session in self._sessions.values():
+                channel = getattr(session, 'pq_channel', None)
+                if channel is not None:
+                    channel.close()
         self._sessions.clear()
         self._incoming_probe = None
         self._incoming_probe_sources.clear()
@@ -753,7 +777,7 @@ class PeerNode:
             raise RuntimeError('Node is stopped')
         target = _endpoint(host, port, allow_lan=self.allow_lan, allow_internet=self.allow_internet)
         if target not in self._configured:
-            if not self.public_peer_policy and self.max_peers is not None and len(self._configured) >= self.max_peers:
+            if self.max_peers is not None and len(self._configured) >= self.max_peers:
                 raise ValueError('Configured outgoing peer limit reached')
             self._configured[target] = asyncio.Event()
             # Only an explicitly requested connection budget reserves slots.
@@ -777,13 +801,6 @@ class PeerNode:
 
     def _incoming_capacity(self):
         if self.max_peers is None:return None
-        if self.public_peer_policy:
-            # Keep room to dial even when incoming connections arrive first.
-            reserve = min(self._outgoing_target, PUBLIC_CONNECTION_LIMIT - PUBLIC_INCOMING_LIMIT,
-                          self.max_peers - 1)
-            outgoing = self._opening_connections + sum(
-                session.outgoing is not None for session in self._sessions.values())
-            return self.max_peers - max(reserve, outgoing)
         if not (self.allow_internet or self.allow_lan):
             return self.max_peers
         # A one-session limit cannot reserve both directions; keep its listener
@@ -826,8 +843,6 @@ class PeerNode:
                      and self._recent_verified_session(session, now))
 
     def _can_probe_incoming(self, remote_ip):
-        if self.public_peer_policy:
-            return False
         # Full listeners must still let a newcomer negotiate and learn peers.
         # Share the one extra exploration slot; never displace an anchor for
         # an unvalidated socket, and never open an unbounded handshake queue.
@@ -937,25 +952,10 @@ class PeerNode:
         if self.max_peers is None:return self.healthy_peer_target
         # Incoming anchors stay connected, but must not consume the reserved
         # opportunity to verify a durable outbound backup address.
-        occupied = sum(session.outgoing is None
-                       and session is not self._incoming_probe
+        incoming = sum(session.outgoing is None and session is not self._incoming_probe
                        and not session.writer.is_closing()
                        for session in self._sessions.values())
-        return min(self.healthy_peer_target, max(0, self.max_peers - occupied))
-
-    def _counts_toward_discovery(self, session):
-        return session.outgoing is not None and not session.exploration_probe
-
-    def _use_block_backup(self, target):
-        # A previously synchronized contact can back up block propagation if
-        # verified transaction routes will still outnumber block-only routes.
-        if not self._addresses.was_verified(target):
-            return False
-        full = sum(s.outgoing is not None and not s.block_relay_only
-                   for s in self._healthy_sessions())
-        blocks = sum(s.outgoing is not None and s.block_relay_only
-                     for s in self._sessions.values())
-        return full > blocks + 1
+        return min(self.healthy_peer_target, max(0, self.max_peers - incoming))
 
     def _discovery_settled(self):
         # Unlimited discovery keeps looking for new live contacts; it never
@@ -965,7 +965,7 @@ class PeerNode:
         # Different IPs/ports can lead to the same live node. Count identities
         # for backup coverage, while preserving every established transport.
         identities = {session.nonce for session in healthy}
-        outgoing_identities = {session.nonce for session in healthy if self._counts_toward_discovery(session)}
+        outgoing_identities = {session.nonce for session in healthy if session.outgoing is not None}
         return (self._running and len(identities) >= self.healthy_peer_target
                 and len(outgoing_identities)
                 >= self._discovery_outgoing_target())
@@ -989,8 +989,6 @@ class PeerNode:
         state = dict(self._last_chain_info if self._closed else
                      self.chain.info() if include_state else self.chain.summary())
         state.update(self.synchronization_info())
-        connected = self._unique_peer_sessions(session for session in self._sessions.values()
-                                               if session.ready and not session.writer.is_closing())
         self._expire_invalid_peers(self._enforcement_clock())
         state.update({
             'running': self._running,
@@ -1016,12 +1014,11 @@ class PeerNode:
                 'port_fallback': self._port_fallback,
                 'refresh_error': self._self_refresh_error,
             },
-            'peers': len(connected),
-            'outbound_peers': sum(s.outgoing is not None for s in connected),
-            'inbound_peers': sum(s.outgoing is None for s in connected),
-            'outbound_target': self._outgoing_target,
+            'peers': len(self._unique_peer_sessions(session for session in self._sessions.values()
+                        if session.ready and not session.writer.is_closing())),
             'peer_connections': [self._connection_status(session) for session in
-                                 connected],
+                                 self._unique_peer_sessions(session for session in self._sessions.values()
+                                     if session.ready and not session.writer.is_closing())],
             'active_connections': sum(session.ready and not session.writer.is_closing()
                                       for session in self._sessions.values()),
             'sessions': len(self._sessions),
@@ -1056,8 +1053,7 @@ class PeerNode:
             'incoming_admission': {
                 'probe_active': self._incoming_probe is not None,
                 'steady_connection_limit': self.max_peers,
-                'transient_connection_limit': (None if self.max_peers is None else
-                                               self.max_peers + int(not self.public_peer_policy)),
+                'transient_connection_limit': None if self.max_peers is None else self.max_peers + 1,
                 'minimum_probe_interval_seconds': INCOMING_PROBE_INTERVAL,
                 'minimum_source_probe_interval_seconds': INCOMING_SOURCE_PROBE_INTERVAL,
                 'minimum_replacement_interval_seconds': INCOMING_ROTATION_INTERVAL,
@@ -1085,6 +1081,10 @@ class PeerNode:
                             'public_outgoing_handshake_seconds': max(self.timeout, INTERNET_REPLY_TIMEOUT),
                             'transaction_hints': MAX_PENDING_TRANSACTIONS},
             'last_peer_error': self._last_error,
+            'last_internal_error': self._last_internal_error,
+            'polling': {'last_success_age': (None if self._poll_last_success is None else
+                                            max(0, self._peer_clock() - self._poll_last_success)),
+                        'failures': self._poll_failures, 'recoveries': self._poll_recoveries},
             'recent_peer_attempts': [dict(row) for row in self._recent_peer_attempts],
             'recent_connected_peer_events': [dict(row) for row in self._connected_peer_events],
             'peer_enforcement': {
@@ -1119,8 +1119,6 @@ class PeerNode:
         return {'host': host, 'port': port, 'transport': transport,
                 'peer_id': f'{session.nonce:016x}' if session.nonce is not None else None,
                 'direction': 'outgoing' if target is not None else 'incoming',
-                'relay_mode': ('probe' if session.exploration_probe else
-                               'block' if session.block_relay_only else 'full'),
                 'synchronized': session.synchronized,
                 'sync_state': 'ready' if session.synchronized else 'syncing',
                 'protocol': session.protocol,
@@ -1208,37 +1206,23 @@ class PeerNode:
                 self._stats['duplicate_connection_rejections'] += 1
                 writer.close()
                 return None
-        incoming_full = (self.max_peers is not None and (self.public_peer_policy or self.allow_internet or self.allow_lan) and outgoing is None
+        incoming_full = (self.max_peers is not None and (self.allow_internet or self.allow_lan) and outgoing is None
                          and sum(session.outgoing is None for session in self._sessions.values())
                          >= self._incoming_capacity())
         # One locally initiated probe may temporarily use an extra slot. No
         # inbound peer or ordinary dial can claim this reservation.
-        limit = None if self.max_peers is None else self.max_peers + int(not self.public_peer_policy and outgoing is not None and
+        limit = None if self.max_peers is None else self.max_peers + int(outgoing is not None and
                                     (outgoing == self._exploration_target
                                      or self._incoming_probe is not None))
         probing_incoming = (self._running and outgoing is None
                             and limit is not None and (len(self._sessions) >= limit or incoming_full)
                             and self._can_probe_incoming(remote_ip))
-        occupied = len(self._sessions)
-        if self.public_peer_policy and outgoing is None:
-            occupied += self._opening_connections
-        if not self._running or ((limit is not None and occupied >= limit or incoming_full)
+        if not self._running or ((limit is not None and len(self._sessions) >= limit or incoming_full)
                                  and not probing_incoming):
             self._stats['peer_limit_rejections'] += 1
             writer.close()
             return None
         session = _Session(reader, writer, outgoing)
-        if self.public_peer_policy and outgoing is not None:
-            session.exploration_probe = outgoing == self._exploration_target
-            regular_count = sum(self._counts_toward_discovery(s) and not s.writer.is_closing()
-                                for s in self._sessions.values())
-            manual = outgoing in self._configured
-            if not manual and not session.exploration_probe and regular_count >= self._outgoing_target:
-                self._stats['peer_limit_rejections'] += 1
-                writer.close()
-                return None
-            session.block_relay_only = session.exploration_probe or (
-                not manual and self._use_block_backup(outgoing))
         session.diagnostic_started_at = self._peer_clock()
         session.remote_ip = remote_ip
         self._sessions[id(writer)] = session
@@ -1345,19 +1329,6 @@ class PeerNode:
                      if (session.outgoing == target or target in session.outgoing_aliases)
                      and not session.writer.is_closing()), None)
 
-    async def _dial_session(self, target):
-        if self.public_peer_policy and len(self._sessions) + self._opening_connections >= self.max_peers:
-            return None
-        self._opening_connections += 1
-        try:
-            reader, writer = await asyncio.wait_for(self._open_target(target), timeout=self._dial_timeout)
-            session = self._reserve(reader, writer, target)
-            if session is None:
-                await self._close_writer(writer)
-            return session
-        finally:
-            self._opening_connections -= 1
-
     async def _outgoing(self, target):
         delay = min(self.poll_interval, .25)
         while self._running:
@@ -1374,8 +1345,14 @@ class PeerNode:
             if self.max_peers is None or len(self._sessions) < self.max_peers + int(self._incoming_probe is not None):
                 self._stats['reconnect_attempts'] += 1
                 try:
-                    session = await self._dial_session(target)
-                    if session is not None:
+                    reader, writer = await asyncio.wait_for(
+                        self._open_target(target),
+                        timeout=self._dial_timeout,
+                    )
+                    session = self._reserve(reader, writer, target)
+                    if session is None:
+                        await self._close_writer(writer)
+                    else:
                         await self._run_session(session)
                         if session.version_rejected and target not in self._legacy_targets:
                             self._remember_legacy(target)
@@ -1608,7 +1585,7 @@ class PeerNode:
             healthy = self._healthy_sessions()
             healthy_targets = {session.outgoing for session in healthy if session.outgoing is not None}
             pending = sum(target not in healthy_targets for target in self._discovery_workers)
-            healthy_identities = {session.nonce for session in healthy if self._counts_toward_discovery(session)}
+            healthy_identities = {session.nonce for session in healthy if session.outgoing is not None}
             goal=self._discovery_outgoing_target()
             missing = None if goal is None else goal - len(healthy_identities) - pending
             # Established learned workers already have a reserved session.
@@ -1650,10 +1627,6 @@ class PeerNode:
             candidate = self._outgoing_session(target)
             healthy = self._healthy_sessions()
             if candidate is not None and candidate in healthy:
-                if self.public_peer_policy:
-                    candidate.writer.close()
-                    self._exploration_target = None
-                    return
                 victims = self._exploration_victims()
                 if len(self._sessions) > self.max_peers and victims:
                     # A fully validated replacement already exists. Closing
@@ -1672,9 +1645,7 @@ class PeerNode:
         if now < self._next_exploration:
             return
         self._next_exploration = now + PEER_EXPLORATION_INTERVAL
-        budget_ready = (self._discovery_settled() and len(self._sessions) < self.max_peers
-                        if self.public_peer_policy else len(self._sessions) == self.max_peers)
-        if (not budget_ready or not self._exploration_victims()
+        if (len(self._sessions) != self.max_peers or not self._exploration_victims()
                 or any(not task.done() and self._outgoing_session(peer) is None
                        for peer, task in self._discovery_workers.items())):
             return
@@ -1692,8 +1663,10 @@ class PeerNode:
         transport_failed = False
         try:
             self._stats['reconnect_attempts'] += 1
-            session = await self._dial_session(target)
+            reader, writer = await asyncio.wait_for(self._open_target(target), timeout=self._dial_timeout)
+            session = self._reserve(reader, writer, target)
             if session is None:
+                await self._close_writer(writer)
                 return
             await self._run_session(session)
             if session.version_rejected and target not in self._legacy_targets:
@@ -1768,7 +1741,7 @@ class PeerNode:
         self._short_session_grace[session.outgoing] = now
 
     async def _request_addresses(self, session, now=None):
-        if session.block_relay_only or not self.discover_peers or session.protocol < DISCOVERY_PROTOCOL_VERSION:
+        if not self.discover_peers or session.protocol < DISCOVERY_PROTOCOL_VERSION:
             return
         if session.outgoing in self._short_session_grace and not session.address_response_count:
             session.initial_discovery_deferred = True
@@ -2273,6 +2246,20 @@ class PeerNode:
             return
         await self._request_headers(session)
 
+    async def _verify_block_setup(self, block):
+        parent=self.chain._row(block.header.previous_hash)
+        legacy = getattr(self.chain.boundary, 'legacy', self.chain.boundary)
+        if legacy is None or not legacy.enabled(parent[2]+1):return
+        from .link_crypto import block_beacon
+        from .link_beacon import verify_setup
+        try:
+            if not check_pow(block.block_hash(),block.header.bits,self.chain.network.pow_limit):
+                raise InvalidBlock('Insufficient proof of work')
+            setup=block_beacon(block)
+            if setup is not None:await asyncio.to_thread(verify_setup,setup)
+        except Exception as error:
+            raise InvalidBlock(str(error)) from error
+
     async def _received_block(self, session, payload):
         if not session.headers and session.hint_requested is None:
             raise ProtocolError('Unsolicited block')
@@ -2288,6 +2275,7 @@ class PeerNode:
         if hint:
             await self._received_hint_block(session, block, len(payload))
             return
+        await self._verify_block_setup(block)
         known = self.chain.has_block(block.block_hash())
         previous_tip = self.chain.tip_hash
         envelope=self.boundary_runtime.proofs.get(block.block_hash()) if self.boundary_runtime is not None else None
@@ -2333,6 +2321,7 @@ class PeerNode:
             for candidate, (pending, pending_size) in tuple(session.hint_blocks.items()):
                 if not self.chain.has_block(pending.header.previous_hash):
                     continue
+                await self._verify_block_setup(pending)
                 known = self.chain.has_block(candidate)
                 envelope=self.boundary_runtime.proofs.get(candidate) if self.boundary_runtime is not None else None
                 self.chain.accept_block(pending,boundary_envelope=envelope)
@@ -2363,7 +2352,7 @@ class PeerNode:
                     if len(session.unknown_blocks) > MAX_INV:
                         raise ProtocolError('Too many unresolved block inventory hints')
                     need_headers = True
-            elif (not session.block_relay_only and not self.chain.has_mempool_transaction(item.digest)
+            elif (not self.chain.has_mempool_transaction(item.digest)
                     and item.digest not in session.tx_requests):
                 self._queue_transaction(session, item.digest, now)
         if need_headers:
@@ -2420,12 +2409,17 @@ class PeerNode:
             if item.kind == INV_BLOCK and self.chain.has_block(item.digest):
                 block=self.chain.get_block(item.digest)
                 envelope=self.chain.boundary.proof(item.digest)
+                legacy = getattr(self.boundary_runtime, 'legacy', None)
+                if legacy is not None:
+                    from .link_crypto import POLICY as LEGACY_POLICY
+                    if session.boundary_policy == LEGACY_POLICY:
+                        envelope = legacy.state.proof(item.digest)
                 if envelope is not None and session.protocol>=BOUNDARY_PROTOCOL_VERSION:
                     from .boundary_runtime import encode_block
                     await self._send(session,'bblock',encode_block(block,envelope))
                 else:
                     await self._send(session, 'block', block.serialize())
-            elif item.kind == INV_TRANSACTION and not session.block_relay_only:
+            elif item.kind == INV_TRANSACTION:
                 transaction = self.chain.get_mempool_transaction(item.digest)
                 if transaction is not None:
                     await self._send(session, 'tx', transaction.serialize())
@@ -2530,8 +2524,7 @@ class PeerNode:
         elif command == 'block':
             await self._received_block(session, payload)
         elif command == 'tx':
-            if not session.block_relay_only:
-                await self._received_transaction(session, payload)
+            await self._received_transaction(session, payload)
         elif command == 'notfound':
             for item in _decode_payload(decode_inventory, payload):
                 if item.kind == INV_TRANSACTION:
@@ -2549,8 +2542,6 @@ class PeerNode:
         elif command == 'pong':
             _decode_payload(decode_ping, payload)
         elif command in ('getaddr', 'addr'):
-            if session.block_relay_only:
-                return
             if session.protocol < DISCOVERY_PROTOCOL_VERSION:
                 raise ProtocolError('Peer address exchange was not negotiated')
             if command == 'getaddr':
@@ -2561,32 +2552,65 @@ class PeerNode:
             raise ProtocolError(f'Unexpected command after handshake: {command}')
 
     async def _poll(self):
+        recovering = False
         while self._running:
-            if self._trace_file and self._peer_clock()>=self._trace_next:
-                self._trace_next=self._peer_clock()+10
-                self._trace_event('snapshot',state=self.info(include_state=False),sessions=[{
-                    'nonce':s.nonce,'remote':s.remote_ip,'outgoing':s.outgoing,'ready':s.ready,
-                    'synchronized':s.synchronized,'verified_once':s.verified_once,
-                    'last_verified_age':self._peer_clock()-s.last_verified_at,
-                    'protocol':s.protocol,'boundary_policy':s.boundary_policy,
-                } for s in self._sessions.values() if not s.writer.is_closing()])
-            if self.boundary_runtime is not None:await self.boundary_runtime.refresh()
-            self._retire_duplicate_transports()
-            self._maintain_incoming_probe()
-            if (self.auto_address or (self.allow_lan and self.discover_peers)) and self._self_clock() >= self._self_next_refresh:
-                if self._self_refresh_task is None or self._self_refresh_task.done():
-                    self._self_refresh_task = self._spawn(self._refresh_own_addresses(), 'self-address')
-            with self.chain.read_snapshot():
-                tip = self.chain.tip_hash
-                # Read IDs without repeatedly deserializing an unchanged pool.
-                pool = tuple(row[0] for row in self.chain.connection.execute(
-                    'SELECT txid FROM mempool ORDER BY id LIMIT 1000'))
-            now = asyncio.get_running_loop().time()
-            # A peer's drain/send-lock deadline must not postpone another peer's
-            # inventory or requests.
-            await asyncio.gather(*(self._poll_session(session, tip, pool, now)
-                                   for session in tuple(self._sessions.values()) if session.ready))
+            try:
+                await self._poll_cycle()
+            except asyncio.CancelledError:
+                raise
+            except Exception as error:
+                self._poll_failures += 1
+                self._record_internal_error('poll', error)
+                recovering = True
+                # Do not manufacture fresh validation while retrying. Existing
+                # anchors expire normally, so mining still fails closed.
+                await asyncio.sleep(max(POLL_RECOVERY_INTERVAL, self.poll_interval))
+                continue
+            self._poll_last_success = self._peer_clock()
+            if recovering:
+                self._poll_recoveries += 1
+                recovering = False
             await asyncio.sleep(self.poll_interval)
+
+    async def _poll_cycle(self):
+        if self._trace_file and self._peer_clock()>=self._trace_next:
+            self._trace_next=self._peer_clock()+10
+            self._trace_event('snapshot',state=self.info(include_state=False),sessions=[{
+                'nonce':s.nonce,'remote':s.remote_ip,'outgoing':s.outgoing,'ready':s.ready,
+                'synchronized':s.synchronized,'verified_once':s.verified_once,
+                'last_verified_age':self._peer_clock()-s.last_verified_at,
+                'protocol':s.protocol,'boundary_policy':s.boundary_policy,
+            } for s in self._sessions.values() if not s.writer.is_closing()])
+        if self.boundary_runtime is not None:await self.boundary_runtime.refresh()
+        self._retire_duplicate_transports()
+        self._maintain_incoming_probe()
+        if (self.auto_address or (self.allow_lan and self.discover_peers)) and self._self_clock() >= self._self_next_refresh:
+            if self._self_refresh_task is None or self._self_refresh_task.done():
+                self._self_refresh_task = self._spawn(self._refresh_own_addresses(), 'self-address')
+        with self.chain.read_snapshot():
+            tip = self.chain.tip_hash
+            # Read IDs without repeatedly deserializing an unchanged pool.
+            pool = tuple(row[0] for row in self.chain.connection.execute(
+                'SELECT txid FROM mempool ORDER BY id LIMIT 1000'))
+        now = asyncio.get_running_loop().time()
+        # A peer's drain/send-lock deadline must not postpone another peer's
+        # inventory or requests.
+        await asyncio.gather(*(self._poll_peer(session, tip, pool, now)
+                               for session in tuple(self._sessions.values()) if session.ready))
+
+    async def _poll_peer(self, session, tip, pool, now):
+        try:
+            await self._poll_session(session, tip, pool, now)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            # A broken peer must not terminate refreshes for every other peer.
+            self._poll_failures += 1
+            self._record_internal_error('poll-peer', error)
+            session.synchronized = False
+            session.live_update_pending = False
+            session.local_close_reason = 'poll_internal_error: ' + type(error).__name__
+            await self._close_writer(session.writer)
 
     async def _poll_session(self, session, tip, pool, now):
         if session.writer.is_closing() is True:
@@ -2616,8 +2640,8 @@ class PeerNode:
             if session.last_announced_tip != tip:
                 await self._send(session, 'inv', encode_inventory((Inventory(INV_BLOCK, tip),)))
                 session.last_announced_tip = tip
-            current_pool = frozenset() if session.block_relay_only else frozenset(pool)
-            if not session.block_relay_only and current_pool != session.last_announced_pool:
+            current_pool = frozenset(pool)
+            if current_pool != session.last_announced_pool:
                 additions = tuple(digest for digest in pool if digest not in session.last_announced_pool)
                 for offset in range(0, len(additions), MAX_INV):
                     inventory = tuple(Inventory(INV_TRANSACTION, digest) for digest in additions[offset:offset + MAX_INV])

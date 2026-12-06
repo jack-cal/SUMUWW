@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+To restore a post-quantum seed wallet, enter [SUMUWW-PQ-1] on the first line and then the 24 English words in their original order. The words alone restore a different, legacy address.
+
 The node normally opens 10 outbound connections, mostly to relay blocks and transactions. It can use a verified backup for blocks and briefly open an 11th connection to discover peers. The overall limit is 125. Up to 117 inbound connections are possible, or 115 with 10 outbound connections. The Android wallet now opens correctly and can detect changes to the phone’s network connection.
 
 

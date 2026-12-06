@@ -41,6 +41,20 @@ class LinkRuntime:
             try:return method(identity,*args)
             finally:identity.close()
         return await asyncio.to_thread(run)
+    async def add_proof(self,proof):
+        # Freeze the received public data before yielding. Only the pure BLS
+        # calculation runs on a worker; SQLite and final proof acceptance stay
+        # on the owning actor. The normal validator rechecks the entire proof
+        # using the same content-keyed verification cache, never a trusted flag.
+        body = canonical(proof)
+        if self.state._has_stored_proof(body):
+            return False
+        proof = json.loads(body)
+        setup,expected_slot,signature=self.state.proof_beacon_context(proof)
+        setup=json.loads(canonical(setup))
+        await asyncio.to_thread(beacon.verify_beacon,setup,expected_slot,signature)
+        if self.closed:raise asyncio.CancelledError()
+        return self.state.add_proof(proof)
     def sessions(self):
         return [s for s in self.node._sessions.values() if s.ready and s.boundary_id and s.boundary_policy==POLICY and not s.writer.is_closing()]
     def info(self):
@@ -127,8 +141,6 @@ class LinkRuntime:
         session.boundary_hello_sent=True
         p={'domain':'sumuww-link-hello-v1','network':self.network,'nodeId':self.keys.node_id,
            'ownNonce':str(self.node.nonce),'peerNonce':str(session.nonce),'blockPolicy':POLICY,'contact':self.contact}
-        if getattr(session, 'block_relay_only', False):
-            p['relay'] = 'blocks'
         await self.node._send(session,'bhello',canonical(self.keys.signed(p)))
     async def broadcast(self,frame,exclude=None):
         data=canonical(frame)
@@ -178,10 +190,6 @@ class LinkRuntime:
             if p.get('blockPolicy')!=POLICY:raise BoundaryPolicyMismatch('Previous signing policy; native transport only')
             require(p['domain']=='sumuww-link-hello-v1' and p['network']==self.network and p['ownNonce']==str(session.nonce) and p['peerNonce']==str(self.node.nonce),'Link handshake binding')
             require(p['contact']['payload']['nodeId']==p['nodeId'],'Contact handshake identity')
-            if session.outgoing is None and p.get('relay') == 'blocks':
-                session.block_relay_only = True
-                session.pending_transactions.clear()
-                session.tx_requests.clear()
             self.add_contact(p['contact']);session.boundary_id=p['nodeId'];session.boundary_policy=POLICY
             await self.hello(session);self.spawn(self.sync(session));self.spawn(self.publish('contact',p['contact']));return
         require(session.boundary_id and session.boundary_policy==POLICY,'Link handshake required')
@@ -347,6 +355,7 @@ class LinkRuntime:
                 else:require(not self.state.selection_required(ar[2]),'Active candidate certificate is required')
                 require(proof_selected(random) and m==message(self.network,ar[0].hex(),br[0].hex(),ar[2],ar[1].hex(),m['signers'],m['beacon'],selection_id),'Unselected or mismatched signature request')
                 lock=selection.witness_lock(m) if certificate is not None else expected
+                self.state.check_signing_target(br[0])
                 signature=bytes.fromhex(self.keys.sign_once(lock,m));value={'left':signature[:32].hex(),'right':signature[32:].hex()}
             elif method=='attach':
                 m=body['message'];a=self.node.chain.get_block(bytes.fromhex(m['source']));b=self.node.chain.get_block(bytes.fromhex(m['target']))
@@ -361,11 +370,12 @@ class LinkRuntime:
                 if 'selection' in body:
                     require(self.state.selection_required(self.node.chain._row(self.node.chain.tip_hash)[2]),'Certified selection upgrade is not activated')
                     ar=self.node.chain._row(a.block_hash());found=self.state.anchor(self.node.chain._path(ar[1]))
-                    random=beacon.verify_beacon(found[1],slot(self.network,ar[2],ar[1].hex()),m['beacon'])
+                    random=await asyncio.to_thread(beacon.verify_beacon,found[1],slot(self.network,ar[2],ar[1].hex()),m['beacon'])
                     require(selection.verify_certificate(self.state,body['selection'],random,fresh=True)==m['signers'],'Wrong attachment candidate selection')
                     ctx=body['selection']['proposal']['context']
                     require(ctx['source']==m['source'] and ctx['target']==m['target'] and m.get('selection')==digest(body['selection']),'Attachment selection binding')
                 else:require(not self.state.selection_required(m['height']),'Active candidate certificate is required')
+                self.state.check_signing_target(b.block_hash())
                 value=self.keys.sign({'domain':'sumuww-target-attachment-v1','source_attachment':digest(source_body),'source_receipt':body['source_receipt']})
             else:raise ValueError('Unknown link request method')
             reply={'request':key,'ok':True,'value':value}
@@ -408,7 +418,7 @@ class LinkRuntime:
                 require(len(candidates)>=3,'Fewer than three discovered participants replied; mining continues')
                 saved['candidates']=candidates;persist('beacon')
                 s=slot(self.network,ar[2],ar[1].hex());signature=await self.obtain_beacon(a.hex(),setup,s)
-                random=beacon.verify_beacon(setup,s,signature)
+                random=await asyncio.to_thread(beacon.verify_beacon,setup,s,signature)
                 if not proof_selected(random):
                     saved['done']=True;persist('not_selected');self.metrics['skipped']+=1;return
                 signers=sample(random,candidates)
@@ -428,7 +438,7 @@ class LinkRuntime:
                         saved.update(values);persist(phase)
                     certificate=await self.candidate_certificate(a,b,progress)
                     signature=saved['message']['beacon']
-                    random=beacon.verify_beacon(setup,slot(self.network,ar[2],ar[1].hex()),signature)
+                    random=await asyncio.to_thread(beacon.verify_beacon,setup,slot(self.network,ar[2],ar[1].hex()),signature)
                     signers=selection.verify_certificate(self.state,certificate,random,fresh=True)
                     old=saved['message']
                     self.keys.put('job-round:'+a.hex()+':'+digest(old),
@@ -473,12 +483,13 @@ class LinkRuntime:
             proof={'message':m,'left':compress(b''.join(bytes.fromhex(p['left']) for p in ordered)),
                    'right':compress(b''.join(bytes.fromhex(p['right']) for p in ordered))}
             source_body={'domain':'sumuww-source-attachment-v1',**proof}
+            self.state.check_signing_target(b)
             proof['source_receipt']=self.keys.sign(source_body)
             if 'selection' in m:proof['selection']=saved['selection']
             persist('target_receipt')
             proof['target_receipt']=await self.request(producer(self.node.chain.get_block(b)),'attach',proof)
             persist('verification')
-            self.state.add_proof(proof);saved['done']=True;saved['last_error']=None;saved['failures']=0;persist('complete')
+            await self.add_proof(proof);saved['done']=True;saved['last_error']=None;saved['failures']=0;persist('complete')
             self.metrics['completed']+=1;await self.publish('proof',proof)
         except Exception as error:
             saved['last_error']=str(error) or type(error).__name__;saved['failures']=saved.get('failures',0)+1;persist()
@@ -500,7 +511,9 @@ class LinkRuntime:
                 encoded=await self.request(self.providers[key],'block',{'hash':target.hex()})
                 block=Block.deserialize(bytes.fromhex(encoded));require(block.block_hash()==target,'Proof history hash mismatch')
                 pending.append(block);target=block.header.previous_hash
-            for block in reversed(pending):self.node.chain.accept_block(block)
+            for block in reversed(pending):
+                await self.node._verify_block_setup(block)
+                self.node.chain.accept_block(block)
         finally:self.support_tasks.pop(key,None)
     async def background(self):
         self.parts.expire(max(60,self.node.timeout))
@@ -517,7 +530,7 @@ class LinkRuntime:
                     if key in self.providers and key not in self.support_tasks and self.node.chain._row(self.node.chain.tip_hash)[2]>=m['height']-1:
                         self.support_tasks[key]=self.spawn(self.fetch_support(key,proof))
                     continue
-                changed=self.state.add_proof(proof);self.deferred.pop(key,None)
+                changed=await self.add_proof(proof);self.deferred.pop(key,None)
                 # A peer can finish its handshake while this node is still
                 # downloading a proof's side branch. Its initial inventory
                 # then lacks that proof. Announce newly validated attachments
@@ -527,9 +540,11 @@ class LinkRuntime:
                 self.metrics['rejected']+=1;self.last_error=str(error);self.deferred.pop(key,None)
         path=self.node.chain._path(self.node.chain.tip_hash);root=self.state.root(path)
         if root is None:return
-        self.recovery.schedule(path)
+        end_height=getattr(self.state,'end_height',None)
+        if end_height is None or len(path)<end_height:
+            self.recovery.schedule(path)
         # Discovery continues regardless of activation, setup and job progress.
-        rows=self.node.chain.connection.execute('SELECT hash FROM blocks WHERE height>=? ORDER BY height',(self.state.activation,)).fetchall()
+        rows=self.node.chain.connection.execute('SELECT hash FROM blocks WHERE height>=? AND (? IS NULL OR height<?) ORDER BY height',(self.state.activation,end_height,end_height)).fetchall()
         for (a,) in rows:
             # Let TCP readers, keepalives and mining control run between jobs.
             await asyncio.sleep(0)
@@ -544,6 +559,7 @@ class LinkRuntime:
             if not children:continue
             # Persist the exact A/B target. A late reply never moves to a later block.
             b=bytes.fromhex(saved['target']) if saved else children[0][0]
+            if end_height is not None and self.node.chain._row(b)[2]>=end_height:continue
             self.jobs[a]=self.spawn(self.link(a,b))
     def pending_candidate(self):return None
     async def close(self):

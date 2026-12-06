@@ -115,8 +115,12 @@ class Exchange:
 
     def address(self, address):
         script = decode_address(address, network=self.network)
-        require(len(script) == 22 and script[:2] == b"\x00\x14", "Only native P2WPKH addresses are supported")
+        require(self.supported_script(script), "Unsupported withdrawal address")
         return encode_address(script, network=self.network), script.hex()
+
+    def supported_script(self, script):
+        return ((len(script) == 22 and script[:2] == b"\x00\x14") or
+                (len(script) == 34 and script[:2] == b'\x52\x20'))
 
     def register(self, account, address, birthday=1):
         require(type(account) is str and 1 <= len(account) <= 200, "Supply an account reference of 1-200 characters")
@@ -230,7 +234,7 @@ class Exchange:
                         txid = hash_to_display(tx.txid())
                         for index, output in enumerate(tx.outputs):
                             script = output.script_pubkey
-                            if output.value > 0 and len(script) == 22 and script[:2] == b"\x00\x14":
+                            if output.value > 0 and self.supported_script(script):
                                 self.db.execute("INSERT INTO outputs VALUES (?,?,?,?,?,?,?,?)",
                                     (f"{txid}:{index}", txid, index, digest, height, script.hex(), output.value, int(tx.is_coinbase())))
                 previous = digest
@@ -287,17 +291,21 @@ class Exchange:
         result["review"] = inspect_package(result["package"], self.network)
         return result
 
-    def prepare(self, request_id, source, recipient, amount_units, *, fee_rate, max_fee_units, change_min_units=1):
+    def prepare(self, request_id, source, recipient, amount_units, *, fee_rate, max_fee_units,
+                change_min_units=1, change_address=None):
         require(type(request_id) is str and 1 <= len(request_id) <= 200, "Supply a stable withdrawal request ID")
         integer(amount_units, 1)
         integer(fee_rate, 1, 1000000)
         integer(max_fee_units, 1)
         integer(change_min_units, 1)
         source, script = self.address(source)
-        recipient, _ = self.address(recipient)
+        recipient, recipient_script = self.address(recipient)
+        change, change_script = self.address(source if change_address is None else change_address)
         require(source != recipient, "Source and recipient must differ")
         request = dict(source=source, recipient=recipient, amount_units=amount_units,
                        fee_rate=fee_rate, max_fee_units=max_fee_units, change_min_units=change_min_units)
+        if change != source:
+            request["change_address"] = change
         with self.transaction():
             old = self.db.execute("SELECT request FROM withdrawals WHERE request_id=?", (request_id,)).fetchone()
             if old:
@@ -327,17 +335,36 @@ class Exchange:
                 total += output.value
                 integer(total, 1)
                 probe = Transaction(2, tuple(TxInput(Transaction.deserialize(bytes.fromhex(r)).txid(), i) for r,i in selected),
-                                    (TxOutput(amount_units, bytes.fromhex(self.address(recipient)[1])),))
-                no_change_fee = fee_rate * estimated_vsize(probe)
+                                    (TxOutput(amount_units, bytes.fromhex(recipient_script)),))
+                input_scripts = [bytes.fromhex(script)] * len(selected)
+                no_change_fee = fee_rate * estimated_vsize(probe, input_scripts)
                 if total < amount_units + no_change_fee:
                     continue
-                with_change = Transaction(2, probe.inputs, probe.outputs + (TxOutput(1, bytes.fromhex(script)),))
-                change_fee = fee_rate * estimated_vsize(with_change)
+                with_change = Transaction(2, probe.inputs, probe.outputs + (TxOutput(1, bytes.fromhex(change_script)),))
+                change_fee = fee_rate * estimated_vsize(with_change, input_scripts)
                 fee = change_fee if total - amount_units - change_fee >= change_min_units else total - amount_units
                 require(fee <= max_fee_units, "Calculated fee exceeds the authorized maximum")
-                package = create_package(self.network, selected, [dict(address=recipient, amount_units=amount_units)], source, fee_units=fee)
+                package = create_package(self.network, selected, [dict(address=recipient, amount_units=amount_units)], change, fee_units=fee)
                 break
             require(package is not None, "Insufficient unreserved mature funds")
+            rules = self.node.call("gethtlcinfo")
+            activation, cutoff = rules.get("pq_activation_height"), rules.get("pq_outputs_only_height")
+            tx = Transaction.deserialize(bytes.fromhex(package["unsigned_tx"]))
+            next_height = before["height"] + 1
+            if activation is None and cutoff is None:
+                if rules.get("pq_wallet_active") is not True:
+                    require(all(output.script_pubkey[:2] != b"\x52\x20" for output in tx.outputs),
+                            "The connected node has no active PQ output rules")
+            else:
+                require(type(activation) is int and activation >= 1 and
+                        (cutoff is None or (type(cutoff) is int and activation <= cutoff)),
+                        "Invalid node activation schedule")
+                from sumuww_pq.consensus import Policy
+                from sumuww.errors import InvalidTransaction
+                try:
+                    Policy(self.network, activation, cutoff).check_outputs(tx.outputs, next_height)
+                except InvalidTransaction as error:
+                    raise IntegrationError(f"Check the recipient and change addresses: {error}") from error
             self.stable(before)
             review = inspect_package(package, self.network)
             self.db.execute("INSERT INTO withdrawals(request_id,request,package,txid,state) VALUES (?,?,?,?,?)",

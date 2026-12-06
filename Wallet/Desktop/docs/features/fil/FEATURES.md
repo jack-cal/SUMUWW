@@ -1,5 +1,7 @@
 # SUMUWW Wallet PC 1.0.16
 
+Para maibalik ang post-quantum wallet mula sa seed phrase, ilagay ang [SUMUWW-PQ-1] sa unang linya at sundan ito ng 24 na salitang Ingles sa orihinal na pagkakasunod-sunod. Kung mga salita lang ang ilalagay, ibang address na nasa lumang format ang maibabalik.
+
 Ipinapakita na sa panimulang screen ang pag-download ng mga block, ang bilang ng natanggap na block at laki ng datos, at ang mga bagong block na napatunayan.
 
 Karaniwang nagbubukas ang node ng 10 papalabas na koneksyon. Karamihan ay nagpapasa ng mga bloke at transaksyon. Maaari itong gumamit ng nasubukang reserbang koneksyon para sa mga bloke at pansamantalang magbukas ng ika-11 koneksyon para maghanap ng ibang node. Hanggang 125 ang kabuuan. Tumatanggap ito ng hanggang 117 papasok na koneksyon, o 115 kapag may 10 papalabas.

@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Para restaurar uma carteira pós-quântica a partir da frase de recuperação, digite [SUMUWW-PQ-1] na primeira linha e depois as 24 palavras em inglês na ordem original. Se usar apenas as palavras, será restaurado outro endereço no formato antigo.
+
 O nó normalmente abre 10 conexões de saída. A maioria retransmite blocos e transações. Uma conexão de reserva já verificada pode retransmitir blocos, e uma 11ª conexão pode ser aberta por pouco tempo para descobrir outros nós. O limite total é de 125. O nó aceita até 117 conexões de entrada, ou 115 quando há 10 de saída. Foi corrigido um erro ao abrir a carteira no Android. A carteira detecta mudanças na conexão de rede do telefone.
 
 

@@ -15,13 +15,15 @@ from .node_policy import policy_filename
 NODE_PREFERENCE_NAMES = (
     'network-settings.json', 'monitor-settings.json', 'public-contact.json',
     'own-address-settings.json', 'rpc-settings.json', 'rpc-token', 'ui-language.json', 'mining-hardware.json',
-    'privacy-settings.json',
+    'privacy-settings.json', 'pq-upgrade.json', 'mobile-wallet.json',
 )
 DATABASE_SUFFIXES = ('.link-keys.sqlite', '.link-keys.sqlite-wal', '.link-keys.sqlite-shm', '.link-keys.sqlite-journal', '', '-wal', '-shm', '-journal', '.peers.json', '.peers.json.tmp',
                     '.boundary-keys.sqlite', '.boundary-keys.sqlite-wal',
                     '.boundary-keys.sqlite-shm', '.boundary-keys.sqlite-journal')
+DATABASE_SUFFIXES += tuple('.pq.' + name + '.sqlite' + suffix
+    for name in ('agreement', 'locks') for suffix in ('', '-wal', '-shm', '-journal'))
 _WALLET_FORMATS = ('sumuww-single-key-wallet', 'sumuww-hd-wallet',
-                   'dora-single-key-wallet', 'dora-hd-wallet')
+                   'dora-single-key-wallet', 'dora-hd-wallet', 'sumuww-pq-wallet')
 _MAX_WALLET_BYTES = 4096
 
 
@@ -38,9 +40,10 @@ def same_path(left, right):
 def is_managed_privacy_path(path, database):
     """Router-owned state must never be a wallet, backup or secret-file path."""
     candidate = Path(path).absolute()
-    directory = Path(database).absolute().parent / 'privacy'
-    return (candidate.is_relative_to(directory)
-            or candidate.resolve().is_relative_to(directory.resolve()))
+    base = Path(database).absolute().parent
+    return any(candidate.is_relative_to(base / name)
+               or candidate.resolve().is_relative_to((base / name).resolve())
+               for name in ('privacy', 'pq-identity'))
 
 
 def reserved_node_paths(database, *, bootstrap_manifest=None):
@@ -50,6 +53,7 @@ def reserved_node_paths(database, *, bootstrap_manifest=None):
     policy = policy_filename(database.name)
     paths = [Path(str(database) + suffix) for suffix in DATABASE_SUFFIXES]
     paths.extend(directory / name for name in NODE_PREFERENCE_NAMES)
+    paths.extend(directory / 'pq-identity' / name for name in ('node-identity.pq', 'node-key.protected'))
     paths.extend(directory / name for name in (policy, policy + '.tmp', policy + '.lock'))
     # The firewall helper uses the Windows profile, even when the node database
     # lives on another drive. same_path also protects existing link aliases.

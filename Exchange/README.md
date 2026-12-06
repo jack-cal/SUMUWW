@@ -1,10 +1,8 @@
-# SUMUWW Exchange Integration 0.1.0
-
-[Download the complete package](https://github.com/jack-cal/SUMUWW/releases/download/exchange-v0.1.0/SUMUWW-Exchange-0.1.0.zip) · [Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/exchange-v0.1.0)
+# SUMUWW Exchange Integration 0.1.1
 
 Connect an exchange's existing deposit ledger and signing system to a SUMUWW node. This package provides persistent deposit indexing, ordered deposit/reversal events, UTXO reservation, external signing packages, and withdrawal submission with the same transaction after a timeout or restart.
 
-Compatible node: **SUMUWW 0.57.72**. The distribution includes the unchanged node source, transaction SDK, an installable Python wheel, configuration, integration tests and an event-consumer example. The integration does not change SUMUWW consensus or the desktop application.
+Compatible node: **SUMUWW 0.57.79**. The distribution includes the node source, transaction SDK, an installable Python wheel, configuration, integration tests and an event-consumer example.
 
 ## Network
 
@@ -13,10 +11,10 @@ Compatible node: **SUMUWW 0.57.72**. The distribution includes the unchanged nod
 | Asset / smallest unit | SMW / yugeon |
 | Decimal places | 8; 1 SMW = 100,000,000 yugeon |
 | Genesis | `00000032e243a8c71b449b13c2da733dd329f308a75aa4358f3f22707a28af97` |
-| Address format | Native P2WPKH; `sumuww` Bech32 prefix |
+| Address format | Legacy P2WPKH (Bech32 v0) and post-quantum wallet (Bech32m v2), both with the `sumuww` prefix |
 | Memo / destination tag | None |
 | P2P / example RPC port | 18444 / 18443 |
-| Transaction signature | secp256k1 ECDSA, strict DER, SIGHASH_ALL |
+| Transaction signature | ML-DSA-65 for post-quantum wallet inputs, secp256k1 ECDSA for P2WPKH inputs |
 | Mining reward maturity | Spend height minus creation height must be at least 100 |
 
 Select `sumuww` in configuration. The existing node reports its internal network identifier as `dora`; the adapter checks the canonical profile and genesis. Bitcoin addresses and other networks are rejected.
@@ -32,7 +30,7 @@ python -m venv .venv
 Activate it using `.venv\Scripts\activate` on Windows or `source .venv/bin/activate` on Linux/macOS, then:
 
 ```text
-python -m pip install wheels/sumuww_exchange-0.1.0-py3-none-any.whl
+python -m pip install wheels/sumuww_exchange-0.1.1-py3-none-any.whl
 python -m sumuww_exchange --version
 ```
 
@@ -67,7 +65,7 @@ python -m sumuww_exchange --config config.json run
 
 ## Deposit addresses and credits
 
-Generate P2WPKH deposit keys in the exchange's own custody system and register the corresponding address:
+Generate an ML-DSA-65 or legacy P2WPKH deposit key in the exchange's custody system and register the corresponding SUMUWW address:
 
 ```text
 python -m sumuww_exchange --config config.json register --account customer-123 --address SUMUWW_DEPOSIT_ADDRESS --birthday 1
@@ -75,7 +73,7 @@ python -m sumuww_exchange --config config.json sync
 python -m sumuww_exchange --config config.json events --after 0 --limit 100
 ```
 
-`birthday` is the first block height to consider. The index retains historical P2WPKH outputs, including spent outputs, so registering an address after the initial scan also finds its earlier deposits. Address ownership and birthday cannot be reassigned. Register deposit addresses only; registering an exchange change address would also classify its change as an incoming deposit.
+`birthday` is the first block height to consider. The index retains historical wallet outputs, including spent outputs, so registering an address after the initial scan also finds its earlier deposits. Address ownership and birthday cannot be reassigned. Register deposit addresses only; registering an exchange change address would also classify its change as an incoming deposit.
 
 Ordinary deposits become eligible after the configured confirmations. Coinbase deposits also require maturity for spending in the next block. No deposit credit is emitted while the scanner is behind the selected node tip. All amounts are integer yugeon; do not use floating-point SMW values.
 
@@ -112,7 +110,9 @@ The adapter selects mature unreserved outputs, reserves them transactionally, ca
 
 The JSON contains the original authorized `request`, the `package` and its `review`. Review all outputs and the fee, not only the package ID. The external signer must validate the package against independently authorized withdrawal instructions. Never send private keys or wallet passwords to this adapter.
 
-For every input, sign `review.inputs[].digest_hex` directly with secp256k1 ECDSA. Do not hash that 32-byte value again. Return strict DER without the sighash suffix and a compressed 33-byte public key:
+For an ML-DSA-65 input, decode `review.inputs[].message_hex` and `context_hex` to bytes. Sign the message using that context. Return `input_index`, `public_key` and `signature_hex`. A package containing a post-quantum input or output uses `sumuww-external-signing-v2`.
+
+For a legacy P2WPKH input, sign `review.inputs[].digest_hex` directly with secp256k1 ECDSA. Return strict DER without the sighash suffix and a compressed 33-byte public key:
 
 ```json
 [
@@ -120,7 +120,7 @@ For every input, sign `review.inputs[].digest_hex` directly with secp256k1 ECDSA
 ]
 ```
 
-The adapter verifies each signature and adds SIGHASH_ALL. This JSON format is `sumuww-external-signing-v1`, not PSBT. External-signature size estimates allow up to 73 bytes including sighash; the desktop wallet's own low-R signing policy remains unchanged. Smaller actual signatures can produce a slightly higher effective fee rate.
+The adapter verifies each signature before attaching it. Legacy-only transactions retain the `sumuww-external-signing-v1` format.
 
 ```text
 python -m sumuww_exchange --config config.json attach --request-id withdrawal-123 --signatures-file signatures.json

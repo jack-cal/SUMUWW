@@ -16,6 +16,7 @@ from sumuww.transaction import Transaction, TxInput, TxOutput, bip143_sighash_al
 from sumuww.wallet import verify_p2wpkh
 
 FORMAT = 'sumuww-external-signing-v1'
+PQ_FORMAT = 'sumuww-external-signing-v2'
 MAX_PACKAGE_BYTES = 16_000_000
 MAX_INPUTS = 1000
 BODY_FIELDS = {'format', 'network', 'genesis_hash', 'unsigned_tx', 'previous_transactions'}
@@ -41,7 +42,18 @@ def _p2wpkh(script):
 
 
 def address_script(address, network):
-    return _p2wpkh(decode_address(address, network=get_network(network)))
+    profile = get_network(network)
+    return _supported(decode_address(address, network=profile), profile)
+
+
+def _supported(script, profile):
+    if len(script) == 34 and script[:2] == b'\x52\x20':
+        return script
+    return _p2wpkh(script)
+
+
+def _pq(script):
+    return len(script) == 34 and script[:2] == b'\x52\x20'
 
 
 def _canonical(value):
@@ -53,10 +65,13 @@ def _identifier(body):
     return hashlib.sha256(b'SUMUWW signing request v1\x00' + _canonical(body)).hexdigest()
 
 
-def estimated_vsize(transaction):
+def estimated_vsize(transaction, input_scripts=None):
     """Conservative upper bound for 73-byte signature + 33-byte public key."""
-    sized = replace(transaction, inputs=tuple(replace(i, witness=(bytes(73), bytes(33)))
-                                             for i in transaction.inputs))
+    scripts = [b''] * len(transaction.inputs) if input_scripts is None else list(input_scripts)
+    if len(scripts) != len(transaction.inputs):
+        raise ValueError('Every input script is required for fee estimation')
+    sized = replace(transaction, inputs=tuple(replace(i, witness=(bytes(3310), bytes(1952))
+        if _pq(script) else (bytes(73), bytes(33))) for i, script in zip(transaction.inputs, scripts)))
     return (sized.weight() + 3) // 4
 
 
@@ -89,7 +104,7 @@ def create_package(network, previous_outputs, payments, change_address, *,
     payment_total = checked_amount_sum(o.value for o in targets)
     if not 1 <= len(previous_outputs) <= MAX_INPUTS:
         raise ValueError('Supply between 1 and 1000 explicitly selected previous outputs')
-    inputs, previous, seen = [], {}, set()
+    inputs, previous, seen, scripts = [], {}, set(), []
     total = 0
     selected_fee = None
     for raw, index in previous_outputs:
@@ -100,19 +115,28 @@ def create_package(network, previous_outputs, payments, change_address, *,
         if outpoint in seen:
             raise ValueError('Duplicate previous output')
         seen.add(outpoint)
-        _p2wpkh(transaction.outputs[index].script_pubkey)
+        scripts.append(_supported(transaction.outputs[index].script_pubkey, profile))
         total = checked_amount_sum((total, transaction.outputs[index].value))
         inputs.append(TxInput(*outpoint))
         # Witnesses are unnecessary for a previous transaction's txid commitment.
         previous[hash_to_display(transaction.txid())] = transaction.serialize(False).hex()
-        probe = Transaction(2, tuple(inputs), tuple(targets + [TxOutput(0, change)]))
-        selected_fee = fee_units if fee_units is not None else units(fee_rate * estimated_vsize(probe))
+    probe = Transaction(2, tuple(inputs), tuple(targets))
+    selected_fee = fee_units if fee_units is not None else units(fee_rate * estimated_vsize(probe, scripts))
     remainder = total - payment_total - selected_fee
     if remainder < 0:
         raise ValueError('Insufficient available funds after the fee')
+    if fee_rate is not None and remainder:
+        with_change = replace(probe, outputs=probe.outputs + (TxOutput(0, change),))
+        change_fee = units(fee_rate * estimated_vsize(with_change, scripts))
+        if total - payment_total > change_fee:
+            selected_fee = change_fee
+            remainder = total - payment_total - selected_fee
+        else:
+            selected_fee = total - payment_total
+            remainder = 0
     outputs = targets + ([TxOutput(remainder, change)] if remainder else [])
     unsigned = Transaction(2, tuple(inputs), tuple(outputs))
-    body = {'format': FORMAT, 'network': profile.name,
+    body = {'format': PQ_FORMAT if any(_pq(s) for s in scripts+[o.script_pubkey for o in outputs]) else FORMAT, 'network': profile.name,
             'genesis_hash': hash_to_display(profile.genesis.block_hash()),
             'unsigned_tx': unsigned.serialize().hex(), 'previous_transactions': previous}
     package = dict(body, request_id=_identifier(body), signatures=[])
@@ -127,7 +151,7 @@ def _validate(package, network):
     if len(_canonical(package)) > MAX_PACKAGE_BYTES:
         raise ValueError('Signing package is too large')
     body = {key: package[key] for key in BODY_FIELDS}
-    if (body['format'] != FORMAT or body['network'] != profile.name
+    if (body['format'] not in (FORMAT,PQ_FORMAT) or body['network'] != profile.name
             or body['genesis_hash'] != hash_to_display(profile.genesis.block_hash())):
         raise ValueError('Signing package format or network/genesis mismatch')
     if package['request_id'] != _identifier(body):
@@ -141,7 +165,7 @@ def _validate(package, network):
         raise ValueError('Duplicate transaction input')
     for output in tx.outputs:
         units(output.value, positive=True)
-        _p2wpkh(output.script_pubkey)
+        _supported(output.script_pubkey, profile)
     records = body['previous_transactions']
     if not isinstance(records, dict) or set(records) != {hash_to_display(i.prev_txid) for i in tx.inputs}:
         raise ValueError('Previous transactions must match all inputs exactly')
@@ -157,45 +181,70 @@ def _validate(package, network):
         if item.prev_index >= len(previous.outputs):
             raise ValueError('Referenced previous output does not exist')
         coin = previous.outputs[item.prev_index]
-        _p2wpkh(coin.script_pubkey)
+        _supported(coin.script_pubkey, profile)
         coins.append(coin)
     fee = checked_amount_sum(c.value for c in coins) - checked_amount_sum(o.value for o in tx.outputs)
+    if any(_pq(o.script_pubkey) for o in coins+list(tx.outputs)) and body['format']!=PQ_FORMAT:
+        raise ValueError('PQ transaction requires version 2 signing package')
     units(fee)
     signatures = package['signatures']
     if not isinstance(signatures, list) or len(signatures) > len(tx.inputs):
         raise ValueError('Invalid signature list')
     signed_inputs, signed = list(tx.inputs), set()
     for entry in signatures:
-        if not isinstance(entry, dict) or set(entry) != {'input_index', 'public_key', 'signature_der'}:
+        if not isinstance(entry, dict) or 'input_index' not in entry:
             raise ValueError('Invalid signature entry')
         index = entry['input_index']
         if type(index) is not int or not 0 <= index < len(tx.inputs) or index in signed:
             raise ValueError('Invalid or duplicate signature input index')
-        public = _hex(entry['public_key'], 33)
-        if len(public) != 33 or public[0] not in (2, 3):
-            raise ValueError('A compressed secp256k1 public key is required')
-        witness = (_hex(entry['signature_der'], 72) + b'\x01', public)
+        if _pq(coins[index].script_pubkey):
+            if set(entry) != {'input_index', 'public_key', 'signature_hex'}:
+                raise ValueError('ML-DSA signature fields required')
+            public = _hex(entry['public_key'], 1952)
+            signature = _hex(entry['signature_hex'], 3309)
+            if len(public) != 1952 or len(signature) != 3309:
+                raise ValueError('ML-DSA-65 key or signature length')
+            witness = (signature + b'\x01', public)
+        else:
+            if set(entry) != {'input_index', 'public_key', 'signature_der'}:
+                raise ValueError('ECDSA signature fields required')
+            public = _hex(entry['public_key'], 33)
+            if len(public) != 33 or public[0] not in (2, 3):
+                raise ValueError('A compressed secp256k1 public key is required')
+            witness = (_hex(entry['signature_der'], 72) + b'\x01', public)
         signed_inputs[index] = replace(tx.inputs[index], witness=witness)
         signed.add(index)
     completed = replace(tx, inputs=tuple(signed_inputs))
     for index in signed:
-        if not verify_p2wpkh(completed, index, coins[index]):
+        if _pq(coins[index].script_pubkey):
+            from sumuww_pq.wallet import verify_input
+            verify_input(completed, index, coins, profile.genesis.block_hash().hex())
+        elif not verify_p2wpkh(completed, index, coins[index]):
             raise ValueError('External signature does not authorize this transaction')
     return profile, tx, coins, fee, completed, signed
 
 
 def inspect_package(package, network):
     profile, tx, coins, fee, completed, signed = _validate(package, network)
-    return {'format': FORMAT, 'network': profile.name, 'genesis_hash': package['genesis_hash'],
+    inputs = []
+    for n, (i, c) in enumerate(zip(tx.inputs, coins)):
+        entry = {'input_index': n, 'txid': hash_to_display(i.prev_txid), 'index': i.prev_index,
+                 'address': encode_address(c.script_pubkey, network=profile), 'value_units': c.value,
+                 'signed': n in signed}
+        if _pq(c.script_pubkey):
+            from sumuww_pq.wallet import signing_message, TX_CONTEXT
+            entry.update(algorithm='ML-DSA-65', context_hex=TX_CONTEXT.hex(),
+                message_hex=signing_message(tx, n, coins, profile.genesis.block_hash().hex()).hex())
+        else:
+            entry.update(algorithm='ECDSA-secp256k1',
+                digest_hex=bip143_sighash_all(tx, n, c.script_pubkey, c.value).hex())
+        inputs.append(entry)
+    return {'format': package['format'], 'network': profile.name, 'genesis_hash': package['genesis_hash'],
             'request_id': package['request_id'], 'txid': hash_to_display(tx.txid()),
             'fee_units': fee, 'fee_smw': format_amount(fee),
-            'estimated_vsize': estimated_vsize(tx),
+            'estimated_vsize': estimated_vsize(tx, [c.script_pubkey for c in coins]),
             'complete': len(signed) == len(tx.inputs),
-            'inputs': [{'input_index': n, 'txid': hash_to_display(i.prev_txid), 'index': i.prev_index,
-                        'address': encode_address(c.script_pubkey, network=profile), 'value_units': c.value,
-                        'signed': n in signed,
-                        'digest_hex': bip143_sighash_all(tx, n, c.script_pubkey, c.value).hex()}
-                       for n, (i, c) in enumerate(zip(tx.inputs, coins))],
+            'inputs': inputs,
             'outputs': [{'index': n, 'address': encode_address(o.script_pubkey, network=profile),
                          'value_units': o.value, 'value_smw': format_amount(o.value)}
                         for n, o in enumerate(tx.outputs)]}

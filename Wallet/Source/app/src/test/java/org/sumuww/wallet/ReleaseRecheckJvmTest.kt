@@ -24,7 +24,7 @@ class ReleaseRecheckJvmTest {
         val context=RuntimeEnvironment.getApplication()
         WalletLanguages.set(context,"en")
         val activity=Robolectric.buildActivity(MainActivity::class.java).create().get()
-        val snapshot=JSONObject().put("wallet_exists",true).put("wallet",JSONObject().put("unlocked",true).put("address","sumuww1-layout-fixture").put("available_dora","1234.00000001").put("pending_dora","0.00000002").put("immature_dora","50.00000000")).put("node",JSONObject().put("peers",14).put("height",9100).put("sync_state","ready").put("mining_ready",true))
+        val snapshot=JSONObject().put("wallet_exists",true).put("wallet",JSONObject().put("unlocked",true).put("address","sumuww1-layout-fixture").put("available_smw","1234.00000001").put("pending_smw","0.00000002").put("immature_smw","50.00000000")).put("node",JSONObject().put("peers",14).put("height",9100).put("sync_state","ready").put("mining_ready",true))
         MainActivity::class.java.getDeclaredField("state").apply { isAccessible=true }.set(activity,snapshot)
         val page=MainActivity::class.java.getDeclaredField("page").apply { isAccessible=true }
         val render=MainActivity::class.java.getDeclaredMethod("render").apply { isAccessible=true }

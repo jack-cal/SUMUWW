@@ -22,7 +22,7 @@ from sumuww import __version__ as CORE_VERSION
 from sumuww.startup_download import StartupDownloadPanel
 import wallet_runtime as runtime
 
-VERSION = '1.0.19'
+VERSION = '1.0.20'
 
 
 class WalletDialog(simpledialog.Dialog):
@@ -258,8 +258,8 @@ class WalletApp:
                 self.button(self.body, 'Unlock wallet', self.unlock)
             else:
                 self.label(self.body, text=self.t('Available balance')).pack(anchor='w')
-                self.label(self.body, text=wallet.get('available_dora', '0.00000000') + ' SMW', style='Balance.TLabel').pack(anchor='w', pady=(8, 12))
-                for key, label in (('pending_dora', 'Pending'), ('immature_dora', 'Immature mining rewards')):
+                self.label(self.body, text=wallet.get('available_smw', '0.00000000') + ' SMW', style='Balance.TLabel').pack(anchor='w', pady=(8, 12))
+                for key, label in (('pending_smw', 'Pending'), ('immature_smw', 'Immature mining rewards')):
                     self.label(self.body, text=f'{self.t(label)}: {wallet.get(key, "0.00000000")} SMW').pack(anchor='w', pady=3)
                 self.button(self.body, '↓  Receive', self.receive)
                 self.button(self.body, '↑  Send', self.send)
@@ -286,6 +286,11 @@ class WalletApp:
         else:
             self.label(self.body, text=self.t('Wallet management'), style='Title.TLabel').pack(anchor='w', pady=(0, 12))
             self.button(self.body, 'Export encrypted backup', self.backup)
+            if (self.state.get('wallet') or {}).get('can_migrate'):
+                self.button(self.body, self.t('Send')+' → PQ', self.migrate)
+            if self.state.get('has_wallet_pair'):
+                self.button(self.body, 'wallet.json', self.original)
+                self.button(self.body, 'wallet-pq.json', lambda:self.original('pq_wallet'))
             self.button(self.body, 'View recovery words', self.phrase)
             self.button(self.body, 'Add peer', self.add_peer)
             self.label(self.body, text=self.t('Auto-lock')).pack(anchor='w', pady=(16, 3))
@@ -460,6 +465,15 @@ class WalletApp:
         if password:
             self.call('restore', password, base64.b64encode(raw).decode('ascii'), done=self.refresh)
 
+    def migrate(self):
+        password=self.password()
+        if password is not None:
+            self.call('migrate',password,done=lambda quote:self.review(dict(quote,recipient=quote['address'])))
+
+    def original(self,method='original'):
+        password=self.password()
+        if password is not None:self.call(method,password)
+
     def backup(self):
         password = self.password()
         if password:
@@ -491,7 +505,12 @@ class WalletApp:
         self.label(window, text=self.t('Record the words in order and store them securely.'), wraplength=520).pack(padx=20, pady=16)
         secret = tk.Text(window, width=56, height=9)
         words = value['words'].split()
-        secret.insert('1.0', '\n'.join('   '.join(f'{j+1}. {words[j]}' for j in range(i, min(i+3, len(words)))) for i in range(0, len(words), 3)))
+        if words and words[0]=='[SUMUWW-PQ-1]':
+            displayed=words[0]+'\n'+' '.join(words[1:])
+        else:
+            displayed='\n'.join('   '.join(f'{j+1}. {words[j]}' for j in range(i,min(i+3,len(words)))) for i in range(0,len(words),3))
+        secret.configure(wrap='word')
+        secret.insert('1.0', displayed)
         secret.configure(state='disabled')
         secret.pack(padx=20, pady=10)
         def dismiss():
@@ -534,7 +553,7 @@ class WalletApp:
 
     def review(self, quote):
         text = '\n\n'.join(self.t(label) + ': ' + str(quote.get(key, '')) for label, key in (
-            ('Recipient', 'recipient'), ('Amount', 'amount_dora'), ('Network fee', 'fee_dora'), ('Total', 'total_dora')))
+            ('Recipient', 'recipient'), ('Amount', 'amount_smw'), ('Network fee', 'fee_smw'), ('Total', 'total_smw')))
         if self.confirm(self.t('Confirm transfer'), text, parent=self.root):
             self.call('submit', quote['quote_id'], done=self.sent)
         else:
@@ -623,23 +642,29 @@ def main():
             return result['data']
         with TemporaryDirectory(prefix='sumuww-wallet-check-') as directory:
             try:
-                runtime.start(Path(directory) / 'first', mobile=False, network='regtest', bootstrap=False)
+                runtime.start(Path(directory) / 'first', mobile=False, network='dora', bootstrap=False)
                 call('foreground', 'true')
                 password = 'disposable-self-check-password'
                 address = call('create', password)['address']
+                words = call('phrase', password)['words']
+                assert address.startswith('sumuww1z') and words.split()[0] == '[SUMUWW-PQ-1]'
                 encrypted = call('backup', password)['encrypted']
                 call('lock')
                 assert not call('status')['wallet']['unlocked']
                 runtime.stop()
-                runtime.start(Path(directory) / 'second', mobile=False, network='regtest', bootstrap=False)
+                runtime.start(Path(directory) / 'second', mobile=False, network='dora', bootstrap=False)
                 call('foreground', 'true')
                 assert call('restore', password, encrypted)['address'] == address
+                runtime.stop()
+                runtime.start(Path(directory) / 'third', mobile=False, network='dora', bootstrap=False)
+                call('foreground', 'true')
+                assert call('recover',password+'2',words)['address'] == address
                 assert not json.loads(runtime.call('mine'))['ok']
                 catalogs = list((ROOT / 'locales').glob('*.json'))
                 assert len(json.loads((ROOT / 'locales/languages.json').read_text(encoding='utf-8'))) == 34
                 report = {'status': 'passed', 'version': VERSION, 'checks': [
                     'encrypted wallet creation', 'backup authentication', 'lock',
-                    'restore same address', 'mining command unavailable', '34 language catalogs']}
+                    'restore same address from file and marked PQ recovery words', 'mining command unavailable', '34 language catalogs']}
                 with args.self_check.open('x', encoding='utf-8') as output:
                     json.dump(report, output, indent=2)
             finally:

@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Para recuperar una cartera poscuántica a partir de su frase semilla, escribe [SUMUWW-PQ-1] en la primera línea y, a continuación, las 24 palabras en inglés en su orden original. Si introduces solo las palabras, se recuperará otra dirección del formato anterior.
+
 El nodo suele abrir 10 conexiones salientes. La mayoría retransmite bloques y transacciones. Puede usar una conexión de respaldo verificada para los bloques y abrir brevemente una conexión más para descubrir otros nodos. El límite total es de 125. Admite hasta 117 conexiones entrantes, o 115 si hay 10 salientes. Se corrigió un error que impedía abrir la cartera en Android. Ahora detecta los cambios de conexión de red del teléfono.
 
 

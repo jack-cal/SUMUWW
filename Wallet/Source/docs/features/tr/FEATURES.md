@@ -1,5 +1,7 @@
 # SUMUWW Wallet Android 1.1.14
 
+Kuantuma dayanıklı cüzdanınızı kurtarma ifadesiyle geri yüklemek için ilk satıra [SUMUWW-PQ-1], altına da 24 İngilizce sözcüğü özgün sırasıyla girin. Yalnızca sözcükleri girerseniz eski biçimde farklı bir adres geri yüklenir.
+
 Düğüm genellikle 10 giden bağlantı açar. Bunların çoğu hem blokları hem de işlemleri iletir. Doğrulanmış bir yedek bağlantı blokları iletebilir. Düğüm başka düğümler bulmak için kısa süreliğine 11. bağlantıyı açabilir. Toplam sınır 125 bağlantıdır. En fazla 117 gelen bağlantı kabul edilir. 10 giden bağlantı varken bu sayı 115’tir. Android cüzdanının açılmasını engelleyen hata giderildi. Cüzdan telefonun ağ bağlantısındaki değişiklikleri algılar.
 
 

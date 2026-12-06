@@ -243,3 +243,15 @@ def get_network(network: str | NetworkProfile = 'regtest') -> NetworkProfile:
 
 # Import compatibility for already published SUMUWW scripts.
 DORA = SUMUWW
+
+# Isolated post-quantum lab; never a public-network activation.
+from dataclasses import replace as _replace
+_pq_message = b'SUMUWW post-quantum laboratory 2026-12-04 v1'
+_pq_tx = Transaction(1, (TxInput(bytes(32), 0xffffffff, b'\x00' + _pq_message),),
+                    (TxOutput(0, b'\x6a' + bytes([len(_pq_message)]) + _pq_message),))
+_pq_root, _ = merkle_root([_pq_tx.txid()])
+_pq_header = mine_header(Header(1, bytes(32), _pq_root, GENESIS_TIME, REGTEST_BITS, 0))
+PQ_LAB = _replace(REGTEST, name='pq-lab', profile_id='sumuww-pq-lab-0.1',
+                  genesis=Block(_pq_header, (_pq_tx,)), address_hrp='smwpq', message_magic=b'\xfa\x50\x51\x01')
+_NETWORKS[PQ_LAB.name] = PQ_LAB
+NETWORK_NAMES = tuple(_NETWORKS) + ('sumuww',)
