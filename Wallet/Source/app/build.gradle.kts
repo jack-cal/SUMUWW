@@ -19,8 +19,8 @@ android {
         applicationId = "org.sumuww.wallet.current"
         minSdk = 26
         targetSdk = 35
-        versionCode=27
-        versionName = "1.1.16"
+        versionCode=28
+        versionName = "1.1.17"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

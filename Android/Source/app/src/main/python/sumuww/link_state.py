@@ -1,6 +1,7 @@
 """Validate paired connection proofs and preserve the history they certify."""
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from hashlib import sha256
 import json
 from .errors import InvalidBlock,StorageError
 from .link_crypto import (POLICY,Identity,canonical,digest,require,producer,producer_output,
@@ -276,15 +277,26 @@ class LinkState:
         verify(producer(source),body,proof['source_receipt'])
         verify(producer(target),{'domain':'sumuww-target-attachment-v1','source_attachment':digest(body),'source_receipt':proof['source_receipt']},proof['target_receipt'])
         return a,b,m['slot']
+    def _has_stored_proof(self, body):
+        # Only a complete, locally accepted canonical proof qualifies.
+        if self.activation is None:
+            return False
+        return self.chain.connection.execute(
+            'SELECT 1 FROM link_proofs WHERE id=? AND body=?',
+            (sha256(body).hexdigest(), body)).fetchone() is not None
+
     def add_proof(self,proof):
-        key=digest(proof);c=self.chain.connection
+        body = canonical(proof)
+        if self._has_stored_proof(body):
+            return False
+        key=sha256(body).hexdigest();c=self.chain.connection
         c.execute('BEGIN IMMEDIATE')
         try:
             checkpoint_valid=self.chain._checkpoint_matches()
             a,b,s=self.verify_proof(proof)
             token=self.chain._path_cache_token()
             checkpoint_rows=c.execute('SELECT COUNT(*) FROM validation_checkpoint').fetchone()[0]
-            changed=c.execute('INSERT OR IGNORE INTO link_proofs VALUES (?,?,?,?,?)',(key,a,b,s,canonical(proof))).rowcount>0
+            changed=c.execute('INSERT OR IGNORE INTO link_proofs VALUES (?,?,?,?,?)',(key,a,b,s,body)).rowcount>0
             self.chain._reuse_index_path_after_write(token,1+checkpoint_rows if changed else 0)
             if changed:
                 if self.finality is not None:

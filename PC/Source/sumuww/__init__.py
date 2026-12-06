@@ -1,3 +1,3 @@
 """Independent SUMUWW node and desktop wallet."""
 
-__version__ = "0.57.78"
+__version__ = "0.57.79"

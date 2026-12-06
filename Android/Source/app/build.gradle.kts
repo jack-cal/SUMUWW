@@ -20,7 +20,7 @@ android {
 
         applicationId="org.sumuww.miner"; minSdk=26; targetSdk=35
 
-        versionCode=176; versionName="0.7.12"
+        versionCode=177; versionName="0.7.13"
 
         ndk { abiFilters += listOf("arm64-v8a","x86_64") }
 

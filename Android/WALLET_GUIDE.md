@@ -1,4 +1,4 @@
-# Android wallet guide · SUMUWW 0.7.12
+# Android wallet guide · SUMUWW 0.7.13
 
 ## Create your first wallet
 

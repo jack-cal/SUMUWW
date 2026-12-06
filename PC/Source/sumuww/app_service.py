@@ -293,12 +293,17 @@ def _search_active_chain(chain, public_script, cancellation):
         parent = chain.tip_hash
         next_tip_check = 0.0
         stale = False
+        session = getattr(_MINING_CONTEXT, 'session', None)
+        backend = session._backend if session is not None else None
+        gpu_search = backend is not None and backend.mode == 'gpu'
 
         def interrupted():
             nonlocal next_tip_check, stale
             if cancellation.is_set():
                 return True
-            time.sleep(MINING_COOPERATIVE_YIELD_SECONDS)
+            # OpenCL already releases the GIL while the GPU executes a batch.
+            if not gpu_search:
+                time.sleep(MINING_COOPERATIVE_YIELD_SECONDS)
             now = time.monotonic()
             if now >= next_tip_check:
                 next_tip_check = now + .25
@@ -306,8 +311,6 @@ def _search_active_chain(chain, public_script, cancellation):
             return stale
 
         try:
-            session = getattr(_MINING_CONTEXT, 'session', None)
-            backend = session._backend if session is not None else None
             if backend is not None:
                 hardware_mining.require_unlocked(backend.mode, chain._row(parent)[2])
                 block = chain.make_block(public_script, parent_hash=parent,

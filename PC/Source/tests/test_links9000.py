@@ -75,6 +75,26 @@ class LinkUpgradeTests(unittest.TestCase):
     def test_no_signature_is_needed_to_mine_or_accept(self):
         self.chain.mine(self.miner.script_pubkey,10)
         self.assertEqual(13,self.chain._row(self.chain.tip_hash)[2]);self.assertFalse(self.chain.boundary.required(13))
+    def test_replayed_proof_skips_verification_only_for_exact_stored_body(self):
+        from unittest.mock import patch
+        from cryptography.exceptions import InvalidSignature
+        parent, sig = self.selected_parent()
+        proof = self.proof(self.pair(parent, 19), sig)
+        state = self.chain.boundary
+        with patch.object(state, 'verify_proof', wraps=state.verify_proof) as verify:
+            self.assertTrue(state.add_proof(proof))
+            verify.assert_called_once()
+            verify.reset_mock()
+            db_changes = self.chain.connection.total_changes
+            self.assertFalse(state.add_proof(dict(reversed(tuple(proof.items())))))
+            verify.assert_not_called()
+            self.assertEqual(self.chain.connection.total_changes, db_changes)
+            changed = dict(proof, target_receipt='00' * 64)
+            with self.assertRaises(InvalidSignature):
+                state.add_proof(changed)
+            verify.assert_called_once_with(changed)
+        self.assertEqual(state.all_proofs(), [proof])
+
     def test_paired_proof_and_tamper_and_late_verification(self):
         parent,sig=self.selected_parent();pair=self.pair(parent,1);p=self.proof(pair,sig)
         before=[b.serialize() for b in pair];self.chain.boundary.add_proof(p)

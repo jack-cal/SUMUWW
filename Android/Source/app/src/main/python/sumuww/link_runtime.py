@@ -46,7 +46,10 @@ class LinkRuntime:
         # calculation runs on a worker; SQLite and final proof acceptance stay
         # on the owning actor. The normal validator rechecks the entire proof
         # using the same content-keyed verification cache, never a trusted flag.
-        proof=json.loads(canonical(proof))
+        body = canonical(proof)
+        if self.state._has_stored_proof(body):
+            return False
+        proof = json.loads(body)
         setup,expected_slot,signature=self.state.proof_beacon_context(proof)
         setup=json.loads(canonical(setup))
         await asyncio.to_thread(beacon.verify_beacon,setup,expected_slot,signature)

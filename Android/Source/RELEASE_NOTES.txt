@@ -1,3 +1,7 @@
+SUMUWW 0.7.13
+
+Nodes skip repeat signature checks when a peer resends an identical, previously verified connection proof.
+
 SUMUWW 0.7.12
 
 Wallet payments compare input combinations by transaction fee and the future cost of spending change.

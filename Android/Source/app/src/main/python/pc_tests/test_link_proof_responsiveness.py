@@ -67,6 +67,12 @@ class ProofResponsivenessTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.gather(task, return_exceptions=True)
         self.fixture.chain.boundary.verify_storage()
 
+    async def test_stored_proof_skips_worker_on_reconnect(self):
+        self.assertTrue(await self.runtime.add_proof(self.proof))
+        with patch.object(self.runtime.state, 'proof_beacon_context',
+                          side_effect=AssertionError('Repeated beacon verification')):
+            self.assertFalse(await self.runtime.add_proof(self.proof))
+
     async def test_valid_beacon_does_not_bypass_bad_witness_rejection(self):
         bad = copy.deepcopy(self.proof)
         bad['left'] = {'codec': 'raw', 'data': '00' * 96}
