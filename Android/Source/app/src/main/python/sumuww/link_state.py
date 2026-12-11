@@ -204,6 +204,14 @@ class LinkState:
         try:self.check_setup_context(setup['manifest']['context'],path)
         except (ValueError,KeyError,TypeError):return None
         return setup
+    def fee_view(self, chain):
+        # Fee sizing needs the length of a producer ID, never its signing key.
+        view = LinkState(chain, None)
+        view.activation = self.activation
+        view.selection_activation = self.selection_activation
+        view._producer_id = '00' * 32
+        return view
+
     def template_coinbase(self,coinbase,path):
         if not self.enabled(len(path)):return coinbase
         if self._producer_id is None:

@@ -22,7 +22,7 @@ from sumuww import __version__ as CORE_VERSION
 from sumuww.startup_download import StartupDownloadPanel
 import wallet_runtime as runtime
 
-VERSION = '1.0.20'
+VERSION = '1.0.21'
 
 
 class WalletDialog(simpledialog.Dialog):

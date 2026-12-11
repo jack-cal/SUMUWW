@@ -25,6 +25,23 @@ class StartupCheckpointTests(unittest.TestCase):
             self.tip = chain.tip_hash
             self.utxos = chain.state_commitment()
 
+    def test_add_wallet_index_without_replaying_verified_history(self):
+        with Chain(self.db) as previous:
+            with previous.connection:
+                previous.connection.execute('DROP INDEX utxos_script_outpoint')
+                previous._save_checkpoint()
+        with patch.object(Chain, 'verify_persisted_state', side_effect=AssertionError('historical replay')):
+            with Chain(self.db) as migrated:
+                self.assertTrue(migrated.resumed_from_checkpoint)
+                self.assertEqual(self.utxos, migrated.state_commitment())
+                plan = migrated.connection.execute(
+                    'EXPLAIN QUERY PLAN SELECT txid,idx,value FROM utxos '
+                    'WHERE script=? ORDER BY txid,idx LIMIT ? OFFSET ?', (self.script, 2, 0))
+                self.assertIn('SEARCH utxos USING INDEX utxos_script_outpoint', ' '.join(row[3] for row in plan))
+            with Chain(self.db) as restarted:
+                self.assertTrue(restarted.resumed_from_checkpoint)
+                self.assertEqual(self.tip, restarted.tip_hash)
+
     def test_restart_and_verified_extension_never_replay_the_prefix(self):
         with patch.object(Chain, '_replay', side_effect=AssertionError('historical replay')):
             with Chain(self.db) as first, Chain(self.db) as second:

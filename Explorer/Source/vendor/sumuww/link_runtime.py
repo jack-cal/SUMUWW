@@ -5,7 +5,7 @@ import secrets
 import time
 from collections import OrderedDict
 from cryptography.exceptions import InvalidSignature
-from .link_crypto import (POLICY,Identity,canonical,digest,require,verify_frame,producer,
+from .link_crypto import (POLICY,Identity,canonical,digest,raw,require,verify_frame,producer,
                          message,slot,sample,compress,verify,proof_selected,PROOF_SELECTION_DENOMINATOR)
 from . import link_beacon as beacon
 from .boundary_transport import PartReceiver
@@ -172,6 +172,28 @@ class LinkRuntime:
             for kind in ('deal','ready'):
                 for value in tuple(row[kind+'s' if kind=='deal' else 'ready'].values()):
                     await self.node._send(session,'bcall',canonical(self.frame('dkg',{'context':row['context'],kind:value})))
+    def defer_proof(self, proof, provider):
+        # Every ingress shares this structural check. Full signature and ancestry
+        # validation still takes place once the referenced blocks are available.
+        fields = {'message', 'left', 'right', 'source_receipt', 'target_receipt'}
+        try:
+            require(type(proof) is dict and set(proof) in (fields, fields | {'selection'}),
+                    'Incomplete connection proof')
+            message = proof['message']
+            require(type(message) is dict and type(message['height']) is int and message['height'] >= 0,
+                    'Invalid connection proof height')
+            raw(message['source'], 32)
+            raw(message['target'], 32)
+            if 'selection' in proof:
+                raw(proof['selection']['proposal']['context']['round'], 32)
+        except (KeyError, TypeError, ValueError):
+            self.metrics['rejected'] += 1
+            return False
+        key = digest(proof)
+        self.deferred[key] = proof
+        self.providers[key] = provider
+        return True
+
     async def handle(self,session,command,payload):
         from .boundary_runtime import decode_json,decode_block,BoundaryPolicyMismatch
         if command=='bpart':
@@ -183,6 +205,10 @@ class LinkRuntime:
             if p.get('blockPolicy')!=POLICY:raise BoundaryPolicyMismatch('Previous signing policy; native transport only')
             require(p['domain']=='sumuww-link-hello-v1' and p['network']==self.network and p['ownNonce']==str(session.nonce) and p['peerNonce']==str(self.node.nonce),'Link handshake binding')
             require(p['contact']['payload']['nodeId']==p['nodeId'],'Contact handshake identity')
+            if session.boundary_id is not None:
+                require(session.boundary_id == p['nodeId'] and session.boundary_policy == POLICY,
+                        'Link session identity changed')
+                return
             if session.outgoing is None and p.get('relay') == 'blocks':
                 session.block_relay_only = True
                 session.pending_transactions.clear()
@@ -194,7 +220,7 @@ class LinkRuntime:
             raw,envelope=decode_block(payload)
             if envelope.get('policy')==POLICY:
                 for proof in envelope['links']:
-                    key=digest(proof);self.deferred[key]=proof;self.providers[key]=session.boundary_id
+                    self.defer_proof(proof, session.boundary_id)
             await self.node._received_block(session,raw);return
         if command=='bcall':
             # Verification/DKG jobs are independent of the block receiver and
@@ -213,7 +239,7 @@ class LinkRuntime:
         elif kind=='sync':
             for c in body['contacts']:self.add_contact(c)
             for proof in body['proofs']:
-                key=digest(proof);self.deferred[key]=proof;self.providers[key]=p['nodeId']
+                self.defer_proof(proof, p['nodeId'])
         elif kind=='dkg':
             ctx=body['context'];ids=beacon.check_context(ctx)
             self.state.check_setup_context(ctx,self.node.chain._path(self.node.chain.tip_hash))
@@ -238,7 +264,7 @@ class LinkRuntime:
             pending=self.calls.get(body['request'])
             if pending and p['nodeId']==pending[0] and not pending[1].done():pending[1].set_result(body)
         elif kind=='proof':
-            key=digest(body);self.deferred[key]=body;self.providers[key]=p['nodeId']
+            if not self.defer_proof(body, p['nodeId']):return
         else:raise ValueError('Unknown link gossip type')
         await self.broadcast(frame,source)
     async def deal(self,row):
@@ -502,10 +528,11 @@ class LinkRuntime:
     async def fetch_support(self,key,proof):
         from .block import Block
         try:
+            provider = self.providers[key]
             target=bytes.fromhex(proof['selection']['proposal']['context']['round'] if 'selection' in proof else proof['message']['target']);pending=[];seen=set()
             while not self.node.chain.has_block(target):
                 require(target not in seen,'Cyclic proof ancestry');seen.add(target)
-                encoded=await self.request(self.providers[key],'block',{'hash':target.hex()})
+                encoded=await self.request(provider,'block',{'hash':target.hex()})
                 block=Block.deserialize(bytes.fromhex(encoded));require(block.block_hash()==target,'Proof history hash mismatch')
                 pending.append(block);target=block.header.previous_hash
             for block in reversed(pending):self.node.chain.accept_block(block)
@@ -514,8 +541,8 @@ class LinkRuntime:
         self.parts.expire(max(60,self.node.timeout))
         for key,proof in tuple(self.deferred.items()):
             await asyncio.sleep(0)
-            m=proof.get('message',{})
             try:
+                m=proof['message']
                 required=[m['source'],m['target']]
                 if 'selection' in proof:required.append(proof['selection']['proposal']['context']['round'])
                 if any(not self.node.chain.has_block(bytes.fromhex(h)) for h in required):
@@ -533,6 +560,9 @@ class LinkRuntime:
                 if changed:self.spawn(self.publish('proof',proof))
             except Exception as error:
                 self.metrics['rejected']+=1;self.last_error=str(error);self.deferred.pop(key,None)
+            finally:
+                if key not in self.deferred:
+                    self.providers.pop(key, None)
         chain=self.node.chain
         if self.state.activation is None or chain._row(chain.tip_hash)[2]+1<self.state.activation:return
         # Recovery validates the complete ancestry in step(), when its timer is

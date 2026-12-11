@@ -255,6 +255,11 @@ class Chain:
                 self.boundary.restore_proven_chain()
                 self._save_checkpoint()
             self._restore_persisted_state()
+            # Preserve a verified receipt across this index-only migration.
+            cookie = self.connection.execute('PRAGMA schema_version').fetchone()
+            self.connection.execute('CREATE INDEX IF NOT EXISTS utxos_script_outpoint ON utxos(script,txid,idx)')
+            if self.connection.execute('PRAGMA schema_version').fetchone() != cookie:
+                self._save_checkpoint()
             self.connection.commit()
             self.connection.execute('PRAGMA busy_timeout=10000')
         except BaseException:
@@ -452,6 +457,9 @@ class Chain:
     @property
     def tip_hash(self):
         return self._meta('tip')
+
+    def tip_height(self):
+        return self._summary_row(self.tip_hash)[2]
 
     def _row(self, block_hash):
         row = self.connection.execute('SELECT hash,parent,height,work,raw FROM blocks WHERE hash=?', (block_hash,)).fetchone()
@@ -1420,14 +1428,28 @@ class Chain:
             blocks.append(block)
         return blocks
 
-    def list_utxos(self, script_pubkey=None):
+    def pending_outpoints(self):
+        with self.read_snapshot():
+            token = self._path_cache_token()
+            cached = getattr(self, '_pending_outpoint_cache', None)
+            if cached is None or cached[0] != token:
+                points = frozenset((item.prev_txid, item.prev_index)
+                                   for tx in self.mempool_transactions() for item in tx.inputs)
+                self._pending_outpoint_cache = (token, points)
+            return self._pending_outpoint_cache[1]
+
+    def list_utxos(self, script_pubkey=None, *, limit=None, offset=0):
         with self.read_snapshot():
             query = 'SELECT txid,idx,value,script,height,coinbase FROM utxos'
             arguments = ()
             if script_pubkey is not None:
                 query += ' WHERE script=?'
                 arguments = (script_pubkey,)
-            rows = self.connection.execute(query + ' ORDER BY txid,idx', arguments)
+            query += ' ORDER BY txid,idx'
+            if limit is not None:
+                query += ' LIMIT ? OFFSET ?'
+                arguments += (limit, offset)
+            rows = self.connection.execute(query, arguments)
             return [((row[0], row[1]), Coin(TxOutput(row[2], row[3]), row[4], bool(row[5])))
                     for row in rows]
 

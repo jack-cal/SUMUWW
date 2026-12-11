@@ -632,6 +632,8 @@ class PeerNode:
         self._incoming_probe_sources.clear()
         self._workers.clear()
         self._discovery_workers.clear()
+        if hasattr(self, '_mobile_requests'):
+            await self._mobile_requests.close()
         self._last_chain_info = self.chain.info()
         if self.boundary_runtime is not None:
             await self.boundary_runtime.close()
@@ -2011,7 +2013,7 @@ class PeerNode:
             if not hasattr(self, '_mobile_requests'):
                 self._mobile_requests = MobileRequests(self)
             try:
-                response = self._mobile_requests.handle(frame.payload)
+                response = await self._mobile_requests.handle_async(frame.payload)
                 data = json.dumps(response, separators=(',', ':')).encode()
                 if len(data) > MAX_REPLY:
                     raise ValueError('Response too large')

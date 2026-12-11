@@ -7,12 +7,13 @@ from . import anchoring as a,connection
 
 
 class PQLinkState(LinkState):
-    def __init__(self,chain,activation,legacy=None):
+    def __init__(self,chain,activation,legacy=None,*,read_only=False):
         super().__init__(chain,None)
         self.legacy=legacy
         require(type(activation) is int and activation>=1,'PQ link activation height')
         self.activation=self.selection_activation=activation
         self.identity_key=None
+        if read_only:return
         c=chain.connection
         c.execute('SAVEPOINT pq_link_setup')
         try:
@@ -48,6 +49,10 @@ class PQLinkState(LinkState):
         a.verify_payload(value,path,self.activation,self.network)
         a.outputs(value)
         self.set_local('pq_pending_anchor',value)
+
+    def fee_view(self, chain):
+        legacy = self.legacy.fee_view(chain) if self.legacy is not None else None
+        return PQLinkState(chain, self.activation, legacy, read_only=True)
 
     def template_coinbase(self,coinbase,path):
         return self._coinbase(coinbase,path,estimate=False)

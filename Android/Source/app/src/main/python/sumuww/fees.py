@@ -240,7 +240,9 @@ def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
         recipient = TxOutput(amount_units, recipient_script)
         minimum_change = minimum_viable_change(TxOutput(0, wallet_script), discard_rate=discard_rate)
         pending = {(i.prev_txid, i.prev_index) for tx in chain.mempool_transactions() for i in tx.inputs}
-        height = chain.info()['height'] + 1
+        # Older wallet snapshot providers expose height only through info().
+        tip_height = getattr(chain, 'tip_height', None)
+        height = (tip_height() if tip_height is not None else chain.info()['height']) + 1
         coins = [(point, coin) for point, coin in chain.list_utxos(wallet_script)
                  if point not in pending and (not coin.coinbase or coinbase_is_mature(coin.height, height))]
         witness = (bytes(LOW_R_SIGNATURE_WITH_HASHTYPE_SIZE), bytes(33))

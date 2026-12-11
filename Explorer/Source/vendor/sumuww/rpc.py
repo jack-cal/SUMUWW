@@ -734,11 +734,10 @@ class RpcServer:
 
     def _coins(self, chain, method, arguments):
         script = self._address(chain, arguments['address'])
-        tip_height = chain._row(chain.tip_hash)[2]
-        pending = {(item.prev_txid, item.prev_index)
-                   for transaction in chain.mempool_transactions() for item in transaction.inputs}
-        coins = chain.list_utxos(script)
+        tip_height = chain._summary_row(chain.tip_hash)[2]
+        pending = chain.pending_outpoints()
         if method == 'getaddressbalance':
+            coins = chain.list_utxos(script)
             confirmed = sum(coin.output.value for _, coin in coins)
             mature = sum(coin.output.value for _, coin in coins
                          if not coin.coinbase or coinbase_is_mature(coin.height, tip_height + 1))
@@ -755,7 +754,8 @@ class RpcServer:
         limit = _integer(arguments.get('limit', 100), 1, MAX_LIMIT)
         offset = _integer(arguments.get('offset', 0), 0, MAX_OFFSET)
         items = []
-        for (digest, index), coin in coins[offset:offset + limit]:
+        total = chain.connection.execute('SELECT COUNT(*) FROM utxos WHERE script=?', (script,)).fetchone()[0]
+        for (digest, index), coin in chain.list_utxos(script, limit=limit, offset=offset):
             mature = not coin.coinbase or coinbase_is_mature(coin.height, tip_height + 1)
             spent = (digest, index) in pending
             items.append({'txid': hash_to_display(digest), 'index': index,
@@ -764,7 +764,7 @@ class RpcServer:
                           'coinbase': coin.coinbase, 'mature': mature,
                           'pending_spent': spent, 'spendable': mature and not spent,
                           'script_pubkey': script.hex(), 'address': arguments['address']})
-        return {'address': arguments['address'], 'height': tip_height, 'total': len(coins),
+        return {'address': arguments['address'], 'height': tip_height, 'total': total,
                 'limit': limit, 'offset': offset, 'utxos': items}
 
     def _rest(self, method, path, query, body):

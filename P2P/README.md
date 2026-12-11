@@ -1,6 +1,6 @@
 # SUMUWW P2P — SMW/BTC trading
 
-Current release: **0.3.7**. Both editions support post-quantum SMW wallet addresses. See [current changes](Source/CURRENT_GUIDE.md).
+Current release: **0.3.8**. Both editions support post-quantum SMW wallet addresses. See [current changes](Source/CURRENT_GUIDE.md).
 
 Update every validating full node and ordinary wallet before **block 9,600**. The connection-proof candidate certificate and renewal rules activate at that height.
 
@@ -17,12 +17,12 @@ SUMUWW node. Wallet setup can be used earlier. Posting requires an active paying
 for disk space, download, configuration, local authentication, readiness checks,
 Light's verification limits and funded-trade recovery.
 
-## Current — 0.3.7
+## Current — 0.3.8
 
 | Edition | Windows download | Release notes | Source |
 |---|---|---|---|
-| Full — your local Bitcoin Core | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-P2P-Full-0.3.7.zip) | [Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261207-pq-wallets) | [Source](Source) |
-| Light — Bitcoin headers and transaction proofs | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-P2P-Light-0.3.7.zip) | [Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261207-pq-wallets) | [Source](Source) |
+| Full — your local Bitcoin Core | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-P2P-Full-0.3.8.zip) | [Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet) | [Source](Source) |
+| Light — Bitcoin headers and transaction proofs | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-P2P-Light-0.3.8.zip) | [Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet) | [Source](Source) |
 
 Posting requires confirmed paying funds plus fees, with local input allocations and maker/taker rechecks. Orders have native Trade, Open trade and Cancel buttons; title and description fields are removed. Peer discovery and reconnection are automatic, with TLS 1.3 and identity verification. Allocations are local, not on-chain escrow; general wallet withdrawals are not included.
 

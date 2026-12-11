@@ -1,6 +1,6 @@
-# SUMUWW 0.57.79
+# SUMUWW 0.57.80
 
-[Create a wallet and move SMW in PC 0.57.79](WALLET_GUIDE.md)
+[Create a wallet and move SMW in PC 0.57.80](WALLET_GUIDE.md)
 
 Choose White mode or Dark mode; the setting is saved for the next launch. Pages and text adjust to the window size. The startup screen shows block download progress, and the mining panel shows the selected CPU or GPU.
 
@@ -22,7 +22,7 @@ All 34 UI languages remain available. Preserve encrypted wallets and valid chain
 
 Extract the complete Windows ZIP and run SUMUWW.exe.
 
-[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261206-proof-sync) · [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Windows-Source-0.57.79.zip) · [Current specification](Source/NODE_FEATURES.md)
+[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet) · [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Windows-Source-0.57.80.zip) · [Current specification](Source/NODE_FEATURES.md)
 
 <!-- payment-policy-20261116 -->
 

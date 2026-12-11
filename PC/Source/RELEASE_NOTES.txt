@@ -1,3 +1,6 @@
+0.57.80
+Invalid connection proofs no longer delay subsequent proofs. Repeated handshakes start synchronization only once per connection. Indexed address queries and separate mobile wallet reads keep peer communication responsive.
+
 SUMUWW 0.57.79
 
 Nodes skip repeat signature checks when a peer resends an identical, previously verified connection proof. GPU mining no longer pauses between hardware batches on PC.

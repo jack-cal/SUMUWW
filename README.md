@@ -14,21 +14,23 @@ SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connectio
 
 [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Exchange-0.1.1.zip) · [Source and setup](Exchange) · [Release](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261207-pq-wallets)
 
-## Current downloads — 7 December 2026
+## Current downloads — 11 December 2026
 
 | Component | Version | Download | Source |
 |---|---|---|---|
-| Windows full node, wallet and miner | 0.57.79 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-PC-0.57.79.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Windows-Source-0.57.79.zip) |
-| Android full node, wallet and miner | 0.7.13 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Android-0.7.13.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261206-proof-sync/SUMUWW-Android-Source-0.7.13.zip) |
-| Windows ordinary wallet | 1.0.20 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Wallet-1.0.20.zip) | [Source](Wallet/Desktop) |
-| Android ordinary wallet | 1.1.18 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Wallet-Android-1.1.18.apk) | [Source](Wallet/Source) |
-| Local block explorer | 0.4.12 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-Explorer-0.4.12.exe) | [Source](Explorer/Source) |
-| P2P Full — SMW/BTC trading | 0.3.7 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-P2P-Full-0.3.7.zip) | [Source](P2P/Source) |
-| P2P Light — SMW/BTC trading | 0.3.7 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261207-pq-wallets/SUMUWW-P2P-Light-0.3.7.zip) | [Source](P2P/Source) |
+| Windows full node, wallet and miner | 0.57.80 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-PC-0.57.80.zip) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Windows-Source-0.57.80.zip) |
+| Android full node, wallet and miner | 0.7.14 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Android-0.7.14.apk) | [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Android-Source-0.7.14.zip) |
+| Windows ordinary wallet | 1.0.21 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Wallet-1.0.21.zip) | [Source](Wallet/Desktop) |
+| Android ordinary wallet | 1.1.19 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Wallet-Android-1.1.19.apk) | [Source](Wallet/Source) |
+| Local block explorer | 0.4.13 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Explorer-0.4.13.exe) | [Source](Explorer/Source) |
+| P2P Full — SMW/BTC trading | 0.3.8 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-P2P-Full-0.3.8.zip) | [Source](P2P/Source) |
+| P2P Light — SMW/BTC trading | 0.3.8 | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-P2P-Light-0.3.8.zip) | [Source](P2P/Source) |
 
-[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261207-pq-wallets) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.5](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
+[Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet) · [Payment policy](Documentation/PAYMENT_POLICY.md) · [Whitepaper 2.5](Documentation/Whitepaper/WHITEPAPER.md) · [34-language reading editions](Documentation/Whitepaper/i18n/index.html) · [Installation and compatibility](Documentation/COMPONENT_SUITE.md)
 
 ## Latest changes
+
+- Invalid connection proofs no longer delay subsequent proofs. Repeated handshakes start synchronization only once per connection. Indexed address queries and separate mobile wallet reads keep peer communication responsive.
 
 - Reconnecting peers no longer trigger repeat signature checks for identical, previously verified connection proofs. PC GPU mining no longer pauses between hardware batches.
 

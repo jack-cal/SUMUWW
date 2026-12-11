@@ -19,9 +19,16 @@ class LinkTransportTests(unittest.IsolatedAsyncioTestCase):
             runtime.publish=AsyncMock()
             for row in fixture.chain.connection.execute('SELECT hash FROM blocks'):
                 runtime.keys.put('job:'+row[0].hex(),{'done':True})
-            runtime.deferred[digest(proof)]=proof
+            self.assertFalse(runtime.defer_proof(None, 'peer'))
+            self.assertEqual({}, runtime.deferred)
+            # Drain a stale entry left by an earlier implementation before the valid proof.
+            runtime.deferred['old-entry'] = None
+            runtime.providers['old-entry'] = 'peer'
+            self.assertTrue(runtime.defer_proof(proof, 'peer'))
             await runtime.background();await asyncio.sleep(0)
             runtime.publish.assert_awaited_once_with('proof',proof)
+            self.assertFalse(runtime.deferred)
+            self.assertFalse(runtime.providers)
             runtime.deferred[digest(proof)]=proof
             await runtime.background();await asyncio.sleep(0)
             self.assertEqual(1,runtime.publish.await_count)
