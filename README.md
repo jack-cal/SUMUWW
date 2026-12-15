@@ -4,10 +4,6 @@ Validating full nodes and ordinary wallets enforce the connection-proof candidat
 
 SUMUWW is an independent SHA-256d proof-of-work coin with asynchronous connection proofs. Nodes select the chain with the most cumulative work that preserves verified connection checkpoints. Existing wallets, valid chain history, issuance and halvings are preserved.
 
-## Donations
-
-[Support SUMUWW development](Donations/README.md)
-
 ## Exchange integration
 
 [SUMUWW Exchange Integration 0.1.1](Exchange/README.md) provides deposit tracking and externally signed withdrawals for exchange systems.
