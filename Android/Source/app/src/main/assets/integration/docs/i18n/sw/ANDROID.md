@@ -55,4 +55,4 @@ Baada ya kupokea jibu halali la toleo, nodi huipa nodi nyingine muda wa kutuma u
 
 <!-- poll-recovery-20261119 -->
 
-Usasishaji wa ulandanishi unajaribiwa tena baada ya hitilafu ya ndani. Hitilafu ya nodi moja rika haisimamishi tena masasisho ya nodi nyingine. Uchimbaji bado unahitaji nodi rika iliyothibitishwa hivi karibuni; muunganisho ulio wazi pekee hautoshi. Uchimbaji unapoanzishwa kwenye simu, sasa husubiri ulandanishi ukamilike badala ya kusimama mara moja. Kusimama kwa uchakataji wa mtandao wakati wa kuhakiki uthibitisho wa muunganisho na kuomba historia kumerekebishwa. Uchimbaji wa chinichini unaendelea.
+Usasishaji wa ulandanishi unajaribiwa tena baada ya hitilafu ya ndani. Hitilafu ya nodi moja rika haisimamishi tena masasisho ya nodi nyingine. Uchimbaji bado unahitaji nodi rika iliyothibitishwa hivi karibuni. Uchimbaji unapoanzishwa kwenye simu, sasa husubiri ulandanishi ukamilike badala ya kusimama mara moja. Kusimama kwa uchakataji wa mtandao wakati wa kuhakiki uthibitisho wa muunganisho na kuomba historia kumerekebishwa. Uchimbaji wa chinichini unaendelea.

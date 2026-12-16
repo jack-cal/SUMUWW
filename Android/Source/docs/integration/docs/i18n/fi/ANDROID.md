@@ -55,4 +55,4 @@ Saatuaan kelvollisen versiotiedon solmu antaa toiselle osapuolelle aikaa lähett
 
 <!-- poll-recovery-20261119 -->
 
-Synkronoinnin päivitystä yritetään uudelleen sisäisen virheen jälkeen. Yhden vertaiskoneen virhe ei enää pysäytä muiden vertaiskoneiden päivityksiä. Louhinta edellyttää edelleen äskettäin varmennettua vertaiskonetta; pelkkä avoin yhteys ei riitä. Puhelimella käynnistetty louhinta odottaa nyt synkronointia sen sijaan, että se pysähtyisi heti. Verkon pysähtyminen yhteystodisteiden tarkistuksen ja historiakyselyjen aikana on korjattu. Taustalouhinta jatkuu.
+Synkronoinnin päivitystä yritetään uudelleen sisäisen virheen jälkeen. Yhden vertaiskoneen virhe ei enää pysäytä muiden vertaiskoneiden päivityksiä. Louhinta edellyttää edelleen äskettäin varmennettua vertaiskonetta. Puhelimella käynnistetty louhinta odottaa nyt synkronointia sen sijaan, että se pysähtyisi heti. Verkon pysähtyminen yhteystodisteiden tarkistuksen ja historiakyselyjen aikana on korjattu. Taustalouhinta jatkuu.

@@ -32,7 +32,7 @@ If the remainder cannot support viable change, no change output is created and t
 
 `plan_payment` returns one `PaymentPlan`: selected inputs, exact outputs, spent-output values and the quote. Its signing method adds witnesses to that plan without selecting new coins or changing outputs. The service retains the resulting signed transaction under one expiring, single-use quote identifier. Confirming the quote submits those retained signed bytes; it does not call the planner or signer again.
 
-Preparation may produce signatures before the confirmation dialog is accepted. The invariant is that the displayed amounts and fee describe the same signed transaction that confirmation submits. This is not a claim that signing happens only after the user clicks Confirm.
+Preparation may produce signatures before the confirmation dialog is accepted. The invariant is that the displayed amounts and fee describe the same signed transaction that confirmation submits.
 
 A replaced or expired quote, a locked or changed wallet, a changed node instance, a conflicting pending spend or a reorganization can prevent submission. The user must prepare and review a fresh quote. There is no automatic payment retry. Acceptance into the local mempool is not a block confirmation; confirmations can also change during a reorganization.
 

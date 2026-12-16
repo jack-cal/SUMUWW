@@ -55,4 +55,4 @@ Depois de receber uma resposta de versão válida, o nó dá ao par tempo para e
 
 <!-- poll-recovery-20261119 -->
 
-A atualização da sincronização é tentada novamente após um erro interno. Uma falha num par já não interrompe as atualizações dos outros pares. A mineração continua a exigir um par verificado recentemente; uma ligação aberta, por si só, não basta. Ao iniciar a mineração no celular, o aplicativo aguarda a sincronização em vez de parar imediatamente. Foram corrigidos os travamentos da rede durante a verificação de provas de conexão e consultas ao histórico. A mineração em segundo plano continua ativa.
+A atualização da sincronização é tentada novamente após um erro interno. Uma falha num par já não interrompe as atualizações dos outros pares. A mineração continua a exigir um par verificado recentemente. Ao iniciar a mineração no celular, o aplicativo aguarda a sincronização em vez de parar imediatamente. Foram corrigidos os travamentos da rede durante a verificação de provas de conexão e consultas ao histórico. A mineração em segundo plano continua ativa.

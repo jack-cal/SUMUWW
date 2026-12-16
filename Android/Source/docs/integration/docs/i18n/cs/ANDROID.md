@@ -55,4 +55,4 @@ Po přijetí platné odpovědi s verzí dá uzel protistraně čas na odeslání
 
 <!-- poll-recovery-20261119 -->
 
-Po interní chybě se aktualizace synchronizace zkusí znovu. Chyba jednoho protějšku již nezastaví aktualizace ostatních. Těžba stále vyžaduje nedávno ověřený protějšek; samotné otevřené připojení nestačí. Při spuštění těžba v telefonu nyní počká na synchronizaci, místo aby se okamžitě zastavila. Bylo opraveno zastavování síťového zpracování při ověřování důkazů spojení a načítání historie. Těžba na pozadí pokračuje.
+Po interní chybě se aktualizace synchronizace zkusí znovu. Chyba jednoho protějšku již nezastaví aktualizace ostatních. Těžba stále vyžaduje nedávno ověřený protějšek. Při spuštění těžba v telefonu nyní počká na synchronizaci, místo aby se okamžitě zastavila. Bylo opraveno zastavování síťového zpracování při ověřování důkazů spojení a načítání historie. Těžba na pozadí pokračuje.

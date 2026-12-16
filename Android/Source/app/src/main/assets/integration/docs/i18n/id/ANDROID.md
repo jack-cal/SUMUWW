@@ -55,4 +55,4 @@ Setelah menerima respons versi yang sah, simpul memberi simpul lain waktu untuk 
 
 <!-- poll-recovery-20261119 -->
 
-Pembaruan sinkronisasi dicoba kembali setelah terjadi kesalahan internal. Kesalahan pada satu peer tidak lagi menghentikan pembaruan peer lain. Penambangan tetap memerlukan peer yang baru saja diverifikasi; koneksi yang terbuka saja tidak cukup. Saat penambangan dimulai di ponsel, aplikasi kini menunggu sinkronisasi selesai, bukan langsung berhenti. Terhentinya pemrosesan jaringan saat memverifikasi bukti koneksi dan meminta riwayat telah diperbaiki. Penambangan latar belakang tetap aktif.
+Pembaruan sinkronisasi dicoba kembali setelah terjadi kesalahan internal. Kesalahan pada satu peer tidak lagi menghentikan pembaruan peer lain. Penambangan tetap memerlukan peer yang baru saja diverifikasi. Saat penambangan dimulai di ponsel, aplikasi kini menunggu sinkronisasi selesai, bukan langsung berhenti. Terhentinya pemrosesan jaringan saat memverifikasi bukti koneksi dan meminta riwayat telah diperbaiki. Penambangan latar belakang tetap aktif.

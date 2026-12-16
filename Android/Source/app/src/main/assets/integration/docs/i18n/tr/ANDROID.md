@@ -55,4 +55,4 @@ Düğüm, geçerli bir sürüm yanıtı aldıktan sonra karşı düğüme onay g
 
 <!-- poll-recovery-20261119 -->
 
-Dahili bir hatadan sonra eşitleme güncellemesi yeniden denenir. Bir eşte oluşan hata artık diğer eşlerin güncellemelerini durdurmaz. Madencilik için hâlâ yakın zamanda doğrulanmış bir eş gerekir; bağlantının açık kalması tek başına yeterli değildir. Telefonda madencilik başlatıldığında artık hemen durmak yerine eşitlemenin tamamlanması beklenir. Bağlantı kanıtlarının doğrulanması ve geçmişin sorgulanması sırasında ağ işlemlerinin durması düzeltildi. Arka planda madencilik devam eder.
+Dahili bir hatadan sonra eşitleme güncellemesi yeniden denenir. Bir eşte oluşan hata artık diğer eşlerin güncellemelerini durdurmaz. Madencilik için hâlâ yakın zamanda doğrulanmış bir eş gerekir. Telefonda madencilik başlatıldığında artık hemen durmak yerine eşitlemenin tamamlanması beklenir. Bağlantı kanıtlarının doğrulanması ve geçmişin sorgulanması sırasında ağ işlemlerinin durması düzeltildi. Arka planda madencilik devam eder.

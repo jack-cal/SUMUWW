@@ -55,4 +55,4 @@ Dopo una risposta di versione valida, il nodo lascia al suo interlocutore il tem
 
 <!-- poll-recovery-20261119 -->
 
-Dopo un errore interno, l’aggiornamento della sincronizzazione viene ritentato. Un errore su un peer non interrompe più gli aggiornamenti degli altri peer. Il mining richiede ancora un peer verificato di recente: una connessione aperta da sola non basta. All’avvio, il mining sul telefono attende ora la sincronizzazione anziché interrompersi subito. Risolti i blocchi della rete durante la verifica delle prove di connessione e le consultazioni della cronologia. Il mining in background resta attivo.
+Dopo un errore interno, l’aggiornamento della sincronizzazione viene ritentato. Un errore su un peer non interrompe più gli aggiornamenti degli altri peer. Il mining richiede ancora un peer verificato di recente. All’avvio, il mining sul telefono attende ora la sincronizzazione anziché interrompersi subito. Risolti i blocchi della rete durante la verifica delle prove di connessione e le consultazioni della cronologia. Il mining in background resta attivo.

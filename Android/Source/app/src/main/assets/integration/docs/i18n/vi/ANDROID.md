@@ -55,4 +55,4 @@ Sau khi nhận được phản hồi phiên bản hợp lệ, nút dành thời 
 
 <!-- poll-recovery-20261119 -->
 
-Việc cập nhật đồng bộ được thử lại sau khi xảy ra lỗi nội bộ. Lỗi ở một nút ngang hàng không còn làm dừng cập nhật của các nút khác. Hoạt động đào vẫn yêu cầu một nút vừa được xác minh; chỉ duy trì kết nối là chưa đủ. Khi bắt đầu đào trên điện thoại, ứng dụng sẽ chờ đồng bộ hoàn tất thay vì dừng ngay lập tức. Đã sửa lỗi xử lý mạng bị dừng khi xác minh bằng chứng liên kết và truy vấn lịch sử. Đào nền vẫn tiếp tục hoạt động.
+Việc cập nhật đồng bộ được thử lại sau khi xảy ra lỗi nội bộ. Lỗi ở một nút ngang hàng không còn làm dừng cập nhật của các nút khác. Hoạt động đào vẫn yêu cầu một nút vừa được xác minh. Khi bắt đầu đào trên điện thoại, ứng dụng sẽ chờ đồng bộ hoàn tất thay vì dừng ngay lập tức. Đã sửa lỗi xử lý mạng bị dừng khi xác minh bằng chứng liên kết và truy vấn lịch sử. Đào nền vẫn tiếp tục hoạt động.

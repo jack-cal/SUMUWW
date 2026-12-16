@@ -55,4 +55,4 @@ När noden har fått ett giltigt versionssvar får motparten tid att skicka en b
 
 <!-- poll-recovery-20261119 -->
 
-Efter ett internt fel görs ett nytt försök att uppdatera synkroniseringen. Ett fel hos en peer stoppar inte längre uppdateringarna för andra peers. Mining kräver fortfarande en nyligen verifierad peer; en öppen anslutning räcker inte. När utvinning startas på telefonen väntar den nu på synkronisering i stället för att stanna direkt. Nätverksstopp vid verifiering av anslutningsbevis och hämtning av historik har åtgärdats. Utvinning i bakgrunden fortsätter.
+Efter ett internt fel görs ett nytt försök att uppdatera synkroniseringen. Ett fel hos en peer stoppar inte längre uppdateringarna för andra peers. Mining kräver fortfarande en nyligen verifierad peer. När utvinning startas på telefonen väntar den nu på synkronisering i stället för att stanna direkt. Nätverksstopp vid verifiering av anslutningsbevis och hämtning av historik har åtgärdats. Utvinning i bakgrunden fortsätter.

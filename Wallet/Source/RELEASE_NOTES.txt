@@ -36,8 +36,7 @@ other tasks so it does not unnecessarily delay network handling.
 The Windows wallet is rebuilt with the shared current desktop core. Android
 retains its platform adapters and uses the matching Android core changes.
 Wallet formats, addresses, consensus rules and saved language preferences are
-unchanged. All 34 offline UI languages remain available. No external automatic
-translation service was used. No new UI strings are introduced by these fixes.
+unchanged. All 34 offline UI languages remain available.
 
 Android retains application ID org.sumuww.wallet.current and versionCode 13,
 with the same Wallet Current signing certificate for in-place updates from

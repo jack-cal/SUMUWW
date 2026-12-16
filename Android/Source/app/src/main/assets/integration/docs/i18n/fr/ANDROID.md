@@ -55,4 +55,4 @@ Après une réponse de version valide, le nœud laisse au pair le temps d’envo
 
 <!-- poll-recovery-20261119 -->
 
-La mise à jour de la synchronisation est relancée après une erreur interne. Une erreur sur un pair ne bloque plus les mises à jour des autres pairs. Le minage nécessite toujours un pair vérifié récemment ; une connexion ouverte ne suffit pas. Au démarrage, le minage sur téléphone attend désormais la synchronisation au lieu de s’arrêter immédiatement. Les blocages réseau pendant la vérification des preuves de connexion et la consultation de l’historique ont été corrigés. Le minage en arrière-plan reste actif.
+La mise à jour de la synchronisation est relancée après une erreur interne. Une erreur sur un pair ne bloque plus les mises à jour des autres pairs. Le minage nécessite toujours un pair vérifié récemment. Au démarrage, le minage sur téléphone attend désormais la synchronisation au lieu de s’arrêter immédiatement. Les blocages réseau pendant la vérification des preuves de connexion et la consultation de l’historique ont été corrigés. Le minage en arrière-plan reste actif.

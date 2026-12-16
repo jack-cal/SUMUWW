@@ -55,4 +55,4 @@ Na een geldig antwoord met de versiegegevens geeft de node de andere node tijd o
 
 <!-- poll-recovery-20261119 -->
 
-Na een interne fout wordt de synchronisatiecontrole opnieuw geprobeerd. Een fout bij één peer stopt de controles van andere peers niet meer. Mining vereist nog steeds een onlangs gecontroleerde peer; alleen een open verbinding is niet voldoende. Bij het starten wacht het minen op de telefoon nu op synchronisatie, in plaats van meteen te stoppen. Vastlopen van het netwerk bij het verifiëren van verbindingsbewijzen en het opvragen van de geschiedenis is verholpen. Minen op de achtergrond blijft actief.
+Na een interne fout wordt de synchronisatiecontrole opnieuw geprobeerd. Een fout bij één peer stopt de controles van andere peers niet meer. Mining vereist nog steeds een onlangs gecontroleerde peer. Bij het starten wacht het minen op de telefoon nu op synchronisatie, in plaats van meteen te stoppen. Vastlopen van het netwerk bij het verifiëren van verbindingsbewijzen en het opvragen van de geschiedenis is verholpen. Minen op de achtergrond blijft actief.

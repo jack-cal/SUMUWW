@@ -55,4 +55,4 @@ After a valid version reply, the node gives its peer time to acknowledge it. If 
 
 <!-- poll-recovery-20261119 -->
 
-Synchronization refresh now retries after an internal error. A failed peer no longer stops refreshes for other peers. Mining still requires a recently verified peer; an open connection alone is not enough. Mobile mining now waits for synchronization at startup instead of stopping immediately. Fixed network stalls during connection-proof verification and history queries. Background mining remains active.
+Synchronization refresh now retries after an internal error. A failed peer no longer stops refreshes for other peers. Mining still requires a recently verified peer. Mobile mining now waits for synchronization at startup instead of stopping immediately. Fixed network stalls during connection-proof verification and history queries. Background mining remains active.

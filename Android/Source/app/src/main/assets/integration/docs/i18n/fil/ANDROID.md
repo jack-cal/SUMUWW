@@ -55,4 +55,4 @@ Kapag nakatanggap ng wastong tugon tungkol sa bersyon, binibigyan ng node ng ora
 
 <!-- poll-recovery-20261119 -->
 
-Muling sinusubukan ang pag-update ng pag-synchronize kapag may panloob na error. Hindi na nahihinto ang pag-update ng ibang peer dahil sa error ng isang peer. Kailangan pa rin sa pagmimina ang isang peer na kamakailan lang napatunayan; hindi sapat na bukas lang ang koneksyon. Kapag sinimulan ang pagmimina sa telepono, hinihintay na nitong matapos ang pag-synchronize sa halip na agad huminto. Naayos ang paghinto ng pagproseso ng network habang sinusuri ang mga patunay ng koneksyon at kinukuha ang kasaysayan. Tuloy ang pagmimina sa background.
+Muling sinusubukan ang pag-update ng pag-synchronize kapag may panloob na error. Hindi na nahihinto ang pag-update ng ibang peer dahil sa error ng isang peer. Kailangan pa rin sa pagmimina ang isang peer na kamakailan lang napatunayan. Kapag sinimulan ang pagmimina sa telepono, hinihintay na nitong matapos ang pag-synchronize sa halip na agad huminto. Naayos ang paghinto ng pagproseso ng network habang sinusuri ang mga patunay ng koneksyon at kinukuha ang kasaysayan. Tuloy ang pagmimina sa background.

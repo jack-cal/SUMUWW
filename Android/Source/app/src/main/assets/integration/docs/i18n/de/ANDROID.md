@@ -55,4 +55,4 @@ Nach einer gültigen Versionsantwort gibt der Knoten der Gegenstelle Zeit für d
 
 <!-- poll-recovery-20261119 -->
 
-Nach einem internen Fehler wird die Synchronisierungsabfrage erneut versucht. Ein Fehler bei einem Peer unterbricht die Abfragen anderer Peers nicht mehr. Für das Mining ist weiterhin ein kürzlich überprüfter Peer erforderlich; eine offene Verbindung allein reicht nicht aus. Beim Start wartet das Mining auf dem Smartphone jetzt auf die Synchronisierung, statt sofort abzubrechen. Netzwerkstillstände bei der Prüfung von Verbindungsnachweisen und beim Abrufen des Verlaufs wurden behoben. Das Mining im Hintergrund bleibt aktiv.
+Nach einem internen Fehler wird die Synchronisierungsabfrage erneut versucht. Ein Fehler bei einem Peer unterbricht die Abfragen anderer Peers nicht mehr. Für das Mining ist weiterhin ein kürzlich überprüfter Peer erforderlich. Beim Start wartet das Mining auf dem Smartphone jetzt auf die Synchronisierung, statt sofort abzubrechen. Netzwerkstillstände bei der Prüfung von Verbindungsnachweisen und beim Abrufen des Verlaufs wurden behoben. Das Mining im Hintergrund bleibt aktiv.

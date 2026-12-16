@@ -55,4 +55,4 @@ Po otrzymaniu poprawnej odpowiedzi z wersją węzeł daje drugiej stronie czas n
 
 <!-- poll-recovery-20261119 -->
 
-Po błędzie wewnętrznym aktualizacja synchronizacji jest ponawiana. Błąd jednego węzła równorzędnego nie zatrzymuje już aktualizacji pozostałych. Wydobywanie nadal wymaga niedawno zweryfikowanego węzła; samo otwarte połączenie nie wystarcza. Po uruchomieniu kopanie na telefonie czeka teraz na synchronizację, zamiast natychmiast się zatrzymywać. Naprawiono zatrzymywanie obsługi sieci podczas weryfikacji dowodów połączenia i odczytu historii. Kopanie w tle pozostaje aktywne.
+Po błędzie wewnętrznym aktualizacja synchronizacji jest ponawiana. Błąd jednego węzła równorzędnego nie zatrzymuje już aktualizacji pozostałych. Wydobywanie nadal wymaga niedawno zweryfikowanego węzła. Po uruchomieniu kopanie na telefonie czeka teraz na synchronizację, zamiast natychmiast się zatrzymywać. Naprawiono zatrzymywanie obsługi sieci podczas weryfikacji dowodów połączenia i odczytu historii. Kopanie w tle pozostaje aktywne.

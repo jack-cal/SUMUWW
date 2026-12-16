@@ -55,4 +55,4 @@ Når noden har mottatt et gyldig versjonssvar, får motparten tid til å sende e
 
 <!-- poll-recovery-20261119 -->
 
-Etter en intern feil forsøkes synkroniseringskontrollen på nytt. En feil hos én peer stopper ikke lenger kontrollen av andre peers. Mining krever fortsatt en peer som nylig er verifisert; en åpen forbindelse alene er ikke nok. Når utvinning startes på telefonen, venter den nå på synkronisering i stedet for å stoppe med en gang. Nettverksstans ved kontroll av forbindelsesbevis og henting av historikk er rettet. Utvinning i bakgrunnen fortsetter.
+Etter en intern feil forsøkes synkroniseringskontrollen på nytt. En feil hos én peer stopper ikke lenger kontrollen av andre peers. Mining krever fortsatt en peer som nylig er verifisert. Når utvinning startes på telefonen, venter den nå på synkronisering i stedet for å stoppe med en gang. Nettverksstans ved kontroll av forbindelsesbevis og henting av historikk er rettet. Utvinning i bakgrunnen fortsetter.

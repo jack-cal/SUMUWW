@@ -1,6 +1,6 @@
 # SUMUWW connection proof upgrade at source block 9,600
 
-Update every validating node and ordinary wallet before block 9,600. This is a block-height deadline, not a guaranteed calendar date. The new required rule applies to proofs whose source block is at least 9,600. Earlier valid proofs and chain history remain valid. Proof absence never blocks ordinary PoW mining or block acceptance. Equal-work branch selection can differ on old versions; do not keep operating an old validating client after activation.
+Update every validating node and ordinary wallet before block 9,600. The new required rule applies to proofs whose source block is at least 9,600. Earlier valid proofs and chain history remain valid. Proof absence never blocks ordinary PoW mining or block acceptance. Equal-work branch selection can differ on old versions; do not keep operating an old validating client after activation.
 
 The existing beacon, 20% event probability and three-witness sampler remain unchanged. After activation, each candidate supplies a signed activity response bound to the source, target, recent round and nonce. More than two thirds of the PoW-anchored beacon generation must approve the complete responder list they independently observed. Validators recompute the sampled witnesses from that certificate. The certificate proves this quorum's observations, not independent human ownership or universal Internet reachability. Byzantine-quorum control and identity concentration remain security assumptions.
 
