@@ -215,7 +215,8 @@ class PaymentPlan:
 
 
 def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
-                 mode='normal', rate=None, fixed_fee=None, discard_rate=WALLET_DISCARD_RATE):
+                 mode='normal', rate=None, fixed_fee=None, discard_rate=WALLET_DISCARD_RATE,
+                 deduct_fee_at_full_balance=False):
     """Select inputs and decide outputs once, before signing the reviewed payment."""
     require_int(amount_units, 1, MAX_MONEY)
     if not isinstance(wallet_script, bytes) or not isinstance(recipient_script, bytes):
@@ -236,7 +237,7 @@ def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
         else:
             chosen_rate, source, samples = parse_rate(rate, chain), 'manual_rate', 0
 
-        from .coinselection import fund_payment
+        from .coinselection import fund_payment, payment_weight
         recipient = TxOutput(amount_units, recipient_script)
         minimum_change = minimum_viable_change(TxOutput(0, wallet_script), discard_rate=discard_rate)
         pending = {(i.prev_txid, i.prev_index) for tx in chain.mempool_transactions() for i in tx.inputs}
@@ -248,13 +249,19 @@ def plan_payment(chain, wallet_script, recipient_script, amount_units, *,
         witness = (bytes(LOW_R_SIGNATURE_WITH_HASHTYPE_SIZE), bytes(33))
         if pq:
             witness = (bytes(3310), bytes(1952))
+        sweep = deduct_fee_at_full_balance and amount_units == sum(coin.output.value for _, coin in coins)
+        if sweep and automatic:
+            size = (payment_weight(len(coins), recipient, witness) + 3) // 4
+            chosen_rate, source, samples = _suggestion(chain, mode, size)
         selected, terms = fund_payment(
             coins, recipient, wallet_script, witness, chosen_rate, fixed_fee, cap, automatic,
-            minimum_change, max(discard_rate, DUST_RELAY_RATE), chain.mempool_policy.required_fee)
+            minimum_change, max(discard_rate, DUST_RELAY_RATE), chain.mempool_policy.required_fee, sweep=sweep)
         inputs = tuple(TxInput(*point) for point, _ in selected)
         prevouts = tuple(coin.output for _, coin in selected)
         outputs = (recipient,)
-        if terms.change:
+        if sweep:
+            outputs = (TxOutput(amount_units - terms.fee, recipient_script),)
+        elif terms.change:
             outputs += (TxOutput(terms.change, wallet_script),)
         quote = {'fee_units': terms.fee, 'estimated_vsize': terms.vsize, 'source': source,
                  'capped': terms.requested_fee > cap, 'sample_count': samples,

@@ -4,7 +4,7 @@ Reviewed on 16 November 2026 for Windows node 0.57.60, Windows wallet 1.0.14, An
 
 ## Amounts, fees and virtual size
 
-One SMW is 100,000,000 yugeon. The transaction fee is the sum of the spent output values minus the sum of the new output values. A fee transfers existing coins and does not create new issuance. The recipient receives the requested amount; the sender also pays the reviewed fee.
+One SMW is 100,000,000 yugeon. The transaction fee is the sum of the spent output values minus the sum of the new output values. A fee transfers existing coins and does not create new issuance. For a partial payment, the recipient receives the requested amount and the sender pays the fee separately. When you enter the full available balance in the PC or Android app or in Android Wallet, the fee comes out of that balance. The confirmation screen shows the amount the recipient will receive.
 
 A rate is expressed in yugeon per virtual byte, or yugeon/vB. Transaction weight is three times the non-witness serialized size plus the full serialized size. Virtual size is `(weight + 3) // 4`. Fractional-rate calculations round the required fee upward to whole yugeon.
 

@@ -1,91 +1,20 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUMUWW Whitepaper 2.4</title><style>body{max-width:1000px;margin:24px auto;padding:24px;font:17px/1.8 system-ui,sans-serif;color:#193348;background:#f7f9fc}a{color:#075f91}h1,h2{line-height:1.4}p{overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate}table{border-collapse:collapse}th,td{padding:8px;border:1px solid #b9cadd}nav{display:flex;gap:14px;flex-wrap:wrap}.policy-update{border-block-start:1px solid #b9cadd;margin-block-start:24px;padding-block-start:16px}html[lang="mn-Mong"] p{font-family:"Mongolian Baiti","Noto Sans Mongolian",serif;writing-mode:vertical-lr;max-height:38rem;overflow:auto}</style></head><body><blockquote>
-<p>Document edition 2.4, 16 November 2026. Source-block 9,600 activation.</p>
-</blockquote>
-<h1>SUMUWW Whitepaper</h1>
-<h2>Purpose and scope</h2>
-<p>SUMUWW is an independent coin with its own genesis block, transaction history, network and UTXO set. It implements SHA-256d proof of work, UTXO accounting, secp256k1 verification of owner signatures, independent node validation of blocks and transactions, and chain selection by valid cumulative work.</p>
-<h2>SUMUWW connection proof</h2>
-<p>A connection proof records the endorsement of a specific parent block A and its direct child B. After A is mined, A's producer handles the proof in the background once B is known. Requests remain bound to that pair. Block creation, acceptance and propagation do not wait for the proof.</p>
-<p>Three selected nodes each sign the same network, A/B hashes, height, witness team and randomness context with Ed25519. Each node splits its 64-byte signature into two 32-byte halves and returns them to A's producer: six pieces in total. The three front halves form a 96-byte bundle for A; the three back halves form another for B. Each bundle is compressed only if it becomes smaller; otherwise it keeps its original encoding.</p>
-<p>A's producer signs the paired attachment; B's producer verifies it and signs a receipt binding the same pair. The completed record is stored and relayed. Attachments reference the exact block hashes without rewriting mined block bytes. Reassembly restores three verifiable signatures, not a private key. The proof attests to this signed connection; every block still requires independent consensus validation.</p>
-<h2>Random selection and distributed randomness</h2>
-<p>A verified threshold beacon selects a connection event with probability 20%. This is not a fixed five-block schedule or a guarantee of completed proofs. The producer probes its entire discovered identity inventory and samples three distinct responding identities without replacement. A response establishes availability at that round, not a promise of a later reply.</p>
-<p>For source blocks at or above 9,600, a completed proof must include a certified active-candidate list. Activity signatures bind the network, A/B pair, recent round, anchored generation and nonce. More than two thirds of the PoW-anchored beacon generation must approve the complete responder set they independently observed; validators then recompute the three witnesses from the existing beacon. Signing requires a round on the active chain no more than six blocks behind the tip. Historical proof verification does not impose that freshness test.</p>
-<p>Earlier valid proofs remain valid. After the tip reaches 9,600, an unfinished earlier job can use a new certified activity round while keeping its original A/B pair and event beacon. Earlier messages and signature pieces are archived; replies from different rounds are never combined. This does not reroll the 20% event lottery. A missing required quorum, an unavailable original beacon or a missing target producer may still prevent completion. Discovery has no registration fee, per-IP quota or fixed candidate count. One operator may run multiple identities. The certificate relies on the anchored quorum's honesty; it does not prove a worldwide complete census or independent human ownership.</p>
-<p>The random beacon uses Feldman DKG and threshold BLS, with its public setup anchored on chain before A. Enough valid shares reconstruct the same output despite some missing replies. Below the threshold, the proof remains incomplete while mining continues. Initial setup needs all listed dealers' contributions and a readiness quorum. Unavailable beacon groups can be replaced by background fresh-key DKG, with each replacement anchored in PoW and bound to its predecessor and an ancestor round. Old proofs keep their original key; new generations apply only to later source blocks. Recovery needs enough responsive participants and eventual delivery, and never gates mining. This is fresh-key recovery, not recovery of a lost old secret; same-key resharing is not implemented. Candidate-set certification at 9,600 adds quorum attestation; its scope and assumptions are stated above.</p>
-<h2>Chain selection and conflicting evidence</h2>
-<p>Valid cumulative PoW takes priority. From activation, equal-work branches are compared by the number of valid, nonconflicting proven connections on each branch, then by the smaller tip hash in the protocol's internal byte order. Repeated proofs of the same edge count once.</p>
-<p>Conflicting connections for the same parent/height position all receive zero weight, even if all three witnesses double-sign. Late proofs or newly revealed conflicts can change an equal-work choice. A valid greater-work branch still wins. Connection evidence does not provide irreversible finality, prevent every fork or guarantee resistance to a majority-hashrate attack.</p>
-<h2>Verification by a later node</h2>
-<p>A later node obtains the blocks, anchored randomness setup, completed paired proofs and relevant conflict evidence from peers. It decodes both bundles, decompressing only those marked as compressed, joins each witness's halves and verifies the three signatures, both producer receipts and the parent-child relationship. Missing or invalid evidence earns no connection weight; it does not by itself invalidate an otherwise valid PoW block. Independent verification requires the supporting records to remain available.</p>
-<h2>Issuance</h2>
-<p>Each of the first 150,000 blocks has a subsidy of 50 SMW. The subsidy then starts at 25 SMW and halves every 210,000 blocks, rounded down to an integer number of smallest units.</p>
-<table>
-<thead>
-<tr>
-<th>Block height</th>
-<th style="text-align: right;">Block subsidy</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0–149,999</td>
-<td style="text-align: right;">50 SMW</td>
-</tr>
-<tr>
-<td>150,000–359,999</td>
-<td style="text-align: right;">25 SMW</td>
-</tr>
-<tr>
-<td>360,000–569,999</td>
-<td style="text-align: right;">12.5 SMW</td>
-</tr>
-<tr>
-<td>570,000–779,999</td>
-<td style="text-align: right;">6.25 SMW</td>
-</tr>
-<tr>
-<td>780,000–989,999</td>
-<td style="text-align: right;">3.125 SMW</td>
-</tr>
-<tr>
-<td>6,660,000–6,869,999</td>
-<td style="text-align: right;">0.00000001 SMW</td>
-</tr>
-<tr>
-<td>H ≥ 6,870,000</td>
-<td style="text-align: right;">0 SMW</td>
-</tr>
-</tbody>
-</table>
-<pre><code class="language-text">0 &lt;= H &lt; 150000: S(H) = 5000000000
-H &gt;= 150000:
-    k = floor((H - 150000) / 210000)
-    if k &gt;= 32: S(H) = 0
-    otherwise: S(H) = floor(2500000000 / 2^k)
-</code></pre>
-<p>Nominal maximum issuance: <strong>17,999,999.97690000 SMW</strong>.
-Maximum excluding the unspendable genesis reward: <strong>17,999,949.97690000 SMW</strong>.</p>
-<p>A valid block's coinbase may claim the subsidy for its height plus fees from included transactions. Excess issuance is rejected. Fees transfer existing coins. The issuance rules contain no reserved developer allocation. There is no administrator authority for arbitrary issuance, freezing, confiscation or balance modification. A mining reward can be spent when spending height minus creation height is at least 100.</p>
-<h2>Proof of work and difficulty</h2>
-<p>The chain uses SHA-256d PoW with a 600-second target interval. Before height 8064, the original 2016-block adjustment applies. From 8064 through 8999, DGW v3 recalculates every block using the preceding 24 blocks on that branch. From 9000 it recalculates at 9000, 9010, 9020… using the same 24-block algorithm; intervening blocks retain their parent's difficulty. Nodes check the required target as well as the hash. Connection evidence adds no PoW work.</p>
-<h2>Transactions and UTXOs</h2>
-<p>One SMW equals 100,000,000 yugeon; one yugeon is 0.00000001 SMW. The ledger records unspent transaction outputs, or UTXOs. Transactions consume existing outputs and create new ones. Nodes check input existence, duplicates, maturity, owner signatures and amount totals to reject double spending and overspending. The basic spending format is native P2WPKH with <code>SIGHASH_ALL</code>.</p>
-<h2>Fees and protocol upgrades</h2>
-<!-- payment-policy-20261116 -->
-
-<p>The fee is the sum of inputs minus the sum of outputs. A payment quote includes a change output only when the wallet will actually create viable change. A remainder below the wallet's change threshold is added to the fee, and the resulting fee and total debit are shown for review. Rates are expressed in yugeon/vB; virtual size is transaction weight divided by four, rounded up.</p>
-<p>The wallet selects the inputs and outputs once and signs that same payment plan. Confirmation submits the stored signed transaction without rebuilding it or recalculating its fee. An expired quote or inputs spent in the meantime require a new review. Submission to the local queue is not confirmation in a block.</p>
-<p>For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate. </p>
-<!-- /payment-policy-20261116 -->
-
-<p>Automatic slow, normal and fast suggestions use the node’s current accepted transaction queue and ancestor packages. They do not use recent-block fee samples. Manual rates use yugeon/vB: vB measures data size, not currency. The final confirmation fixes the exact fee and total. The public default relay floor is 1 yugeon/vB; this is local policy, not a consensus ban on zero-fee blocks. A rejected transaction does not debit confirmed coins, although pending wallet inputs may remain reserved.</p>
-
-<p>Fees equal total inputs minus total outputs. The sender pays the fee in addition to the payment; the recipient receives the full specified amount. Included fees may be claimed by the block miner at the block reward address with the subsidy. There is no developer share, automatic burn or additional issuance. A higher fee can improve the chance of inclusion when blocks are congested, but does not change the target block interval or guarantee faster propagation or confirmation.</p>
-<p>Each node still validates independently; neither the author nor an API caller can force upgrades or mint, freeze or rewrite balances. Adoption of changed consensus rules is voluntary and may split the chain. These rules do not cryptographically prevent people from creating a fork. SUMUWW has a decentralized consensus architecture. Its practical decentralization depends on sustained participation by independent node operators and miners.</p>
-<h2>Activation and compatibility</h2>
-<p>Valid history through 8999 remains usable even when transmitted with an invalid later suffix. From 9000 every block must contain the producer's public-key commitment and satisfy the active difficulty rules. Compatibility is judged by block validity, not the software version name. At 9100, the exact P2WSH SHA256/preimage/CLTV spending template becomes available; this does not introduce a general-purpose script VM. Ordinary P2WPKH transfers and existing valid coins remain usable. The source-block 9,600 connection-proof rule requires coordinated node and wallet updates before that height. Missing proof does not invalidate a valid PoW block, but old software can choose a different equal-work branch. General multisig and output-lock templates are implemented for explicit test-chain activation; public activation is not scheduled.</p>
-<h2>Participation and privacy</h2>
-<p>P2P peers can observe connection IP addresses. The protocol does not guarantee participant anonymity.</p>
-<hr />
-<p><a href="CONNECTION_PROOFS_9000.md">SUMUWW · A/B · Ed25519 · BLS</a> · <a href="HTLC_9100.md">HTLC · 9100</a></p></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SUMUWW Whitepaper</title><style>*{box-sizing:border-box}html{color:#192c3b;background:white;font:17px/1.68 system-ui,sans-serif}body{max-width:52rem;margin:0 auto;padding:clamp(1rem,4vw,3rem)}main{overflow-wrap:anywhere}h1,h2,h3{line-height:1.22;text-wrap:balance}h1{margin:0 0 .5rem;font-size:clamp(2rem,5vw,3rem)}h2{margin:1.8em 0 .45em;font-size:1.35rem}p{margin:.65em 0 1.05em}nav{border-top:1px solid #ccd5dd;margin-top:2rem;padding-top:1rem;display:flex;gap:1rem;flex-wrap:wrap}a{color:#125584}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate}table{border-collapse:collapse;max-width:100%}th,td{padding:.35em .6em;border-bottom:1px solid #cad4dc;text-align:start}html[lang="mn-Mong"] article{writing-mode:vertical-lr;text-orientation:mixed;height:70vh;max-width:100%;overflow:auto}html[lang="ko"]{word-break:keep-all}h2{break-after:avoid}@media print{nav{display:none}body{max-width:none;padding:0}p{orphans:3;widows:3}html{font-size:11pt}}</style></head><body><main><h1>SUMUWW Whitepaper</h1>
+<p>Edition 2.5 · 5 December 2026</p>
+<p>SUMUWW (SMW) is a peer-to-peer currency with its own genesis block and ledger. Miners order payments into blocks through proof of work. Each full node checks the blocks independently. At randomly selected points, witnesses and the producers of two consecutive blocks sign their connection. Once a node verifies the completed proof, that pair anchors the history it can adopt.</p>
+<h2>Transactions and ownership</h2>
+<p>The ledger records unspent transaction outputs (UTXOs). A payment consumes one or more outputs and creates new ones for the recipient and, when needed, for change. Each input must spend an existing, unspent output under its original conditions. Nodes check signatures and amounts and reject duplicate inputs. The difference between the input and output totals is the transaction fee.</p>
+<p>New wallets use ML-DSA-65, a post-quantum signature scheme. An output to such a wallet commits to a hash of its public key. To spend it, the owner supplies the public key and a signature that binds the network, the transaction, the input being spent and the amounts and locking conditions of all its inputs. The node checks the public key against the commitment and verifies the signature.</p>
+<p>Existing native P2WPKH outputs remain spendable with their original secp256k1 keys. A transfer to a post-quantum address spends the old output under its original rules and creates a new output protected by ML-DSA-65. Previously mined blocks and confirmed payments retain their history.</p>
+<h2>Proof of work</h2>
+<p>Every block header commits to its parent and to its transactions. A valid header’s double SHA-256 (SHA-256d) hash must be at or below the target calculated for that branch. The target block interval is ten minutes. Under the current difficulty rule, Dark Gravity Wave v3 uses the preceding 24 blocks to adjust the target every ten blocks. Between adjustments, the target stays the same.</p>
+<h2>Connection proofs</h2>
+<p>A connection proof binds the hashes of a specific parent block A and its direct child B. The producer of A collects the proof after B is known. Mining, block validation and propagation continue while the proof is assembled.</p>
+<p>A distributed randomness beacon determines whether to request a proof, with a 20% probability. The beacon combines threshold BLS signature shares under a group key established by distributed key generation and anchored on the chain before A. The resulting value also selects three distinct witnesses from the responding candidates. For source blocks at height 9,600 and above, more than two thirds of the members of the anchored beacon group must attest the candidate list. A verifier uses the same beacon value and list to reproduce the selection.</p>
+<p>Each witness signs the same A–B connection with Ed25519 and splits its 64-byte signature into two halves. The first halves form one bundle and the second halves form another. A bundle is compressed when doing so reduces its size. The producer of A signs the paired attachment, and the producer of B signs a receipt for it. Nodes relay this proof separately from the blocks. A verifier reconstructs all three witness signatures and checks both producers’ signatures against the exact block pair.</p>
+<h2>Checkpoints and chain selection</h2>
+<p>When a node accepts a completed proof for A → B, it records B as a checkpoint. Every chain the node subsequently adopts must contain B at that height and therefore preserve A and the history leading to it. Even a branch with more cumulative work cannot replace that connection.</p>
+<p>Beyond the checkpoint, the node selects the valid branch with the most cumulative proof of work. If work is equal, it prefers the branch with more distinct, nonconflicting proven connections, then the smaller tip hash in internal byte order. A later compatible proof can advance the checkpoint. Until a proof is complete, mining continues under the ordinary block rules.</p>
+<h2>Issuance and mining rewards</h2>
+<p>One SMW equals 100,000,000 yugeon, the smallest unit. The subsidy is 50 SMW per block through height 149,999 and 25 SMW starting at height 150,000. It halves every 210,000 blocks thereafter, rounded down to whole yugeon. From height 6,870,000 the subsidy is zero.</p>
+<p>The schedule totals <strong>17,999,999.9769 SMW</strong>, including the unspendable 50 SMW genesis reward. The maximum that can enter circulation is <strong>17,999,949.9769 SMW</strong>. A miner may claim up to the subsidy plus the fees of transactions in that block. Fees transfer existing SMW. A mining reward becomes spendable once the spending block is at least 100 heights above the reward block.</p></main><nav><a href="../index.html">Languages</a></nav></body></html>

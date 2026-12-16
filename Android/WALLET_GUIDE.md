@@ -1,4 +1,4 @@
-# Android wallet guide · SUMUWW 0.7.14
+# Android wallet guide · SUMUWW 0.7.15
 
 ## Create your first wallet
 
@@ -14,3 +14,7 @@
 4. Once the transfer is submitted, the app selects the receiving wallet automatically. Its confirmed balance updates when the transaction is included in a block. Use **Export encrypted backup** to save this wallet separately from your original backup.
 
 To switch wallets later, select **Lock wallet** in **Wallet management**, then tap `wallet.json` for the original wallet or `wallet-pq.json` for the new wallet. Enter the password to open it. Mining rewards that are still maturing in the original wallet can be moved once they become spendable.
+
+## Send the full available balance
+
+When you enter the full available balance, the wallet deducts the fee from that balance. Review the recipient amount, fee and total before sending.

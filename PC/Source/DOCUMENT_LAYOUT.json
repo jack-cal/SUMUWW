@@ -40,7 +40,7 @@
     "windows": "0.57.41",
     "android": "0.6.89"
   },
-  "whitepaper_revision": "whitepaper-20261022-r2",
+  "whitepaper_revision": "whitepaper-2.5",
   "connection_event_probability": {
     "numerator": 1,
     "denominator": 5
@@ -150,6 +150,6 @@
   ],
   "localized_update_scope": "The 0.57.46 / Android 0.6.95 yugeon fee policy, RBF, block reward breakdown, data records and isolated multisig/lock activation tests. Historical whitepapers and other topics retain their separately recorded translation scope.",
   "documentation_edition": "0.57.54",
-  "local_document_edition": "2.3",
+  "local_document_edition": "2.5",
   "peer_policy_update_scope": "The node operation guide and release notes describe the 125-peer connection budget and outbound relay roles in all 34 supported languages."
 }

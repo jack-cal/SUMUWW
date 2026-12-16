@@ -4,11 +4,11 @@ Update every validating full node and ordinary wallet before **block 9,600**. Th
 
 Read-only local block explorer for Windows. It reads the selected SUMUWW node's stored active chain and maintains its own query index; it does not synchronize a node itself.
 
-[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet) · [Source](Source) · [Current guide](Source/CURRENT_GUIDE.md)
+[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261216-android-wallet) · [Source](Source) · [Current guide](Source/CURRENT_GUIDE.md)
 
 The current build exposes block reward components, fee rates in yugeon/vB, local transaction replacement links when recorded, and revealed spending conditions. Missing historical fee information is reported as unknown. Public activation of multisig and output locks remains unscheduled.
 
-Download and run [SUMUWW Explorer 0.4.13](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Explorer-0.4.13.exe). The app supports 34 offline UI languages and saved language preferences. Existing node databases are opened read-only.
+Download and run [SUMUWW Explorer 0.4.13](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261216-android-wallet/SUMUWW-Explorer-0.4.13.exe). The app supports 34 offline UI languages and saved language preferences. Existing node databases are opened read-only.
 
 ## Version history
 

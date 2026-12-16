@@ -2,10 +2,10 @@
   "schema_version": 1,
   "windows": {
     "version": "0.57.80",
-    "release_url": "https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet"
+    "release_url": "https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261216-android-wallet"
   },
   "android": {
-    "version": "0.7.14",
-    "release_url": "https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet"
+    "version": "0.7.15",
+    "release_url": "https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261216-android-wallet"
   }
 }

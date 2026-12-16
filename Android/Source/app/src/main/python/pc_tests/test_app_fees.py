@@ -48,6 +48,23 @@ class PaymentQuoteTests(unittest.TestCase):
     def submit(self, quote):
         return self.service.submit_payment(quote['quote_id']).result(timeout=5)
 
+    def test_full_balance_deducts_fee_only_for_reviewed_transfers(self):
+        with self.assertRaisesRegex(Exception, 'Insufficient'):
+            self.service.send(BOB.address, '50', 'auto:normal').result(timeout=5)
+        with self.assertRaisesRegex(Exception, 'Insufficient'):
+            self.service.prepare_payment(BOB.address, '50.00000001', 'auto:normal').result(timeout=5)
+        quote = self.service.prepare_payment(BOB.address, '50', 'auto:normal').result(timeout=5)
+        self.assertEqual(quote['total_smw'], '50.00000000')
+        self.assertGreater(quote['fee_yugeon'], 0)
+        result = self.submit(quote)
+        with Chain(self.database, network=REGTEST) as chain:
+            tx, = chain.mempool_transactions()
+            out, = tx.outputs
+            self.assertEqual(out.script_pubkey, BOB.script_pubkey)
+            self.assertEqual(out.value + quote['fee_yugeon'], 50 * COIN)
+            self.assertEqual(quote['amount_smw'], f'{out.value // COIN}.{out.value % COIN:08d}')
+            self.assertEqual(result['txid'], hash_to_display(tx.txid()))
+
     def test_auto_initial_quote_and_submission_use_exact_fee(self):
         quote = self.prepare()
         self.assertEqual('1.00000000', quote['amount_smw'])

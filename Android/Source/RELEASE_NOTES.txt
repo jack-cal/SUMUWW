@@ -1,3 +1,6 @@
+0.7.15
+Entering the full available balance now deducts the fee from that balance and shows the recipient amount before confirmation.
+
 0.7.14
 Invalid connection proofs no longer delay subsequent proofs. Repeated handshakes start synchronization only once per connection. Indexed address queries and separate mobile wallet reads keep peer communication responsive.
 

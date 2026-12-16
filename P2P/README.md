@@ -21,8 +21,8 @@ Light's verification limits and funded-trade recovery.
 
 | Edition | Windows download | Release notes | Source |
 |---|---|---|---|
-| Full — your local Bitcoin Core | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-P2P-Full-0.3.8.zip) | [Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet) | [Source](Source) |
-| Light — Bitcoin headers and transaction proofs | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-P2P-Light-0.3.8.zip) | [Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet) | [Source](Source) |
+| Full — your local Bitcoin Core | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261216-android-wallet/SUMUWW-P2P-Full-0.3.8.zip) | [Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261216-android-wallet) | [Source](Source) |
+| Light — Bitcoin headers and transaction proofs | [Download](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261216-android-wallet/SUMUWW-P2P-Light-0.3.8.zip) | [Release notes](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261216-android-wallet) | [Source](Source) |
 
 Posting requires confirmed paying funds plus fees, with local input allocations and maker/taker rechecks. Orders have native Trade, Open trade and Cancel buttons; title and description fields are removed. Peer discovery and reconnection are automatic, with TLS 1.3 and identity verification. Allocations are local, not on-chain escrow; general wallet withdrawals are not included.
 

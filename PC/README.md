@@ -22,7 +22,7 @@ All 34 UI languages remain available. Preserve encrypted wallets and valid chain
 
 Extract the complete Windows ZIP and run SUMUWW.exe.
 
-[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261211-peer-wallet) · [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261211-peer-wallet/SUMUWW-Windows-Source-0.57.80.zip) · [Current specification](Source/NODE_FEATURES.md)
+[Release and checksums](https://github.com/jack-cal/SUMUWW/releases/tag/updates-20261216-android-wallet) · [Source](https://github.com/jack-cal/SUMUWW/releases/download/updates-20261216-android-wallet/SUMUWW-Windows-Source-0.57.80.zip) · [Current specification](Source/NODE_FEATURES.md)
 
 <!-- payment-policy-20261116 -->
 

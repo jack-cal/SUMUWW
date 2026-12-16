@@ -969,7 +969,7 @@ class AppService:
             quote = self._prepare_payment(*arguments)
             return self._submit_payment(quote['quote_id'])
         if operation == 'prepare_payment':
-            return self._prepare_payment(*arguments)
+            return self._prepare_payment(*arguments, deduct_fee_at_full_balance=True)
         if operation == 'prepare_migration':
             await self._halt_wallet_mining()
             return self._prepare_migration(*arguments)
@@ -994,7 +994,7 @@ class AppService:
             return await self._configure_privacy(*arguments)
         raise AppServiceError('Unknown service command')
 
-    def _prepare_payment(self, address, amount_string, fee_string):
+    def _prepare_payment(self, address, amount_string, fee_string, *, deduct_fee_at_full_balance=False):
         # Only this actor retains signed bytes. A second quote replaces the first.
         self._payment_quote = None
         if self._key is None:
@@ -1010,13 +1010,15 @@ class AppService:
                 rate, fee_string = fee_string[5:], None
             fixed_fee = None if fee_string is None else parse_amount(fee_string)
             plan = plan_payment(self._node.chain, self._script, script, amount,
-                                mode=mode, rate=rate, fixed_fee=fixed_fee)
+                                mode=mode, rate=rate, fixed_fee=fixed_fee,
+                                deduct_fee_at_full_balance=deduct_fee_at_full_balance)
             estimate = plan.quote
             fee = estimate['fee_units']
             source, capped = estimate['source'], estimate['capped']
             estimated_vsize = estimate['estimated_vsize']
             transaction = plan.sign(self._key)
             self._node.chain.mempool_policy.check_fee(transaction, fee)
+        amount = transaction.outputs[0].value
         quote_id = secrets.token_hex(16)
         self._payment_quote = {'id': quote_id, 'transaction': transaction,
                                'key': self._key, 'node': self._node,

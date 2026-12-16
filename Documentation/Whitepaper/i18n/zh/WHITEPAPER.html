@@ -1,2 +1,22 @@
 <!doctype html>
-<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>白皮书摘要与现行规则</title><style>*{box-sizing:border-box}html{color:#192c3b;background:white;font:17px/1.68 system-ui,sans-serif}body{max-width:52rem;margin:0 auto;padding:clamp(1rem,4vw,3rem)}main{overflow-wrap:anywhere}h1,h2,h3{line-height:1.22;text-wrap:balance}h1{margin:0 0 .5rem;font-size:clamp(2rem,5vw,3rem)}h2{margin:1.8em 0 .45em;font-size:1.35rem}p{margin:.65em 0 1.05em}nav{border-top:1px solid #ccd5dd;margin-top:2rem;padding-top:1rem;display:flex;gap:1rem;flex-wrap:wrap}a{color:#125584}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate}table{border-collapse:collapse;max-width:100%}th,td{padding:.35em .6em;border-bottom:1px solid #cad4dc;text-align:start}html[lang="mn-Mong"] article{writing-mode:vertical-lr;text-orientation:mixed;height:70vh;max-width:100%;overflow:auto}html[lang="ko"]{word-break:keep-all}h2{break-after:avoid}@media print{nav{display:none}body{max-width:none;padding:0}p{orphans:3;widows:3}html{font-size:11pt}}</style></head><body><main><h1>白皮书摘要与现行规则</h1><p>SUMUWW · 2.5 · 2026-12-05</p><article><p>SUMUWW 是一条采用 SHA-256d 工作量证明的独立区块链，目标出块间隔为十分钟。矿工可以获得区块补贴和区块内交易的手续费。</p><p>新钱包使用 ML-DSA-65 签署交易。节点依据被花费输出的条件验证签名。由原有 secp256k1 密钥控制的资金也可以转入抗量子地址。</p><p>分布式随机抽选以 20% 的概率选中区块之间的连接。三个见证节点用 Ed25519 为父区块与其直接子区块之间的连接签名，两个区块的生产者也分别签名。在此期间，挖矿照常进行。</p><p>节点接受完整证明后，子区块即成为检查点。此后，该节点只在保留这段历史的链之间比较累计工作量。</p><p>区块补贴在高度 150,000 时从 50 SMW 降至 25 SMW，此后每 210,000 个区块减半。最大发行量为 17,999,999.9769 SMW，其中包括无法花费的 50 SMW 创世区块奖励。</p></article></main><nav><a href="../en/WHITEPAPER.html">English · Whitepaper</a><a href="../index.html">34 languages</a></nav></body></html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SUMUWW 白皮书</title><style>*{box-sizing:border-box}html{color:#192c3b;background:white;font:17px/1.68 system-ui,sans-serif}body{max-width:52rem;margin:0 auto;padding:clamp(1rem,4vw,3rem)}main{overflow-wrap:anywhere}h1,h2,h3{line-height:1.22;text-wrap:balance}h1{margin:0 0 .5rem;font-size:clamp(2rem,5vw,3rem)}h2{margin:1.8em 0 .45em;font-size:1.35rem}p{margin:.65em 0 1.05em}nav{border-top:1px solid #ccd5dd;margin-top:2rem;padding-top:1rem;display:flex;gap:1rem;flex-wrap:wrap}a{color:#125584}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate}table{border-collapse:collapse;max-width:100%}th,td{padding:.35em .6em;border-bottom:1px solid #cad4dc;text-align:start}html[lang="mn-Mong"] article{writing-mode:vertical-lr;text-orientation:mixed;height:70vh;max-width:100%;overflow:auto}html[lang="ko"]{word-break:keep-all}h2{break-after:avoid}@media print{nav{display:none}body{max-width:none;padding:0}p{orphans:3;widows:3}html{font-size:11pt}}</style></head><body><main><article><h1>SUMUWW 白皮书</h1><p>SUMUWW · 2.5 · 2026-12-05</p>
+<p>SUMUWW（SMW）是一种点对点货币，拥有自己的创世区块和账本。矿工将交易排序并打包成区块，每个全节点独立验证。节点验证随机抽取的连接所对应的完整签名证明后，便固定此前的历史。</p>
+<h2>交易与所有权</h2>
+<p>每个输入按原有条件花费账本中尚未花费的交易输出（UTXO）。交易为收款人创建新输出，必要时另设找零输出。节点核对金额与签名，拒绝重复输入。输入总额减去输出总额即为手续费。</p>
+<p>新钱包使用 ML-DSA-65 签署交易。节点依据被花费输出的条件验证签名。由原有 secp256k1 密钥控制的资金也可以转入抗量子地址。</p>
+<p>输出记录公钥的哈希值。持有人花费时提交公钥和签名。签名涵盖网络、交易、当前输入以及所有输入所引用输出的金额和锁定条件。节点核对公钥哈希并验证签名。原生 P2WPKH 输出仍可用原密钥花费。转入抗量子地址会生成受新签名保护的输出，保留历史区块与已确认交易。</p>
+<h2>工作量证明</h2>
+<p>SUMUWW 是一条采用 SHA-256d 工作量证明的独立区块链，目标出块间隔为十分钟。矿工可以获得区块补贴和区块内交易的手续费。</p>
+<p>区块头关联父区块和本区块的交易。连续两次执行 SHA-256 得到的值须小于或等于该分支的目标值。Dark Gravity Wave v3 每隔10个区块依据之前24个区块调整一次目标值，两次调整之间保持不变。</p>
+<h2>区块连接证明</h2>
+<p>分布式随机抽选以 20% 的概率选中区块之间的连接。三个见证节点用 Ed25519 为父区块与其直接子区块之间的连接签名，两个区块的生产者也分别签名。在此期间，挖矿照常进行。</p>
+<p>父区块 A 的直接子区块 B 确定后，A 的生产者开始收集绑定两个哈希值的证明。区块验证和传播照常进行。分布式生成的群组公钥在 A 之前已记录在链上。合并达到门限的 BLS 部分签名所得的随机值，也用于从已响应的候选节点中选出互不相同的见证者。若 A 的高度达到9,600，候选名单须经该群组超过三分之二的成员签名认可。相同的名单和随机值可复现抽选结果。</p>
+<p>每个64字节的签名分为两半，三个前半段组成一包，三个后半段组成另一包。只有能缩小体积时才压缩。A 的生产者对两包一起签名，B 的生产者签署回执。证明单独传播。节点还原三个见证签名，并对照这一对区块验证全部五个签名。</p>
+<h2>检查点与链的选择</h2>
+<p>节点接受完整证明后，子区块即成为检查点。此后，该节点只在保留这段历史的链之间比较累计工作量。</p>
+<p>即使其他分支累计工作量更大，节点仍须保留同一高度的 B、A 及更早的历史。此后优先选择累计工作量最大的有效分支。若相同，选择互不冲突的不同已证明连接较多者。若仍相同，按内部字节顺序选链尖哈希值较小者。后续兼容的证明可以推进检查点。证明完成前仍按通常规则挖矿。</p>
+<h2>发行与挖矿奖励</h2>
+<p>1 SMW = 100 000 000 yugeon</p>
+<p>区块补贴在高度 150,000 时从 50 SMW 降至 25 SMW，此后每 210,000 个区块减半。最大发行量为 17,999,999.9769 SMW，其中包括无法花费的 50 SMW 创世区块奖励。</p>
+<p>每次减半都向下取整到整数 yugeon。从高度6,870,000起不再增发。最多可流通17,999,949.9769 SMW。矿工最多领取该区块的新增奖励与交易手续费之和。手续费来自已有的 SMW。奖励在区块高度增加至少100后方可花费。</p>
+</article></main><nav><a href="../en/WHITEPAPER.html">English</a><a href="../index.html">34 languages</a></nav></body></html>

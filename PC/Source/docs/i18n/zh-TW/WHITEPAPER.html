@@ -1,4 +1,22 @@
-<!doctype html><html lang="zh-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>白皮書摘要與現行規則</title><style>body{max-width:900px;margin:30px auto;padding:24px;font:18px/1.8 system-ui;color:#183248;background:#f5f8fc}a{color:#175f9e}nav{display:flex;flex-wrap:wrap;gap:14px}p{overflow-wrap:anywhere}aside{border:1px solid #b9cadd;padding:18px}</style><body><h1>白皮書摘要與現行規則</h1><p>SUMUWW · 2026-11-16 · 2.4</p><article><p>SUMUWW是採用UTXO的獨立SHA-256d鏈。1 SMW等於100,000,000 yugeon。礦工可領取新增發行獎勵與區塊內交易手續費。手續費移轉現有幣，不增加最大發行量。挖礦紀錄分別顯示區塊獎勵總額與個人地址收到的金額。自動手續費依據目前本機待處理交易，手動費率單位為yugeon/vB。600秒的目標出塊間隔並非確認時間保證。</p>
-<p>手續費等於輸入總額減去所有輸出的總額，找零也計入輸出。收款人收到的就是你填寫的轉帳金額。將交易納入區塊的礦工可領取這筆手續費。</p>
-<p>使用一筆 1 SMW 的輸入時，手續費會隨是否需要找零而改變。假設輸入和輸出都是 P2WPKH，費率為 1 yugeon/vB，傳送 0.99999890 SMW 時不用找零，手續費為 110 yugeon。用同一筆輸入傳送 0.8 SMW 時，會多一個找零輸出，手續費為 141 yugeon。扣除手續費後，餘額達到找零的最低金額，錢包才會找零。這項門檻將日後花用這筆找零的成本也算在內。低於門檻的餘額會計入送出前顯示的手續費。估算原生隔離見證（P2WPKH）錢包輸入的大小時，簽章連同雜湊類型最多以 71 位元組計算。</p>
-<p>從來源區塊9,600起，候選名單須有活動回應及鏈上錨定世代超過三分之二成員的核准。既有信標抽取三名見證人，事件抽取機率仍為20%。啟用後，待完成工作可保留A/B區塊對及事件信標，更新見證人選取輪次。舊回應封存，不混用不同輪次。憑證不證明營運者相互獨立或全球可達。</p><p>從來源區塊9,600起，必須驗證活躍見證人的選定證明。保留先前紀錄。請提前更新節點和錢包；舊版在累積工作量相同時可能選擇不同的鏈。待處理工作的歷史也會保留。</p><!-- payment-policy-20261116 --><section class="policy-update" id="payment-policy"><h2>交易手續費、確認內容與相容性</h2><p>手續費等於輸入金額總和減去輸出金額總和。只有錢包實際建立符合門檻的找零時，估算才會計入找零輸出的大小。低於錢包找零門檻的餘額會併入手續費，確認前會顯示最終手續費與總扣款。費率單位為 yugeon/vB；虛擬大小等於交易權重除以四後無條件進位。</p><p>錢包只選擇一次輸入與輸出，並依同一筆交易計畫產生簽章。確認後提交的是已儲存的簽署交易，不會重新組合交易或重算手續費。報價逾期或輸入已被花費時，必須重新核對。進入本機待處理佇列，並不代表已獲得區塊確認。</p><p>一般 P2WPKH 轉帳使用 low-R、low-S 簽章，連同 SIGHASH_ALL 位元組在內最多 71 位元組。這是錢包的簽章與大小估算政策，並非對其他有效簽章新增的共識限制。簽章較短時，實際虛擬大小可能小於估算值。</p></section><!-- /payment-policy-20261116 --></article><nav><a href="../en/WHITEPAPER.html">白皮書全文（英文）</a><a href="../en/SUMUWW_PROTOCOL_SPEC.html">完整協定規格（英文）</a><a href="../index.html">全部 34 種語言</a></nav></body></html>
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SUMUWW 白皮書</title><style>*{box-sizing:border-box}html{color:#192c3b;background:white;font:17px/1.68 system-ui,sans-serif}body{max-width:52rem;margin:0 auto;padding:clamp(1rem,4vw,3rem)}main{overflow-wrap:anywhere}h1,h2,h3{line-height:1.22;text-wrap:balance}h1{margin:0 0 .5rem;font-size:clamp(2rem,5vw,3rem)}h2{margin:1.8em 0 .45em;font-size:1.35rem}p{margin:.65em 0 1.05em}nav{border-top:1px solid #ccd5dd;margin-top:2rem;padding-top:1rem;display:flex;gap:1rem;flex-wrap:wrap}a{color:#125584}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre,code{direction:ltr;unicode-bidi:isolate}table{border-collapse:collapse;max-width:100%}th,td{padding:.35em .6em;border-bottom:1px solid #cad4dc;text-align:start}html[lang="mn-Mong"] article{writing-mode:vertical-lr;text-orientation:mixed;height:70vh;max-width:100%;overflow:auto}html[lang="ko"]{word-break:keep-all}h2{break-after:avoid}@media print{nav{display:none}body{max-width:none;padding:0}p{orphans:3;widows:3}html{font-size:11pt}}</style></head><body><main><article><h1>SUMUWW 白皮書</h1><p>SUMUWW · 2.5 · 2026-12-05</p>
+<p>SUMUWW（SMW）是擁有獨立創世區塊和帳本的點對點貨幣。礦工將交易排序後打包成區塊，各完整節點獨立驗證。隨機抽出的連接經完整簽章驗證後，節點便會固定先前的歷史。</p>
+<h2>交易與所有權</h2>
+<p>每筆輸入依原有條件花費一筆尚未使用的交易輸出（UTXO）。交易為收款人建立新輸出，需要時另建找零輸出。節點核對金額與簽章，拒絕重複輸入。輸入總額減去輸出總額就是手續費。</p>
+<p>新錢包使用 ML-DSA-65 簽署交易。節點依據要花用的交易輸出條件驗證簽章。以原有 secp256k1 金鑰持有的資金也可轉入抗量子地址。</p>
+<p>輸出記錄公開金鑰的雜湊值。持有人須提供公開金鑰和簽章，涵蓋網路、交易、目前輸入，以及所有輸入引用的輸出金額和鎖定條件。節點核對雜湊值並驗證簽章。原生 P2WPKH 輸出仍可用原金鑰花費。轉入後量子地址會建立受新簽章保護的輸出，過去的區塊和已確認交易都會保留。</p>
+<h2>工作量證明</h2>
+<p>SUMUWW 是採用 SHA-256d 工作量證明的獨立區塊鏈，目標出塊間隔為十分鐘。礦工可取得區塊補貼及該區塊所收錄交易的手續費。</p>
+<p>區塊標頭連結父區塊與本區塊的交易。連續兩次執行 SHA-256 得到的值不得超過該分支的目標值。Dark Gravity Wave v3 每10個區塊根據先前24個區塊調整目標值，直到下次調整前都保持不變。</p>
+<h2>區塊連接證明</h2>
+<p>分散式隨機抽選以 20% 的機率選中區塊間的連結。三個見證節點以 Ed25519 簽署父區塊與直屬子區塊之間的連結，兩個區塊的產生者也分別簽署。挖礦在此期間持續進行。</p>
+<p>父區塊 A 的直接子區塊 B 確定後，A 的產生者開始蒐集綁定兩個雜湊值的證明。區塊驗證與傳播持續進行。群組金鑰以分散方式產生，並在 A 之前寫入鏈上。合併達到門檻的 BLS 部分簽章所得到的隨機值，也用來從已回應的候選節點中抽出不同見證者。當 A 的高度達9,600時，候選名單須經群組超過三分之二的成員簽認。驗證者可用同一份名單和隨機值重現抽選結果。</p>
+<p>每份64位元組的簽章分成兩半，三個前半段組成一包，三個後半段另組一包。只在能節省空間時壓縮。A 的產生者一併簽署兩包資料，B 的產生者簽署收件回條。證明獨立傳送。節點還原三份見證簽章，再針對這對區塊驗證全部五份簽章。</p>
+<h2>檢查點與鏈的選擇</h2>
+<p>節點接受完整證明後，子區塊即成為檢查點。此後，該節點只在保留這段歷史的鏈之間比較累積工作量。</p>
+<p>即使其他分支累積更多工作量，仍須在相同高度保留 B，並保留 A 及更早的歷史。之後優先選擇累積工作量最大的有效分支。相同時，選擇具有較多互不衝突且不重複的已證明連接者。再相同時，依內部位元組順序選擇鏈端雜湊值較小者。後續相容證明可推進檢查點，完成前照常挖礦。</p>
+<h2>發行與挖礦獎勵</h2>
+<p>1 SMW = 100 000 000 yugeon</p>
+<p>區塊補貼在高度 150,000 時由 50 SMW 降至 25 SMW，此後每 210,000 個區塊減半。發行上限為 17,999,999.9769 SMW，包含無法花用的 50 SMW 創世區塊獎勵。</p>
+<p>每次減半都無條件捨去不足一個 yugeon 的部分。從高度6,870,000起停止增發。最多可流通17,999,949.9769 SMW。礦工最多可領取該區塊的新增獎勵和交易手續費。手續費來自既有的 SMW。區塊高度增加至少100後才可使用獎勵。</p>
+</article></main><nav><a href="../en/WHITEPAPER.html">English</a><a href="../index.html">34 languages</a></nav></body></html>

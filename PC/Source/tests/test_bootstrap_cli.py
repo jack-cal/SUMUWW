@@ -69,7 +69,7 @@ class BootstrapDaemonOptionTests(unittest.IsolatedAsyncioTestCase):
                                       ready_file=None, stop_file=stop, rpc=False, advertise=None)
             with patch.object(peerd, 'PeerNode', FakeNode), patch('builtins.print'):
                 await peerd.serve(options)
-            self.assertEqual((), FakeNode.instance.constructor_options['peers'])
+            self.assertEqual((), tuple(FakeNode.instance.constructor_options['peers']))
             self.assertEqual((('127.0.0.1', 18444),), FakeNode.instance.constructor_options['bootstrap_peers'])
             self.assertEqual('loopback', FakeNode.instance.constructor_options['bootstrap_scope'])
             self.assertEqual('loopback', FakeNode.instance.constructor_options['discovery_scope'])

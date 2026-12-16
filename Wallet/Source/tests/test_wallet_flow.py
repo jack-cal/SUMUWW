@@ -96,6 +96,26 @@ class WalletFlow(unittest.TestCase):
         self.assertTrue(self.call('phrase',self.password)['words'].startswith('[SUMUWW-PQ-1]\n'))
         self.assertEqual(self.call('original',self.password)['address'],original.address)
 
+    def test_reviewed_full_balance_sends_net_amount(self):
+        from decimal import Decimal
+        sender = self.call('create', self.password)['address']
+        receiver = keystore.create_hd_wallet(self.path / 'recipient.json', self.password, network='regtest')
+        script = decode_address(sender, network='regtest')
+        with Chain(self.path / 'node/node.sqlite', network='regtest') as chain:
+            for _ in range(101):
+                chain.accept_block(chain.make_block(script))
+        available = self.call('status')['wallet']['available_dora']
+        quote = self.call('prepare', receiver.address, available, 'auto:normal')
+        amount, fee = Decimal(quote['amount_smw']), Decimal(quote['fee_smw'])
+        self.assertGreater(fee, 0)
+        self.assertEqual(amount + fee, Decimal(available))
+        self.assertEqual(Decimal(quote['total_smw']), Decimal(available))
+        self.assertEqual('accepted', self.call('submit', quote['quote_id'])['outcome'])
+        with Chain(self.path / 'node/node.sqlite', network='regtest') as chain:
+            chain.accept_block(chain.make_block(script))
+            received = sum(coin.output.value for _, coin in chain.list_utxos(receiver.script_pubkey))
+            self.assertEqual(received, amount * 100_000_000)
+
     def test_real_signed_transfer_and_single_use_quote(self):
         sender = self.call('create', self.password)['address']
         receiver = keystore.create_hd_wallet(self.path / 'recipient.json', self.password, network='regtest')
