@@ -39,7 +39,7 @@
   "keystore.py": "a1b62acba5bd972e19895fd26d87fb1c0ad486551bebbbeddc2ba26ec0d1d3e1",
   "lan_discovery.py": "0200c35229c3cfe995e782575ebd660d6d0d2d75458de8bb8332c22aff9b455c",
   "light_mining.py": "6cf55a7c6b8b3a3eea82e628cbe5ebc28a6458f8c536c0d3bf9eccf079631b79",
-  "link_beacon.py": "01696bf7954ca727f1ddcce542c4c336ba11bec3c69f2a99bf5464ff5565d74b",
+  "link_beacon.py": "645ae79a393af77f4a596c0616c8db7ce52d62585f0d4280aabcc8f14395b095",
   "link_crypto.py": "beb4949bc015a4cdb2645edd5b367580ae807af683ce70ca53a457ba0aaf8623",
   "link_recovery.py": "ea402771a3cae75818ad5d57cbdb8ccd974284e0175f255cff8705cdc5729c06",
   "link_runtime.py": "61f115904b8412a06c8f33db30721aed29936aa68e454f08d24a557f1abb3afe",

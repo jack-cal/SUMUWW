@@ -10,7 +10,7 @@ Jaringan publik adalah `sumuww`, dengan alias internal `dora`. Periksa hash gene
 
 `_units` adalah satuan terkecil bilangan bulat; `_smw` teks 8 desimal; `_dora` alias kompatibilitas. Tidak ada kolom jumlah `_sumuww`. 1 SMW = 100000000 satuan. `gettxout` tidak memiliki `spendable` dan dapat mengembalikan output coinbase belum matang. Perlu minimal 100 konfirmasi untuk dipakai pada blok berikutnya. Saring `listunspent` dengan `spendable`; available pada `getaddressbalance` mengecualikan dana belum matang dan yang dipakai transaksi tertunda. Output mempool baru belum terkonfirmasi. Periksa ujung rantai antarlaman dan validasi ulang input terpilih.
 
-1 SMW = 100.000.000 yugeon. Biaya otomatis menawarkan tiga tingkat berdasarkan pengamatan lokal, tanpa menjamin waktu konfirmasi. Anda dapat memasukkan tarif yugeon/vB secara manual. Periksa biaya akhir dan total dalam SMW sebelum mengirim. Transaksi yang ditolak tidak mengurangi saldo.
+1 SMW = 100.000.000 yugeon. Biaya otomatis menawarkan tiga tingkat berdasarkan pengamatan lokal. Anda dapat memasukkan tarif yugeon/vB secara manual. Periksa biaya akhir dan total dalam SMW sebelum mengirim. Transaksi yang ditolak tidak mengurangi saldo.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

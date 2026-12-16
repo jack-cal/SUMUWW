@@ -12,7 +12,7 @@ validateaddress sağlama toplamını ve seçilen ağı denetler. decoderawtransa
 
 `_units` en küçük birimin tam sayısı, `_smw` 8 ondalıklı metin, `_dora` uyumluluk takma adıdır. `_sumuww` tutar alanı yoktur. 1 SMW = 100000000 birim. `gettxout` içinde `spendable` yoktur; olgunlaşmamış coinbase çıktısı dönebilir. Sonraki blokta harcamak için en az 100 onay gerekir. `listunspent` listesini `spendable` ile süzün; `getaddressbalance` available tutarı olgunlaşmamış ve bekleyen harcamaya bağlı fonları dışlar. Yeni mempool çıktıları onaylı değildir. Sayfalar arasında zincir ucunu kontrol edin ve seçilen girdileri yeniden doğrulayın.
 
-1 SMW = 100.000.000 yugeon. Otomatik ücret, yerel gözlemlere göre üç seçenek sunar; onay süresini garanti etmez. yugeon/vB oranını elle girebilirsiniz. Göndermeden önce son ücreti ve toplamı SMW cinsinden kontrol edin. Reddedilen işlem bakiyeyi azaltmaz.
+1 SMW = 100.000.000 yugeon. Otomatik ücret, yerel gözlemlere göre üç seçenek sunar. yugeon/vB oranını elle girebilirsiniz. Göndermeden önce son ücreti ve toplamı SMW cinsinden kontrol edin. Reddedilen işlem bakiyeyi azaltmaz.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

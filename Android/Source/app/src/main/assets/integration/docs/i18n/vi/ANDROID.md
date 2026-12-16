@@ -10,7 +10,7 @@ Mạng công khai là `sumuww`, bí danh nội bộ là `dora`. Kiểm tra hash 
 
 `_units` là số nguyên đơn vị nhỏ nhất; `_smw` là chuỗi 8 chữ số thập phân; `_dora` là bí danh tương thích. Không có trường tiền `_sumuww`. 1 SMW = 100000000 đơn vị. `gettxout` không có `spendable` và có thể trả coinbase chưa đủ tuổi. Cần ít nhất 100 xác nhận để tiêu ở khối kế tiếp. Lọc `listunspent` theo `spendable`; available trong `getaddressbalance` loại tiền chưa đủ tuổi và tiền bị dùng trong giao dịch chờ. Đầu ra mới trong mempool chưa được xác nhận. Kiểm tra đỉnh giữa các trang và xác minh lại đầu vào đã chọn.
 
-1 SMW = 100.000.000 yugeon. Phí tự động có ba mức dựa trên dữ liệu quan sát cục bộ, không bảo đảm thời gian xác nhận. Bạn có thể nhập mức phí yugeon/vB. Hãy kiểm tra phí cuối cùng và tổng số SMW trước khi gửi. Giao dịch bị từ chối không làm giảm số dư.
+1 SMW = 100.000.000 yugeon. Phí tự động có ba mức dựa trên dữ liệu quan sát cục bộ. Bạn có thể nhập mức phí yugeon/vB. Hãy kiểm tra phí cuối cùng và tổng số SMW trước khi gửi. Giao dịch bị từ chối không làm giảm số dư.
 
 Với một đầu vào trị giá 1 SMW, phí phụ thuộc vào việc có cần trả lại tiền thừa hay không. Nếu đầu vào và các đầu ra đều là P2WPKH và mức phí là 1 yugeon/vB, gửi 0.99999890 SMW sẽ tốn 110 yugeon và không còn tiền thừa. Nếu gửi 0.8 SMW từ cùng đầu vào, giao dịch có thêm một đầu ra để trả tiền thừa và phí là 141 yugeon. Ví trả lại tiền thừa nếu số tiền còn lại sau khi trừ phí đạt mức tối thiểu. Mức này có tính đến chi phí sử dụng số tiền thừa về sau. Nếu thấp hơn mức đó, phần còn lại được cộng vào phí hiển thị trước khi bạn xác nhận. Với đầu vào ví dùng SegWit gốc (P2WPKH), phép ước tính dành tối đa 71 byte cho chữ ký, kể cả loại hàm băm.
 

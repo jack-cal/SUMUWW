@@ -12,7 +12,7 @@ Sinusuri ng validateaddress ang checksum at napiling network. Ang decoded_only m
 
 Ang `_units` ay integer sa pinakamaliit na yunit; `_smw` ay string na may 8 decimal; `_dora` ay compatibility alias. Walang amount field na `_sumuww`. 1 SMW = 100000000 yunit. Walang `spendable` ang `gettxout` at maaaring magbalik ng hindi pa hinog na coinbase output. Kailangan ng hindi bababa sa 100 kumpirmasyon para gastusin sa susunod na block. Salain ang `listunspent` sa `spendable`; hindi kasama sa available ng `getaddressbalance` ang hindi pa hinog at nakatali sa pending spend. Hindi kumpirmado ang bagong mempool output. Suriin ang dulo sa pagitan ng mga pahina at muling patunayan ang piniling input.
 
-1 SMW = 100,000,000 yugeon. May tatlong antas ang awtomatikong bayad batay sa lokal na obserbasyon, ngunit walang garantisadong oras ng kumpirmasyon. Maaari kang magtakda ng rate sa yugeon/vB. Suriin ang huling bayad at kabuuang SMW bago magpadala. Hindi nababawasan ang balanse sa tinanggihang transaksiyon.
+1 SMW = 100,000,000 yugeon. May tatlong antas ang awtomatikong bayad batay sa lokal na obserbasyon. Maaari kang magtakda ng rate sa yugeon/vB. Suriin ang huling bayad at kabuuang SMW bago magpadala. Hindi nababawasan ang balanse sa tinanggihang transaksiyon.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

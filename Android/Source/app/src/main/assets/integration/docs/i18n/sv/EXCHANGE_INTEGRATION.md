@@ -16,7 +16,7 @@ validateaddress kontrollerar kontrollsumman och det valda nätverket. decoderawt
 
 `_units` är heltal i minsta enhet; `_smw` strängar med 8 decimaler; `_dora` kompatibilitetsalias. Inget beloppsfält `_sumuww` finns. 1 SMW = 100000000 enheter. `gettxout` saknar `spendable` och kan ge omogna coinbase-utgångar. Minst 100 bekräftelser behövs för användning i nästa block. Filtrera `listunspent` på `spendable`; available i `getaddressbalance` utesluter omogna medel och väntande utgifter. Nya mempool-utgångar är inte bekräftade. Kontrollera spetsen mellan sidor och validera valda ingångar igen.
 
-1 SMW = 100 000 000 yugeon. Automatiska avgifter erbjuder tre nivåer utifrån lokala observationer, utan att garantera bekräftelsetiden. Du kan ange en sats i yugeon/vB. Kontrollera den slutliga avgiften och totalsumman i SMW innan du skickar. En avvisad transaktion minskar inte saldot.
+1 SMW = 100 000 000 yugeon. Automatiska avgifter erbjuder tre nivåer utifrån lokala observationer. Du kan ange en sats i yugeon/vB. Kontrollera den slutliga avgiften och totalsumman i SMW innan du skickar. En avvisad transaktion minskar inte saldot.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

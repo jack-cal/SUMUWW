@@ -16,7 +16,7 @@ validateaddress controlla checksum e rete scelta. decoderawtransaction restituis
 
 `_units` indica unità minime intere; `_smw` stringhe a 8 decimali; `_dora` un alias compatibile. Non esiste un campo monetario `_sumuww`. 1 SMW = 100000000 unità. `gettxout` non ha `spendable` e può restituire coinbase immature. Servono almeno 100 conferme per spenderle nel blocco successivo. Filtrare `listunspent` con `spendable`; l’importo available di `getaddressbalance` esclude fondi immaturi o impegnati in spese pendenti. Nuovi output nel mempool non sono confermati. Controllare la punta tra pagine e rivalidare gli input scelti.
 
-1 SMW = 100.000.000 yugeon. Le commissioni automatiche offrono tre livelli basati sulle osservazioni locali, senza garantire i tempi di conferma. Puoi inserire una tariffa in yugeon/vB. Prima di inviare, controlla commissione finale e totale in SMW. Una transazione rifiutata non riduce il saldo.
+1 SMW = 100.000.000 yugeon. Le commissioni automatiche offrono tre livelli basati sulle osservazioni locali. Puoi inserire una tariffa in yugeon/vB. Prima di inviare, controlla commissione finale e totale in SMW. Una transazione rifiutata non riduce il saldo.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

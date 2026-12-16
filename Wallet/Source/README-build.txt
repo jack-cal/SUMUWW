@@ -21,7 +21,7 @@ Post-PoW connection events use a 20% probability. A block producer collects thre
 witness signatures after mining, splits each into two parts and binds evidence
 to the exact parent/child pair. Mining and block acceptance never wait for this
 proof. Valid cumulative work stays primary. Completed evidence can resolve equal
-work; it does not guarantee finality. Threshold beacon recovery is included.
+work. Threshold beacon recovery is included.
 DGW uses a 24-block window and adjusts at 9000, 9010, 9020, and so on. Existing
 issuance and halving rules remain unchanged. HTLC spending activates at 9100.
 

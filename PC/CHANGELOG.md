@@ -69,13 +69,13 @@ Full node, wallet and optional CPU miner. This release includes the recent peer-
 - Recover missing listener hints from fully synchronized inbound peers, then independently verify the candidate before using or sharing it. Identity deduplication and full chain validation still apply.
 - Allow bounded 120-second public outgoing handshake and established response waits. Short partial-frame and write deadlines remain in place.
 - Reuse matching, immutable validated ancestry prefixes and yield between background proof-history jobs to reduce network stalls.
-- Retain all 34 UI languages, existing icons, wallets, balances and valid block history. 
+- Retain all 34 UI languages, existing icons, wallets, balances and valid block history.
 
 ## Update
 
 Extract the complete ZIP, close the previous application and run SUMUWW.exe with the existing data directory. Python is bundled. Windows executables do not have a publisher code-signing certificate.
 
-Preserve existing wallets and chain data. Check PC-SHA256SUMS.txt before installing. 
+Preserve existing wallets and chain data. Check PC-SHA256SUMS.txt before installing.
 
 ## Block-height compatibility
 
@@ -91,7 +91,7 @@ Issuance, halvings, 20% connection-proof events and DGW adjustment every 10 bloc
 
 # SUMUWW Windows 0.57.34
 
-Windows AMD64 full node, wallet and CPU miner. 
+Windows AMD64 full node, wallet and CPU miner.
 
 ## Added and fixed
 
@@ -112,4 +112,4 @@ Extract the complete archive, close the previous program, and run SUMUWW.exe usi
 
 ## Compatibility and scope
 
-Recovery requires at least three usable participants, eventual delivery and a mined commitment. Old incomplete jobs may remain incomplete if their original threshold shares are lost. Validating nodes must upgrade before new recovery records are used. 
+Recovery requires at least three usable participants, eventual delivery and a mined commitment. Validating nodes must upgrade before new recovery records are used.

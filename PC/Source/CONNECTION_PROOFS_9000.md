@@ -1,6 +1,6 @@
 # SUMUWW connection-proof protocol · heights 9,000 and 9,600
 
-Protocol baseline at 9,000, certified candidate selection from source block 9,600. 
+Protocol baseline at 9,000, certified candidate selection from source block 9,600.
 
 ## History, money and compatibility
 
@@ -39,20 +39,19 @@ PoW completion, native block acceptance and propagation do not require witness
 or randomness replies. A source producer schedules a job for its block A and a
 specific direct child B. The job keeps the exact A/B target across retries. A
 verified threshold beacon selects a connection event when its 256-bit output
-is less than floor(2^256/5). This is a 20% event probability, not a five-block
-schedule or a guarantee that 20% of blocks obtain completed evidence.
+is less than floor(2^256/5). This is a 20% event probability.
 
-A verified threshold beacon selects a connection event with probability 20%. This is not a fixed five-block schedule or a guarantee of completed proofs. The producer probes its entire discovered identity inventory and samples three distinct responding identities without replacement. A response establishes availability at that round, not a promise of a later reply.
+A verified threshold beacon selects a connection event with probability 20%. This is not a fixed five-block schedule. The producer probes its entire discovered identity inventory and samples three distinct responding identities without replacement.
 
 For source blocks at or above 9,600, a completed proof must include a certified active-candidate list. Activity signatures bind the network, A/B pair, recent round, anchored generation and nonce. More than two thirds of the PoW-anchored beacon generation must approve the complete responder set they independently observed; validators then recompute the three witnesses from the existing beacon. Signing requires a round on the active chain no more than six blocks behind the tip. Historical proof verification does not impose that freshness test.
 
-Earlier valid proofs remain valid. After the tip reaches 9,600, an unfinished earlier job can use a new certified activity round while keeping its original A/B pair and event beacon. Earlier messages and signature pieces are archived; replies from different rounds are never combined. This does not reroll the 20% event lottery. A missing required quorum, an unavailable original beacon or a missing target producer may still prevent completion. Discovery has no registration fee, per-IP quota or fixed candidate count. One operator may run multiple identities. The certificate relies on the anchored quorum's honesty; it does not prove a worldwide complete census or independent human ownership.
+Earlier valid proofs remain valid. After the tip reaches 9,600, an unfinished earlier job can use a new certified activity round while keeping its original A/B pair and event beacon. Earlier messages and signature pieces are archived; replies from different rounds are never combined. This does not reroll the 20% event lottery. A missing required quorum, an unavailable original beacon or a missing target producer may still prevent completion. Discovery has no registration fee, per-IP quota or fixed candidate count. One operator may run multiple identities. The certificate relies on the anchored quorum's honesty.
 
 Each of the three witnesses signs the canonical network/parent/height/slot/
 A/B/team/beacon message with Ed25519. Each 64-byte signature is split into two
 32-byte halves. The three front halves form 96 bytes; the three back halves form
 another 96 bytes. Each bundle uses zlib only if shorter, otherwise raw encoding.
-Signature bytes are generally incompressible; compression is not guaranteed.
+Signature bytes are generally incompressible.
 Both halves reconstruct all three signatures during verification. They are
 signature evidence, not a newly generated private key.
 
@@ -63,11 +62,11 @@ They refer to exact A/B hashes; completing them never changes either block hash.
 Missing halves, forged signatures, altered target hashes and wrong ancestry fail
 verification. Late nodes fetch the blocks, anchored randomness transcript and
 complete proofs, including conflict evidence on side branches, and independently
-reconstruct and verify signatures. Some jobs can remain incomplete indefinitely.
+reconstruct and verify signatures.
 
-## Randomness and availability limits
+## Randomness and availability
 
-The experimental randomness protocol uses Feldman DKG with encrypted shares and
+The randomness protocol uses Feldman DKG with encrypted shares and
 threshold BLS output. Its public setup is committed in an ordinary PoW coinbase
 after activation. A connection uses a setup anchored before its source block.
 Any threshold of valid responses reconstructs the same result. Missing responses
@@ -92,10 +91,8 @@ Legacy keys retain their original slot lock. Certified rounds use a lock bound t
 
 There is no arrival-order finality lock. Late evidence or newly discovered
 conflicts can change an equal-work choice; a valid greater-work branch wins.
-Hidden evidence is not proven absent. These rules do not guarantee irreversible
-finality, majority-hashrate immunity or prevention of all forks. Broadcast and
-verification consume CPU, disk and network time; asynchronous scheduling does
-not guarantee zero resource contention or unlimited hostile-load resilience.
+  Broadcast and
+verification consume CPU, disk and network time.
 
 ## Other retained features and migration
 

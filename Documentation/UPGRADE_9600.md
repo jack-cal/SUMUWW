@@ -8,7 +8,7 @@ Before activation, old proof rules remain in force. Once activated, unfinished o
 
 Multipart messages are limited to 16 MiB each, 64 MiB of declared concurrent payloads and 120 seconds total duration. Inventory sync pages the complete list without limiting the discovered candidate population.
 
-P2P 0.3.5 estimates network fees from the current queue, supports manual positive rates and reviewed child transactions to increase pending package fees without replacing agreed funding references. Agreed amounts and HTLC fee reserves remain fixed. Higher claim/refund fees can use additional owned inputs. Definite preflight rejection does not mark a new operation submitted; unknown broadcast outcomes remain reserved. Canceling unsubmitted previews releases their input reservations. Refunds depend only on the chain holding the user's funds. Fee estimates are local observations and do not guarantee confirmation times.
+P2P 0.3.5 estimates network fees from the current queue, supports manual positive rates and reviewed child transactions to increase pending package fees without replacing agreed funding references. Agreed amounts and HTLC fee reserves remain fixed. Higher claim/refund fees can use additional owned inputs. Definite preflight rejection does not mark a new operation submitted; unknown broadcast outcomes remain reserved. Canceling unsubmitted previews releases their input reservations. Refunds depend only on the chain holding the user's funds. Fee estimates are local observations.
 
 Versions: Windows node 0.57.47; Android node 0.6.96 (156); Windows wallet 1.0.8; Android Wallet Current 1.1.7 (18); P2P Full and Light 0.3.5. Explorer 0.4.11 fixes wrapped navigation and locale formatting; it remains a read-only chain browser.    
 

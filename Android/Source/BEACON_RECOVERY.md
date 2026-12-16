@@ -2,7 +2,7 @@
 
 # Automatic beacon generation recovery
 
-First included in Windows 0.57.34 / Android 0.6.84; retained in current Windows 0.57.40 / Android 0.6.89. 
+First included in Windows 0.57.34 / Android 0.6.84; retained in current Windows 0.57.40 / Android 0.6.89.
 
 ## What changes
 
@@ -75,7 +75,7 @@ No setup, beacon response or witness response is a prerequisite for producing
 the next PoW block. Crypto verification and transport still consume resources;
 asynchronous processing does not promise zero CPU contention.
 
-## Compatibility and limits
+## Compatibility
 
 Earlier one-generation setup records and completed proofs remain valid. The
 connection-proof message domain remains `sumuww-postpow-links-9000-v2` so historical
@@ -85,10 +85,5 @@ an update before accepting the new recovery records**. Deploy compatible softwar
 before the height-9000 transition; do not reset wallets or existing block history.
 
 Recovery needs at least three usable DKG participants, a valid readiness quorum,
-eventual message delivery and a future mined commitment. It cannot manufacture
-available nodes, bridge a permanently disconnected network, guarantee progress
-against unlimited malicious identities, or restore an old threshold secret when
-too many old shares are permanently lost. Candidate completeness, resistance to
-producer omission and unbiased DKG under arbitrary malicious participation are
-not established by this change. It adds no central server or human-identity fee.
+eventual message delivery and a future mined commitment. It adds no central server or human-identity fee.
 

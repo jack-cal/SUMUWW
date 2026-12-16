@@ -22,7 +22,7 @@ Washa RPC waziwazi kwenye loopback ya namba `127.0.0.1:18443` yenye tokeni binaf
 
 `_units` ni namba kamili za kipimo kidogo zaidi; `_smw` ni maandishi yenye desimali 8; `_dora` ni jina la uoanifu. Hakuna sehemu ya kiasi `_sumuww`. 1 SMW = vipimo 100000000. `gettxout` haina `spendable` na inaweza kurudisha coinbase isiyokomaa. Angalau uthibitisho 100 unahitajika kutumia katika kitalu kinachofuata. Chuja `listunspent` kwa `spendable`; available ya `getaddressbalance` haijumuishi fedha zisizokomaa au zinazotumika na miamala inayosubiri. Matokeo mapya ya mempool hayajathibitishwa. Hakiki kilele kati ya kurasa na kagua tena ingizo zilizochaguliwa.
 
-1 SMW = 100,000,000 yugeon. Ada ya kiotomatiki ina viwango vitatu vinavyotegemea taarifa za ndani, bila kuhakikisha muda wa uthibitisho. Unaweza kuingiza kiwango cha yugeon/vB mwenyewe. Kagua ada ya mwisho na jumla kwa SMW kabla ya kutuma. Muamala uliokataliwa haupunguzi salio.
+1 SMW = 100,000,000 yugeon. Ada ya kiotomatiki ina viwango vitatu vinavyotegemea taarifa za ndani. Unaweza kuingiza kiwango cha yugeon/vB mwenyewe. Kagua ada ya mwisho na jumla kwa SMW kabla ya kutuma. Muamala uliokataliwa haupunguzi salio.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

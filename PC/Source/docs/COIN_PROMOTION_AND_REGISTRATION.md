@@ -36,7 +36,7 @@ Maximum excluding the unspendable genesis reward: **17,999,949.97690000 SMW**.
 - Whitepaper: purpose, consensus principles and security limits.
 - Protocol specification: issuance arithmetic, identifiers, encoding and validation conditions.
 - Public implementation: source for verifying consensus and data validation, subject to LICENSE and dependency notices.
-- Consensus verification: evidence for issuance arithmetic, block validation and chain selection, with the tested scope and limitations stated explicitly.
+- Consensus verification: evidence for issuance arithmetic, block validation and chain selection, with the tested scope stated explicitly.
 
 ## Information registration and trading support
 

@@ -1,6 +1,6 @@
 # SUMUWW node features · PC 0.57.45
 
-1 SMW = 100,000,000 yugeon. Automatic fees offer slow, normal and fast presets based on local observations; they do not guarantee confirmation times. You can enter a rate in yugeon/vB manually. Review the final fee and total in SMW before sending. A rejected transaction does not debit your balance.
+1 SMW = 100,000,000 yugeon. Automatic fees offer slow, normal and fast presets based on local observations. You can enter a rate in yugeon/vB manually. Review the final fee and total in SMW before sending. A rejected transaction does not debit your balance.
 
 ## Yugeon, fee policy and transaction replacement
 

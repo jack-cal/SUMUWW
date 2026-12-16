@@ -1,7 +1,7 @@
 """Real encryption/signing and bounded, exclusive keystore failure paths.
 
 These tests inject ordinary I/O failures; they do not simulate hardware power
-loss or claim process-memory secret erasure or independently audited custody.
+loss or claim process-memory secret erasure.
 """
 
 from copy import deepcopy

@@ -10,7 +10,7 @@ Julkinen verkko on `sumuww`, sisäinen alias `dora`. Tarkista alla oleva genesis
 
 `_units` tarkoittaa kokonaisia pienimpiä yksiköitä; `_smw` 8 desimaalin merkkijonoa; `_dora` yhteensopivuusaliasta. `_sumuww`-summakenttää ei ole. 1 SMW = 100000000 yksikköä. `gettxout` ei sisällä `spendable`-kenttää ja voi palauttaa kypsymättömän coinbase-tulosteen. Seuraavassa lohkossa käyttämiseen tarvitaan vähintään 100 vahvistusta. Suodata `listunspent` kentällä `spendable`; `getaddressbalance`-vastauksen available sulkee pois kypsymättömät ja odottaviin tapahtumiin sidotut varat. Mempoolin uudet tulosteet eivät ole vahvistettuja. Tarkista kärki sivujen välillä ja validoi valitut syötteet uudelleen.
 
-1 SMW = 100 000 000 yugeon. Automaattinen maksu tarjoaa kolme tasoa paikallisten havaintojen perusteella, mutta ei takaa vahvistusaikaa. Voit syöttää maksutason yksikössä yugeon/vB. Tarkista lopullinen maksu ja kokonaissumma SMW-yksikössä ennen lähettämistä. Hylätty tapahtuma ei vähennä saldoa.
+1 SMW = 100 000 000 yugeon. Automaattinen maksu tarjoaa kolme tasoa paikallisten havaintojen perusteella. Voit syöttää maksutason yksikössä yugeon/vB. Tarkista lopullinen maksu ja kokonaissumma SMW-yksikössä ennen lähettämistä. Hylätty tapahtuma ei vähennä saldoa.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

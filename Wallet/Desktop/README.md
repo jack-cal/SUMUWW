@@ -35,12 +35,12 @@ original issuance/halvings and asynchronous proof recovery match the full node.
 
 For source execution use Windows Python 3.12 with the pinned dependencies in
 `../../PC/Source/requirements.txt`, then `python run.py`. Build with PyInstaller
-using `SUMUWW-Wallet.spec`. 
+using `SUMUWW-Wallet.spec`.
 The executable is not publisher-code-signed.
 
 ## 1.0.8
 
-1 SMW = 100,000,000 yugeon. Automatic fees offer slow, normal and fast presets based on local observations; they do not guarantee confirmation times. You can enter a rate in yugeon/vB manually. Review the final fee and total in SMW before sending. A rejected transaction does not debit your balance.
+1 SMW = 100,000,000 yugeon. Automatic fees offer slow, normal and fast presets based on local observations. You can enter a rate in yugeon/vB manually. Review the final fee and total in SMW before sending. A rejected transaction does not debit your balance.
 
 [Current features in 34 languages](docs/features/index.html).
 
@@ -52,7 +52,7 @@ The fee is the sum of inputs minus the sum of outputs. A payment quote includes 
 
 The wallet selects the inputs and outputs once and signs that same payment plan. Confirmation submits the stored signed transaction without rebuilding it or recalculating its fee. An expired quote or inputs spent in the meantime require a new review. Submission to the local queue is not confirmation in a block.
 
-For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate. 
+For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate.
 
 
 

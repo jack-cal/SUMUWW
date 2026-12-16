@@ -17,7 +17,7 @@ p{overflow-wrap:anywhere}blockquote{border-inline-start:4px solid #a8bccc;paddin
 <p>सार्वजनिक नेटवर्क <code>sumuww</code> है; उसका आंतरिक उपनाम <code>dora</code> है। नीचे दिया genesis hash जाँचें। मूल पते witness v0 P2WPKH और संपीड़ित secp256k1 सार्वजनिक कुंजी का HASH160 इस्तेमाल करते हैं। memo या tag अनिवार्य नहीं है। गलत नेटवर्क और अमान्य checksum अस्वीकार करें। HD प्राप्ति/वापसी शाखा और index दर्ज करें; Bitcoin का derivation path लागू न मानें।</p>
 <h2>राशियाँ और उपलब्ध आउटपुट</h2>
 <p><code>_units</code> सबसे छोटी इकाई का पूर्णांक है; <code>_smw</code> 8 दशमलव का string; <code>_dora</code> संगतता उपनाम। <code>_sumuww</code> राशि फ़ील्ड नहीं है। 1 SMW = 100000000 इकाइयाँ। <code>gettxout</code> में <code>spendable</code> नहीं और अपरिपक्व coinbase आउटपुट लौट सकता है। अगले ब्लॉक में खर्च हेतु कम से कम 100 पुष्टियाँ चाहिए। <code>listunspent</code> को <code>spendable</code> से छाँटें; <code>getaddressbalance</code> का available अपरिपक्व और लंबित खर्च में लगे धन को हटाता है। नए mempool आउटपुट पुष्ट धन नहीं हैं। पन्नों के बीच सिरा जाँचें और चुने इनपुट फिर सत्यापित करें।</p>
-<p>1 SMW = 100,000,000 yugeon। स्वचालित शुल्क स्थानीय अवलोकनों के आधार पर तीन विकल्प देता है; पुष्टि के समय की गारंटी नहीं है। आप yugeon/vB में दर स्वयं भर सकते हैं। भेजने से पहले अंतिम शुल्क और कुल राशि SMW में जाँचें। अस्वीकार किए गए लेनदेन से शेष राशि नहीं कटती।</p>
+<p>1 SMW = 100,000,000 yugeon। स्वचालित शुल्क स्थानीय अवलोकनों के आधार पर तीन विकल्प देता है। आप yugeon/vB में दर स्वयं भर सकते हैं। भेजने से पहले अंतिम शुल्क और कुल राशि SMW में जाँचें। अस्वीकार किए गए लेनदेन से शेष राशि नहीं कटती।</p>
 <p><code>1 yugeon = 0.00000001 SMW</code> · <code>1 SMW = 100000000 yugeon</code></p>
 <table>
 <thead>

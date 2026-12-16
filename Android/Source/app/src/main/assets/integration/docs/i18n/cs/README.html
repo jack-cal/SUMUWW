@@ -17,7 +17,7 @@ p{overflow-wrap:anywhere}blockquote{border-inline-start:4px solid #a8bccc;paddin
 <p>Veřejná síť je <code>sumuww</code>, interní alias <code>dora</code>. Ověřte níže uvedený hash genesis. Nativní adresy používají witness v0 P2WPKH a HASH160 komprimovaného veřejného klíče secp256k1. Memo ani tag nejsou povinné. Odmítněte cizí síť a chybný kontrolní součet. Zaznamenejte HD větev příjmu/vratky a index; nepředpokládejte derivační cestu Bitcoinu.</p>
 <h2>Částky a dostupné výstupy</h2>
 <p><code>_units</code> jsou celé nejmenší jednotky, <code>_smw</code> řetězec s 8 desetinnými místy, <code>_dora</code> kompatibilní alias. Částkové pole <code>_sumuww</code> neexistuje. 1 SMW = 100000000 jednotek. <code>gettxout</code> nemá <code>spendable</code> a může vrátit nezralé coinbase výstupy. Pro utracení v příštím bloku je nutných alespoň 100 potvrzení. Filtrujte <code>listunspent</code> přes <code>spendable</code>; available v <code>getaddressbalance</code> vynechává nezralé prostředky a čekající útraty. Nové výstupy mempoolu nejsou potvrzené. Kontrolujte vrchol mezi stránkami a znovu ověřte vybrané vstupy.</p>
-<p>1 SMW = 100 000 000 yugeon. Automatické poplatky nabízejí tři úrovně podle místních pozorování, bez záruky času potvrzení. Sazbu v yugeon/vB lze zadat ručně. Před odesláním ověřte konečný poplatek a součet v SMW. Odmítnutá transakce nesníží zůstatek.</p>
+<p>1 SMW = 100 000 000 yugeon. Automatické poplatky nabízejí tři úrovně podle místních pozorování. Sazbu v yugeon/vB lze zadat ručně. Před odesláním ověřte konečný poplatek a součet v SMW. Odmítnutá transakce nesníží zůstatek.</p>
 <p><code>1 yugeon = 0.00000001 SMW</code> · <code>1 SMW = 100000000 yugeon</code></p>
 <table>
 <thead>

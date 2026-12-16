@@ -39,8 +39,7 @@ PoW completion, native block acceptance and propagation do not require witness
 or randomness replies. A source producer schedules a job for its block A and a
 specific direct child B. The job keeps the exact A/B target across retries. A
 verified threshold beacon selects a connection event when its 256-bit output
-is less than floor(2^256/5). This is a 20% event probability, not a five-block
-schedule or a guarantee that 20% of blocks obtain completed evidence.
+is less than floor(2^256/5). This is a 20% event probability.
 
 Starting with PC 0.57.40 / Android 0.6.89, a new job first probes the entire
 locally discovered identity set through relays. It then samples three distinct
@@ -50,16 +49,14 @@ contacts that time out remain discovered and are probed again for later jobs.
 Already selected jobs keep their original message and witness team. There are no
 registration fees, membership admissions, exits, one-person checks, per-IP
 lottery quotas or fixed candidate-count/prefix/hop limits. Discovery continues
-through relays. Unknown/offline nodes cannot be guaranteed to appear; candidate
-omission by a malicious producer and a global uniform census are not proven.
-One operator can run multiple identities. This design does not provide Sybil
-resistance based on unique human identity.
+through relays.
+One operator can run multiple identities.
 
 Each of the three witnesses signs the canonical network/parent/height/slot/
 A/B/team/beacon message with Ed25519. Each 64-byte signature is split into two
 32-byte halves. The three front halves form 96 bytes; the three back halves form
 another 96 bytes. Each bundle uses zlib only if shorter, otherwise raw encoding.
-Signature bytes are generally incompressible; compression is not guaranteed.
+Signature bytes are generally incompressible.
 Both halves reconstruct all three signatures during verification. They are
 signature evidence, not a newly generated private key.
 
@@ -70,11 +67,11 @@ They refer to exact A/B hashes; completing them never changes either block hash.
 Missing halves, forged signatures, altered target hashes and wrong ancestry fail
 verification. Late nodes fetch the blocks, anchored randomness transcript and
 complete proofs, including conflict evidence on side branches, and independently
-reconstruct and verify signatures. Some jobs can remain incomplete indefinitely.
+reconstruct and verify signatures.
 
-## Randomness and availability limits
+## Randomness and availability
 
-The experimental randomness protocol uses Feldman DKG with encrypted shares and
+The randomness protocol uses Feldman DKG with encrypted shares and
 threshold BLS output. Its public setup is committed in an ordinary PoW coinbase
 after activation. A connection uses a setup anchored before its source block.
 Any threshold of valid responses reconstructs the same result. Missing responses
@@ -99,10 +96,8 @@ Honest local keys also refuse a second different message for one slot.
 
 There is no arrival-order finality lock. Late evidence or newly discovered
 conflicts can change an equal-work choice; a valid greater-work branch wins.
-Hidden evidence is not proven absent. These rules do not guarantee irreversible
-finality, majority-hashrate immunity or prevention of all forks. Broadcast and
-verification consume CPU, disk and network time; asynchronous scheduling does
-not guarantee zero resource contention or unlimited hostile-load resilience.
+  Broadcast and
+verification consume CPU, disk and network time.
 
 ## Other retained features and migration
 

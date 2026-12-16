@@ -17,7 +17,7 @@ p{overflow-wrap:anywhere}blockquote{border-inline-start:4px solid #a8bccc;paddin
 <p>Det publika nätverket heter <code>sumuww</code>, internt även <code>dora</code>. Kontrollera genesis-hashen nedan. Adresser använder witness v0 P2WPKH och HASH160 av en komprimerad secp256k1-nyckel. Memo eller tagg krävs inte. Avvisa fel nätverk och ogiltiga kontrollsummor. Anteckna HD-gren för mottagning/växel och index; anta inte Bitcoins härledningsväg.</p>
 <h2>Belopp och tillgängliga utgångar</h2>
 <p><code>_units</code> är heltal i minsta enhet; <code>_smw</code> strängar med 8 decimaler; <code>_dora</code> kompatibilitetsalias. Inget beloppsfält <code>_sumuww</code> finns. 1 SMW = 100000000 enheter. <code>gettxout</code> saknar <code>spendable</code> och kan ge omogna coinbase-utgångar. Minst 100 bekräftelser behövs för användning i nästa block. Filtrera <code>listunspent</code> på <code>spendable</code>; available i <code>getaddressbalance</code> utesluter omogna medel och väntande utgifter. Nya mempool-utgångar är inte bekräftade. Kontrollera spetsen mellan sidor och validera valda ingångar igen.</p>
-<p>1 SMW = 100 000 000 yugeon. Automatiska avgifter erbjuder tre nivåer utifrån lokala observationer, utan att garantera bekräftelsetiden. Du kan ange en sats i yugeon/vB. Kontrollera den slutliga avgiften och totalsumman i SMW innan du skickar. En avvisad transaktion minskar inte saldot.</p>
+<p>1 SMW = 100 000 000 yugeon. Automatiska avgifter erbjuder tre nivåer utifrån lokala observationer. Du kan ange en sats i yugeon/vB. Kontrollera den slutliga avgiften och totalsumman i SMW innan du skickar. En avvisad transaktion minskar inte saldot.</p>
 <p><code>1 yugeon = 0.00000001 SMW</code> · <code>1 SMW = 100000000 yugeon</code></p>
 <table>
 <thead>

@@ -2,7 +2,7 @@
 
 # Automatic beacon generation recovery
 
-First included in Windows 0.57.34 / Android 0.6.84; retained in Windows 0.57.47 / Android 0.6.96. 
+First included in Windows 0.57.34 / Android 0.6.84; retained in Windows 0.57.47 / Android 0.6.96.
 
 ## What changes
 
@@ -16,11 +16,11 @@ old secret. Old blocks and completed connection proofs remain verifiable under
 their original setup. An unfinished old job keeps its original A/B hashes and
 original beacon; a new key cannot finish that old job or redraw its lottery.
 
-A verified threshold beacon selects a connection event with probability 20%. This is not a fixed five-block schedule or a guarantee of completed proofs. The producer probes its entire discovered identity inventory and samples three distinct responding identities without replacement. A response establishes availability at that round, not a promise of a later reply.
+A verified threshold beacon selects a connection event with probability 20%. This is not a fixed five-block schedule. The producer probes its entire discovered identity inventory and samples three distinct responding identities without replacement.
 
 For source blocks at or above 9,600, a completed proof must include a certified active-candidate list. Activity signatures bind the network, A/B pair, recent round, anchored generation and nonce. More than two thirds of the PoW-anchored beacon generation must approve the complete responder set they independently observed; validators then recompute the three witnesses from the existing beacon. Signing requires a round on the active chain no more than six blocks behind the tip. Historical proof verification does not impose that freshness test.
 
-Earlier valid proofs remain valid. After the tip reaches 9,600, an unfinished earlier job can use a new certified activity round while keeping its original A/B pair and event beacon. Earlier messages and signature pieces are archived; replies from different rounds are never combined. This does not reroll the 20% event lottery. A missing required quorum, an unavailable original beacon or a missing target producer may still prevent completion. Discovery has no registration fee, per-IP quota or fixed candidate count. One operator may run multiple identities. The certificate relies on the anchored quorum's honesty; it does not prove a worldwide complete census or independent human ownership.
+Earlier valid proofs remain valid. After the tip reaches 9,600, an unfinished earlier job can use a new certified activity round while keeping its original A/B pair and event beacon. Earlier messages and signature pieces are archived; replies from different rounds are never combined. This does not reroll the 20% event lottery. A missing required quorum, an unavailable original beacon or a missing target producer may still prevent completion. Discovery has no registration fee, per-IP quota or fixed candidate count. One operator may run multiple identities. The certificate relies on the anchored quorum's honesty.
 
 ## Preparation and failure handling
 
@@ -69,7 +69,7 @@ No setup, beacon response or witness response is a prerequisite for producing
 the next PoW block. Crypto verification and transport still consume resources;
 asynchronous processing does not promise zero CPU contention.
 
-## Compatibility and limits
+## Compatibility
 
 Earlier one-generation setup records and completed proofs remain valid. The
 connection-proof message domain remains `sumuww-postpow-links-9000-v2` so historical
@@ -79,9 +79,4 @@ an update before accepting the new recovery records**. Deploy compatible softwar
 before the height-9000 transition; do not reset wallets or existing block history.
 
 Recovery needs at least three usable DKG participants, a valid readiness quorum,
-eventual message delivery and a future mined commitment. It cannot manufacture
-available nodes, bridge a permanently disconnected network, guarantee progress
-against unlimited malicious identities, or restore an old threshold secret when
-too many old shares are permanently lost. Candidate completeness, resistance to
-producer omission and unbiased DKG under arbitrary malicious participation are
-not established by this change. It adds no central server or human-identity fee.
+eventual message delivery and a future mined commitment. It adds no central server or human-identity fee.

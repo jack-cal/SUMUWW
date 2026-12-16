@@ -20,7 +20,7 @@ p{overflow-wrap:anywhere}blockquote{border-inline-start:4px solid #a8bccc;paddin
 <p>validateaddress 检查校验和及所选网络。decoderawtransaction 的 decoded_only 仅表示解析，不代表签名有效或交易已确认。现有 OP_RETURN 输出可保存供外部程序读取的数据。 节点新增费用查询、广播前检查、RBF 替换状态和按区块顺序读取数据记录的功能。只有替换交易通过验证后，才会移除原有待确认交易。多重签名和锁定输出已实现，用于独立环境的激活测试，尚未在公共网络激活。</p>
 <h2>金额与可用输出</h2>
 <p><code>_units</code> 为最小单位整数，<code>_smw</code> 为 8 位小数的字符串，<code>_dora</code> 为兼容别名。不存在 <code>_sumuww</code> 金额字段。1 SMW = 100000000 单位。<code>gettxout</code> 没有 <code>spendable</code> 字段，可能返回未成熟 coinbase 输出。要在下一区块花费，至少需要 100 次确认。按 <code>spendable</code> 筛选 <code>listunspent</code>；<code>getaddressbalance</code> 的 available 金额排除未成熟及已被待处理交易占用的资金。内存池的新输出不是已确认资金。分页时检查链顶并重新验证所选输入。</p>
-<p>1 SMW = 100,000,000 yugeon。自动费用根据本地观测提供慢速、普通和快速选项，但不保证确认时间。也可以手动输入 yugeon/vB 费率。发送前请核对以 SMW 显示的最终费用和总额。被拒绝的交易不会扣减余额。</p>
+<p>1 SMW = 100,000,000 yugeon。自动费用根据本地观测提供慢速、普通和快速选项。也可以手动输入 yugeon/vB 费率。发送前请核对以 SMW 显示的最终费用和总额。被拒绝的交易不会扣减余额。</p>
 <p><code>1 yugeon = 0.00000001 SMW</code> · <code>1 SMW = 100000000 yugeon</code></p>
 <table>
 <thead>

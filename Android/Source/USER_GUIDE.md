@@ -18,7 +18,7 @@ Newly issued mining rewards require a spending block height at least 100 greater
 
 Start and Stop control the current mining batch. Total elapsed time includes preparation and waiting. Search duration measures wall time inside nonce search, including operating-system scheduling delays. H/s reports attempted hashes and does not predict when a reward will be found. Network waiting accumulates across the batch.
 
-Android scheduling and power management can reduce background speed or interrupt operation. The battery floor defaults to 15 percent, and mining stops at or below the configured floor. Battery and thermal protections also stop mining when their conditions are met. Restarting after a protection stop is manual. Allowing background operation does not guarantee the same speed as foreground operation.
+Android scheduling and power management can reduce background speed or interrupt operation. The battery floor defaults to 15 percent, and mining stops at or below the configured floor. Battery and thermal protections also stop mining when their conditions are met. Restarting after a protection stop is manual.
 
 ## Language and appearance
 
@@ -42,7 +42,7 @@ The fee is the sum of inputs minus the sum of outputs. A payment quote includes 
 
 The wallet selects the inputs and outputs once and signs that same payment plan. Confirmation submits the stored signed transaction without rebuilding it or recalculating its fee. An expired quote or inputs spent in the meantime require a new review. Submission to the local queue is not confirmation in a block.
 
-For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate. 
+For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate.
 
 ## Android signing compatibility
 
@@ -50,4 +50,4 @@ Wallet file formats, addresses and existing coins are unchanged. The existing en
 
 <!-- /payment-policy-20261116 -->
 
-After a valid version reply, the node gives its peer time to acknowledge it. If two outgoing connections reach the same node, it keeps an available route until one has synchronized. 
+After a valid version reply, the node gives its peer time to acknowledge it. If two outgoing connections reach the same node, it keeps an available route until one has synchronized.

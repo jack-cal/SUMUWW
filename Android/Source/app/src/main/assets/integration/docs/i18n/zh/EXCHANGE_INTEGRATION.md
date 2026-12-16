@@ -16,7 +16,7 @@ validateaddress 检查校验和及所选网络。decoderawtransaction 的 decode
 
 `_units` 为最小单位整数，`_smw` 为 8 位小数的字符串，`_dora` 为兼容别名。不存在 `_sumuww` 金额字段。1 SMW = 100000000 单位。`gettxout` 没有 `spendable` 字段，可能返回未成熟 coinbase 输出。要在下一区块花费，至少需要 100 次确认。按 `spendable` 筛选 `listunspent`；`getaddressbalance` 的 available 金额排除未成熟及已被待处理交易占用的资金。内存池的新输出不是已确认资金。分页时检查链顶并重新验证所选输入。
 
-1 SMW = 100,000,000 yugeon。自动费用根据本地观测提供慢速、普通和快速选项，但不保证确认时间。也可以手动输入 yugeon/vB 费率。发送前请核对以 SMW 显示的最终费用和总额。被拒绝的交易不会扣减余额。
+1 SMW = 100,000,000 yugeon。自动费用根据本地观测提供慢速、普通和快速选项。也可以手动输入 yugeon/vB 费率。发送前请核对以 SMW 显示的最终费用和总额。被拒绝的交易不会扣减余额。
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

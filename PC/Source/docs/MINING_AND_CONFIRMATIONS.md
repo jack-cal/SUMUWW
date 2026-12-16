@@ -14,4 +14,4 @@ The ledger records unspent transaction outputs, or UTXOs. Transactions consume e
 
 ## A private chain that follows normal rules
 
-A rule-compliant private chain with greater cumulative work can change transaction history. Offline creation alone does not make a block invalid; nodes judge it by the same consensus rules. Confirmations do not guarantee irreversible finality. Proof-of-work security depends on honest mining work and independent node validation, and does not guarantee immunity to majority-hashrate attacks.
+A rule-compliant private chain with greater cumulative work can change transaction history. Offline creation alone does not make a block invalid; nodes judge it by the same consensus rules. Proof-of-work security depends on honest mining work and independent node validation.

@@ -10,7 +10,7 @@ Det offentlige nettverket er `sumuww`, med internt alias `dora`. Kontroller gene
 
 `_units` er heltall i minste enhet; `_smw` tekst med 8 desimaler; `_dora` kompatibilitetsalias. Intet beløpsfelt `_sumuww` finnes. 1 SMW = 100000000 enheter. `gettxout` har ikke `spendable` og kan vise umodne coinbase-utganger. Minst 100 bekreftelser kreves for bruk i neste blokk. Filtrer `listunspent` med `spendable`; available i `getaddressbalance` utelater umodne midler og midler brukt av ventende transaksjoner. Nye mempool-utganger er ikke bekreftet. Kontroller toppen mellom sider og valider valgte innganger på nytt.
 
-1 SMW = 100 000 000 yugeon. Automatiske gebyrer tilbyr tre nivåer basert på lokale observasjoner uten å garantere bekreftelsestiden. Du kan angi en sats i yugeon/vB. Kontroller endelig gebyr og totalsum i SMW før sending. En avvist transaksjon reduserer ikke saldoen.
+1 SMW = 100 000 000 yugeon. Automatiske gebyrer tilbyr tre nivåer basert på lokale observasjoner. Du kan angi en sats i yugeon/vB. Kontroller endelig gebyr og totalsum i SMW før sending. En avvist transaksjon reduserer ikke saldoen.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

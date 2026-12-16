@@ -23,13 +23,13 @@ Full node, wallet and optional CPU miner. This release includes the recent peer-
 - Recover missing listener hints from fully synchronized inbound peers, then independently verify the candidate before using or sharing it. Identity deduplication and full chain validation still apply.
 - Allow bounded 120-second public outgoing handshake and established response waits. Short partial-frame and write deadlines remain in place.
 - Reuse matching, immutable validated ancestry prefixes and yield between background proof-history jobs to reduce network stalls.
-- Retain all 34 UI languages, existing icons, wallets, balances and valid block history. 
+- Retain all 34 UI languages, existing icons, wallets, balances and valid block history.
 
 ## Update
 
 Package org.sumuww.miner, versionCode 148. Install over the existing matching full-node app without uninstalling or clearing data. The APK retains the original official signing lineage. Reopen the existing wallet after restart. The separate ordinary-wallet app is unchanged.
 
-Preserve existing wallets and chain data. Check Android-SHA256SUMS.txt before installing. 
+Preserve existing wallets and chain data. Check Android-SHA256SUMS.txt before installing.
 
 ## Block-height compatibility
 
@@ -45,7 +45,7 @@ Issuance, halvings, 20% connection-proof events and DGW adjustment every 10 bloc
 
 # SUMUWW Android 0.6.84
 
-Android full node, wallet and CPU miner. Package `org.sumuww.miner`, versionCode 144; Android 8.0 or newer, arm64-v8a and x86_64. 
+Android full node, wallet and CPU miner. Package `org.sumuww.miner`, versionCode 144; Android 8.0 or newer, arm64-v8a and x86_64.
 
 ## Added and fixed
 
@@ -66,4 +66,4 @@ Install the APK over the existing app. Do not uninstall or clear data for an ord
 
 ## Compatibility and scope
 
-Recovery requires at least three usable participants, eventual delivery and a mined commitment. Old incomplete jobs may remain incomplete if their original threshold shares are lost. Validating nodes must upgrade before new recovery records are used. 
+Recovery requires at least three usable participants, eventual delivery and a mined commitment. Validating nodes must upgrade before new recovery records are used.

@@ -8,7 +8,7 @@ SUMUWW PC program · 0.57.46
 
 ## New wallets and existing data
 
-For the general user ZIP, extract the entire archive and run **SUMUWW.exe**. The default interface is English. The Language menu offers 34 languages. The UI selection is remembered on the next launch.  The current integration update, API corrections, operations, examples and release introduction are available in all 34 UI languages at [Documentation](../../../docs/index.html). Close existing SUMUWW windows normally before using the new executable. The development commands and start.cmd examples below refer to the complete source distribution.
+For the general user ZIP, extract the entire archive and run **SUMUWW.exe**. The default interface is English. The Language menu offers 34 languages. The UI selection is remembered on the next launch. The current integration update, API corrections, operations, examples and release introduction are available in all 34 UI languages at [Documentation](../../../docs/index.html). Close existing SUMUWW windows normally before using the new executable. The development commands and start.cmd examples below refer to the complete source distribution.
 
 Extract the archive and run `start.cmd`. The default GUI network is SUMUWW. Keep the native SUMUWW.exe, SUMUWW-node.exe, and shared _internal folder together. Build verification is recorded in the versioned EXCHANGE_VERIFICATION.txt supplied with this release.
 
@@ -48,7 +48,7 @@ This connection restriction does not sanction miner identities or wallet address
 
 Wallet files can be stored on another drive using file dialogs. To put the entire chain on removable storage, specify a location such as `start.cmd --directory "LOCAL_DATA_DIRECTORY"`. First close the program normally and retain the whole data folder. Copying only the executable to USB does not automatically move the default data path.
 
-Windows wallet storage uses overwrite-protected rename without hard links.  Both the file and password are required for restoration. A USB backup is not a hardware wallet. The external-signing interchange is available separately; vendor-specific hardware applications and physical-device validation are not supplied by this release.
+Windows wallet storage uses overwrite-protected rename without hard links. Both the file and password are required for restoration. A USB backup is not a hardware wallet. The external-signing interchange is available separately; vendor-specific hardware applications and physical-device validation are not supplied by this release.
 
 All chain blocks and competing branches remain stored. There is no pruning or total-capacity limit, so maintain free disk space. regtest and retarget-lab are independent test networks; do not mix them with SUMUWW DBs, addresses, or wallets.
 
@@ -58,7 +58,7 @@ The program provides opt-in, token-authenticated JSON-RPC 2.0 and HTTP REST inte
 
 Fees equal total inputs minus total outputs. The GUI and wallet-send CLI now use automatic estimation by default; the sender may override it with any nonnegative manual total, including 0. The sender pays the fee in addition to the payment; the recipient receives the full specified amount. Included fees may be claimed by the block miner at the block reward address with the subsidy. There is no developer share, automatic burn or additional issuance. A higher fee can improve the chance of inclusion when blocks are congested, but does not change the target block interval or guarantee faster propagation or confirmation.
 
-UI, API and performance improvements can preserve genesis, issuance, difficulty, signatures, UTXO validity and cumulative-work chain selection. Each node still validates independently; neither the author nor an API caller can force upgrades or mint, freeze or rewrite balances. Adoption of changed consensus rules is voluntary and may split the chain. These rules do not cryptographically prevent people from creating a fork. SUMUWW has a decentralized consensus architecture; sustained participation by independent public operators has not yet been established by the local checks.
+UI, API and performance improvements can preserve genesis, issuance, difficulty, signatures, UTXO validity and cumulative-work chain selection. Each node still validates independently; neither the author nor an API caller can force upgrades or mint, freeze or rewrite balances. Adoption of changed consensus rules is voluntary and may split the chain. These rules do not cryptographically prevent people from creating a fork. SUMUWW has a decentralized consensus architecture.
 
 SUMUWW's own code is distributed under the MIT license, the same license type used by Bitcoin Core. Use, copying, modification, merging, publication, distribution, sublicensing, sale and commercial use are permitted. Copies or substantial portions must retain the copyright and permission notice. The software is supplied without warranty; MIT does not require publishing modified source or paying royalties. External dependencies retain their own license notices. The English LICENSE text is authoritative. `Copyright (c) 2026 SUMUWW contributors`. [MIT](../../../LICENSE).
 
@@ -66,7 +66,7 @@ SUMUWW's own code is distributed under the MIT license, the same license type us
 
 The wallet previews automatic slow, normal and fast fee rates from the connected local node and shows the payment, fee and total debit before confirmation. A manual rate can be entered in yugeon/vB. The minimum relay rate is 1 yugeon/vB, the automatic total cap is 0.01 SMW, and the manual total cap is 1 SMW. The CLI supports --fee-mode and --fee-rate; its explicit --fee option is a total in SMW. Zero fees fail the default relay policy. These are local admission and wallet policies, separate from block validity.
 
-Automatic estimation uses the current local pending queue, ancestor-package priority and block capacity. It does not sample fees from previous blocks or use a historical percentile. The fast, normal and slow modes use capacity budgets of 1, 3 and 6 blocks; these are not confirmation-time guarantees. Virtual size is ceil(weight/4), measured in vB. Coin amounts use yugeon: 1 yugeon = 0.00000001 SMW. A quiet queue keeps the minimum relay rate. The preview refreshes while the wallet is active; the confirmed payment retains its exact fee. A node that is disconnected or synchronizing may have an incomplete queue.
+Automatic estimation uses the current local pending queue, ancestor-package priority and block capacity. It does not sample fees from previous blocks or use a historical percentile. The fast, normal and slow modes use capacity budgets of 1, 3 and 6 blocks. Virtual size is ceil(weight/4), measured in vB. Coin amounts use yugeon: 1 yugeon = 0.00000001 SMW. A quiet queue keeps the minimum relay rate. The preview refreshes while the wallet is active; the confirmed payment retains its exact fee. A node that is disconnected or synchronizing may have an incomplete queue.
 
 The GUI displays a prepared payment quote and submits that same payment after approval, without silently changing the fee. A quote expires after 120 seconds; locking the wallet or changing the wallet or network invalidates it. Changed inputs or chain conditions can require preparing and confirming again. Final submission revalidates the transaction against current UTXOs and maturity.
 
@@ -84,7 +84,7 @@ Manual public contact syntax is `IP:PORT` for IPv4 and `[IPv6]:PORT` for IPv6. I
 
 Replace `LISTEN_ADDRESS` and `PUBLIC_CONTACT` with the interface and reachable endpoint for your own node. Enclose an IPv6 host in brackets when specifying its port.
 
-Valid blocks through 8999 remain usable, including those sent together with an invalid later suffix. From 9000, every block needs a producer commitment. DGW uses 24 preceding blocks and recalculates at 9000, 9010, 9020…; intervening blocks keep the parent difficulty. The target interval remains 600 seconds. Connection events are random with probability 20%. Three discovered identities sign after PoW; mining and block acceptance do not wait for signatures. Cumulative work takes priority; valid, nonconflicting connections break work ties, followed by the smaller tip hash. Late evidence can change a tie. See the exact implementation and limitations below.
+Valid blocks through 8999 remain usable, including those sent together with an invalid later suffix. From 9000, every block needs a producer commitment. DGW uses 24 preceding blocks and recalculates at 9000, 9010, 9020…; intervening blocks keep the parent difficulty. The target interval remains 600 seconds. Connection events are random with probability 20%. Three discovered identities sign after PoW; mining and block acceptance do not wait for signatures. Cumulative work takes priority; valid, nonconflicting connections break work ties, followed by the smaller tip hash. Late evidence can change a tie. See the exact implementation below.
 
 Tor is bundled with SUMUWW. If Tor fails, the node does not switch to a direct connection.
 
@@ -100,8 +100,8 @@ The fee is the sum of inputs minus the sum of outputs. A payment quote includes 
 
 The wallet selects the inputs and outputs once and signs that same payment plan. Confirmation submits the stored signed transaction without rebuilding it or recalculating its fee. An expired quote or inputs spent in the meantime require a new review. Submission to the local queue is not confirmation in a block.
 
-For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate. 
+For ordinary P2WPKH payments, the wallet generates low-R, low-S signatures of at most 71 bytes including the SIGHASH_ALL byte. This is a signing and size-estimation policy, not a new consensus limit on other valid signatures. Shorter signatures can make the actual virtual size smaller than the estimate.
 
 <!-- /payment-policy-20261116 -->
 
-After a valid version reply, the node gives its peer time to acknowledge it. If two outgoing connections reach the same node, it keeps an available route until one has synchronized. 
+After a valid version reply, the node gives its peer time to acknowledge it. If two outgoing connections reach the same node, it keeps an available route until one has synchronized.

@@ -23,7 +23,7 @@ p{overflow-wrap:anywhere}blockquote{border-inline-start:4px solid #a8bccc;paddin
 <p>RPCは明示的に有効化し、数値ループバック <code>127.0.0.1:18443</code> と非公開のBearerトークンを使います。ウォレット解除や遠隔署名は公開しません。ローカルサービスか認証済みトンネルを使用してください。ブラウザーのOrigin/Referer要求は拒否します。JSON-RPCはPOST <code>/rpc</code>、オブジェクトまたは配列の <code>params</code>、<code>id</code> を使い、通知にはHTTP 204を返します。上限は本文8004096バイト、ヘッダー8192バイト、バッチ16、同時要求16、期限10秒。ページのlimitは1–1000、offsetは0–1000000です。メソッド28個とREST経路11個を提供します。</p>
 <h2>金額と使用可能な出力</h2>
 <p><code>_units</code> は最小単位の整数、<code>_smw</code> は小数点以下8桁の文字列、<code>_dora</code> は互換用の別名です。<code>_sumuww</code> 金額フィールドはありません。1 SMW = 100000000単位です。<code>gettxout</code> に <code>spendable</code> はなく、未成熟のコインベース出力も返します。次のブロックで使うには100確認以上必要です。<code>listunspent</code> は <code>spendable</code> で絞り込みます。<code>getaddressbalance</code> のavailable金額は未成熟・保留取引で使用中の資金を除外します。メモリプールの新しい出力は確定資金ではありません。ページ間で先端を確認し、選択した入力を再検証してください。</p>
-<p>1 SMW = 100,000,000 yugeon です。自動手数料はローカルの観測値に基づく3段階で、承認時間を保証するものではありません。yugeon/vB で手動入力もできます。送信前に、最終手数料と合計を SMW で確認してください。拒否された取引で残高が減ることはありません。</p>
+<p>1 SMW = 100,000,000 yugeon です。自動手数料はローカルの観測値に基づく3段階です。yugeon/vB で手動入力もできます。送信前に、最終手数料と合計を SMW で確認してください。拒否された取引で残高が減ることはありません。</p>
 <p><code>1 yugeon = 0.00000001 SMW</code> · <code>1 SMW = 100000000 yugeon</code></p>
 <table>
 <thead>

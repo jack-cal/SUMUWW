@@ -2,7 +2,6 @@
 
 The completed public setup is committed inside an ordinary PoW coinbase before
 it can authorize a link. No new genesis or trusted randomness server is used.
-This experimental DKG is not an audited, production beacon implementation.
 """
 from functools import lru_cache
 from hashlib import sha256

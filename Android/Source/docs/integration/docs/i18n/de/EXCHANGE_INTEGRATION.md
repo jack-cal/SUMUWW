@@ -16,7 +16,7 @@ validateaddress prüft Prüfsumme und gewähltes Netzwerk. decoderawtransaction 
 
 `_units` sind ganzzahlige kleinste Einheiten, `_smw` Zeichenketten mit 8 Nachkommastellen, `_dora` ein Kompatibilitätsalias. Ein Betragsfeld `_sumuww` existiert nicht. 1 SMW = 100000000 Einheiten. `gettxout` besitzt kein `spendable` und kann unreife Coinbase-Ausgänge liefern. Für Ausgabe im nächsten Block sind mindestens 100 Bestätigungen nötig. `listunspent` nach `spendable` filtern; available bei `getaddressbalance` schließt unreife und durch ausstehende Transaktionen belegte Mittel aus. Neue Mempool-Ausgänge sind nicht bestätigt. Spitze über mehrere Seiten prüfen und ausgewählte Eingänge revalidieren.
 
-1 SMW = 100.000.000 yugeon. Die automatische Berechnung bietet drei Stufen anhand lokaler Beobachtungen, ohne Bestätigungszeiten zu garantieren. Sie können einen Satz in yugeon/vB eingeben. Prüfen Sie vor dem Senden die endgültige Gebühr und die Summe in SMW. Abgelehnte Transaktionen belasten das Guthaben nicht.
+1 SMW = 100.000.000 yugeon. Die automatische Berechnung bietet drei Stufen anhand lokaler Beobachtungen. Sie können einen Satz in yugeon/vB eingeben. Prüfen Sie vor dem Senden die endgültige Gebühr und die Summe in SMW. Abgelehnte Transaktionen belasten das Guthaben nicht.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

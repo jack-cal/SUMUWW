@@ -16,7 +16,7 @@ validateaddress kontroluje kontrolní součet a zvolenou síť. decoded_only z d
 
 `_units` jsou celé nejmenší jednotky, `_smw` řetězec s 8 desetinnými místy, `_dora` kompatibilní alias. Částkové pole `_sumuww` neexistuje. 1 SMW = 100000000 jednotek. `gettxout` nemá `spendable` a může vrátit nezralé coinbase výstupy. Pro utracení v příštím bloku je nutných alespoň 100 potvrzení. Filtrujte `listunspent` přes `spendable`; available v `getaddressbalance` vynechává nezralé prostředky a čekající útraty. Nové výstupy mempoolu nejsou potvrzené. Kontrolujte vrchol mezi stránkami a znovu ověřte vybrané vstupy.
 
-1 SMW = 100 000 000 yugeon. Automatické poplatky nabízejí tři úrovně podle místních pozorování, bez záruky času potvrzení. Sazbu v yugeon/vB lze zadat ručně. Před odesláním ověřte konečný poplatek a součet v SMW. Odmítnutá transakce nesníží zůstatek.
+1 SMW = 100 000 000 yugeon. Automatické poplatky nabízejí tři úrovně podle místních pozorování. Sazbu v yugeon/vB lze zadat ručně. Před odesláním ověřte konečný poplatek a součet v SMW. Odmítnutá transakce nesníží zůstatek.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

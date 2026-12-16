@@ -22,7 +22,7 @@ Chủ động bật RPC tại loopback dạng số `127.0.0.1:18443` với Beare
 
 `_units` là số nguyên đơn vị nhỏ nhất; `_smw` là chuỗi 8 chữ số thập phân; `_dora` là bí danh tương thích. Không có trường tiền `_sumuww`. 1 SMW = 100000000 đơn vị. `gettxout` không có `spendable` và có thể trả coinbase chưa đủ tuổi. Cần ít nhất 100 xác nhận để tiêu ở khối kế tiếp. Lọc `listunspent` theo `spendable`; available trong `getaddressbalance` loại tiền chưa đủ tuổi và tiền bị dùng trong giao dịch chờ. Đầu ra mới trong mempool chưa được xác nhận. Kiểm tra đỉnh giữa các trang và xác minh lại đầu vào đã chọn.
 
-1 SMW = 100.000.000 yugeon. Phí tự động có ba mức dựa trên dữ liệu quan sát cục bộ, không bảo đảm thời gian xác nhận. Bạn có thể nhập mức phí yugeon/vB. Hãy kiểm tra phí cuối cùng và tổng số SMW trước khi gửi. Giao dịch bị từ chối không làm giảm số dư.
+1 SMW = 100.000.000 yugeon. Phí tự động có ba mức dựa trên dữ liệu quan sát cục bộ. Bạn có thể nhập mức phí yugeon/vB. Hãy kiểm tra phí cuối cùng và tổng số SMW trước khi gửi. Giao dịch bị từ chối không làm giảm số dư.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 

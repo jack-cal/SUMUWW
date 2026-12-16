@@ -2,7 +2,7 @@
 
 Both Windows editions share a signed SMW/BTC buy/sell board, exact prices and
 quantities, local signing, encrypted recovery records and deadline refunds.
-Full and Light participants can trade with each other. 
+Full and Light participants can trade with each other.
 the same 34 offline interface languages and branding remain available.
 
 | | Full edition | Light edition |
@@ -57,7 +57,7 @@ passwords or private keys. The application never accepts remote signing commands
 If a server withholds data, disconnects or disagrees, review Connections, replace
 the unavailable/faulty endpoint and retry. Do not delete a funded trade. Signed
 transactions and recovery records are retained. A disagreement can delay claims
-or refunds; availability is not guaranteed. Monitor both chains while funds are
+or refunds. Monitor both chains while funds are
 locked and preserve working node access and recovery backups.
 
 ## Data size and observed public-network check
@@ -68,7 +68,7 @@ copy. The cache is checked again from genesis after restart. Other transaction
 data is fetched as needed; it is not the entire Bitcoin transaction history.
 Growth is about 4.2 MB of raw headers per year at target spacing. Old or very busy
 scripts may take longer to query or exceed a server's history limit. SUMUWW's
-local chain storage remains separate. 
+local chain storage remains separate.
 
 ## Wallets, profiles and moving between editions
 
@@ -87,8 +87,7 @@ SUMUWW node access must also work on the destination PC. Restore rebuilds the
 Bitcoin header cache from the network; the cache is public data, not a wallet
 secret. Existing ordinary-wallet and full-node files are not automatically imported.
 
-The published 0.1.9 laboratory's profile remains separate. This release does not
-claim automatic migration of all historical laboratory wallets. Local 0.2.x
+The published 0.1.9 laboratory's profile remains separate. Local 0.2.x
 trading-wallet backups remain compatible. Retired ETH/BNB/XRP keys remain encrypted
 but inactive; this release cannot settle or refund those retired markets.
 
@@ -115,7 +114,7 @@ Posting checks confirmed paying funds and fees, and allocates inputs locally;
 both parties are rechecked before reservation. A received advertisement alone
 is not an independently verified proof of funds. Orders fill as a whole. There is no separately deployed exchange contract
 or application operator fee; blockchain transaction fees and operating resources
-still apply. 
+still apply.
 
 ## References
 

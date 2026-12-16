@@ -22,7 +22,7 @@ Ative RPC explicitamente no loopback numérico `127.0.0.1:18443`, com seu token 
 
 `_units` representa unidades mínimas inteiras; `_smw`, texto com 8 casas decimais; `_dora`, alias de compatibilidade. Não existe campo monetário `_sumuww`. 1 SMW = 100000000 unidades. `gettxout` não tem `spendable` e pode retornar recompensas imaturas. Coinbase precisa de pelo menos 100 confirmações para gasto no próximo bloco. Filtre `listunspent` por `spendable`; o valor available de `getaddressbalance` exclui fundos imaturos e comprometidos em gastos pendentes. Novas saídas do mempool não estão confirmadas. Verifique a ponta entre páginas e revalide as entradas escolhidas.
 
-1 SMW = 100.000.000 yugeon. As taxas automáticas oferecem três níveis com base nas observações locais, sem garantir o tempo de confirmação. Pode introduzir uma taxa em yugeon/vB. Confira a comissão final e o total em SMW antes de enviar. Uma transação rejeitada não desconta o saldo.
+1 SMW = 100.000.000 yugeon. As taxas automáticas oferecem três níveis com base nas observações locais. Pode introduzir uma taxa em yugeon/vB. Confira a comissão final e o total em SMW antes de enviar. Uma transação rejeitada não desconta o saldo.
 
 `1 yugeon = 0.00000001 SMW` · `1 SMW = 100000000 yugeon`
 
